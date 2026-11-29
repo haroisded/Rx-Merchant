@@ -13,6 +13,8 @@ void main() {
       expect(formatNumber(n, '#,###.##', 2), '1,234,567.89');
       expect(formatNumber(n, '#.###,##', 2), '1.234.567,89');
       expect(formatNumber(n, '# ###.##', 2), '1 234 567.89');
+      expect(formatNumber(n, '# ###,##', 2), '1 234 567,89');
+      expect(formatNumber(n, "#'###.##", 2), "1'234'567.89");
       expect(formatNumber(n, '#,##,###.##', 2), '12,34,567.89');
       expect(formatNumber(n, '#,###', 2), '1,234,568');
       expect(formatNumber(n, '#.###', 2), '1.234.568');
@@ -120,7 +122,10 @@ void main() {
 
   group('parseNumber (SET-R5, typing side)', () {
     test('reads what formatNumber shows', () {
-      for (final f in ['#,###.##', '#.###,##', '# ###.##', '#,##,###.##']) {
+      for (final f in [
+        '#,###.##', '#.###,##', '# ###.##', '# ###,##', "#'###.##", //
+        '#,##,###.##',
+      ]) {
         expect(parseNumber(formatNumber(1234567.89, f, 2), f), 1234567.89);
       }
       expect(parseNumber('1.234.567', '#.###'), 1234567);
@@ -132,6 +137,13 @@ void main() {
       expect(parseNumber('1000000000000', '#,###.##'), isNull);
       expect(parseNumber('99999999999999999999', '#,###.##'), isNull);
       expect(parseNumber('abc-5', '#,###.##'), isNull);
+    });
+
+    test('the decimal mark the number pad shows', () {
+      expect(decimalMarkOf('#,###.##'), '.');
+      expect(decimalMarkOf('# ###,##'), ',');
+      expect(decimalMarkOf('#.###'), ',');
+      expect(decimalMarkOf('#,###'), '.');
     });
 
     test('plain typing works without group separators', () {
@@ -147,6 +159,9 @@ void main() {
       expect(parseNumber('7.5', '#,###'), 7.5);
       expect(parseNumber('0.01', '#.###,##'), isNull);
       expect(parseNumber('0,01', '#.###,##'), 0.01);
+      // Neither separator of the format: refused, not read as 1.234.
+      expect(parseNumber('1.234', '# ###,##'), isNull);
+      expect(parseNumber('1 234,5', '# ###,##'), 1234.5);
     });
 
     test('rejects text that is not a finite number', () {

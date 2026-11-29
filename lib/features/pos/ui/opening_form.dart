@@ -43,7 +43,7 @@ class _OpeningFormState extends ConsumerState<OpeningForm> {
           padding: const EdgeInsets.only(top: AppSpacing.md),
           child: LiveNumberField(
             key: ValueKey(m.id),
-            label: '${m.name} · ${l.openingAmount}',
+            label: m.name,
             value: _amounts[m.id] ?? 0,
             precision: formats.system.currencyPrecision,
             formats: formats,

@@ -1,0 +1,46 @@
+Run 46126845542 is done: all 10 agents finished and the scores went from 5.8 to 6.4/10. Every fix you made held for every tester that reached it, but the fix that pinned Complete Order caused a new problem in checkout.
+
+Fixes re-checked: all hold
+
+┌───────────────────────────────────────────────────────────────────────────────────────────────────────────┬────────┬──────────────────────────────────────────┐
+│                                                   Check                                                   │ Result │         Testers who confirmed it         │
+├───────────────────────────────────────────────────────────────────────────────────────────────────────────┼────────┼──────────────────────────────────────────┤
+│ Complete Order visible without scrolling                                                                  │ holds  │ 9                                        │
+├───────────────────────────────────────────────────────────────────────────────────────────────────────────┼────────┼──────────────────────────────────────────┤
+│ "Unsaved changes" prompt on Back (Cancel and Discard both work)                                           │ holds  │ anna, grace, kenji, layla, lucia, mehmet │
+├───────────────────────────────────────────────────────────────────────────────────────────────────────────┼────────┼──────────────────────────────────────────┤
+│ Bad numbers refused, nothing saved (abc-5, 1e12, Max Discount 500, Opening Stock -3, zero Valuation Rate) │ holds  │ mehmet                                   │
+├───────────────────────────────────────────────────────────────────────────────────────────────────────────┼────────┼──────────────────────────────────────────┤
+│ Negative Opening Amount -50 refused                                                                       │ holds  │ 7                                        │
+├───────────────────────────────────────────────────────────────────────────────────────────────────────────┼────────┼──────────────────────────────────────────┤
+│ "Add your first item" opens New Item                                                                      │ holds  │ 9                                        │
+├───────────────────────────────────────────────────────────────────────────────────────────────────────────┼────────┼──────────────────────────────────────────┤
+│ Currency symbols (E£, ₽, R$, ₹, ¥)                                                                        │ holds  │ all                                      │
+├───────────────────────────────────────────────────────────────────────────────────────────────────────────┼────────┼──────────────────────────────────────────┤
+│ Gross Profit below 100%, Stock Value not 0                                                                │ holds  │ 8                                        │
+└───────────────────────────────────────────────────────────────────────────────────────────────────────────┴────────┴──────────────────────────────────────────┘
+
+None of the issues on the "don't report" list came back as bugs. Five testers did mention unnamed text fields, but only as the known Flutter case.
+
+New problems, most severe first
+1. The checkout number pad is now squeezed behind Complete Order. Pinning the button left the keypad very little room: rows 7–9, 0 and the decimal key are hidden unless you scroll. Seven testers hit it (felipe, kenji, layla, lucia, malik, ravi, grace). I checked ravi's screenshot 20: on a small phone only the 1 2 3 row shows, and it is squashed.
+2. The receipt screen has the old hidden-button problem. After a sale, Print Receipt and New Order sit under the tab bar (anna 24, text size 1.3; I checked the screenshot).
+3. Number formats are still not right for every country:
+   - Spain shows "€ 9,99"; it should be "9,99 €" (lucia).
+   - Russia shows "1.234.567,89"; Russians write "1 234 567,89", with spaces (olga).
+   - The number pad's decimal key is "." even where the app uses "," (lucia).
+   - Dates are always dd-mm-yyyy, even for Japan (kenji).
+4. The Max Discount 500 error appears only in the "Cannot save" dialog, not under the field on the Sales tab (mehmet).
+5. On New Item, the form jumps when the keyboard closes, so taps land in the wrong field (lucia, layla).
+6. Smaller issues:
+   - The wizard's currency list shows "BRL ·", "EUR ·", "TRY ·" with nothing after the dot (felipe, lucia, mehmet).
+   - The stock list overflows by 8 px at text size 2.0 (grace).
+   - Labels on the POS opening screen are cut off (anna, grace).
+   - The cart says "1 item" when the quantity is 2 (grace, ravi).
+   - The Stock tab reopens the last item instead of the list (anna, grace).
+   - "Dashboard" wraps to two lines at text size 1.3 (anna).
+   - There is no right-to-left layout for Arabic (layla); expected, since the app is English only.
+
+Turkish letters and emoji were not tested: the typing tool dropped those characters, so you'll need to check those by hand.
+
+Reports are in runs\46126845542\<persona>\results\<persona>\. Want me to fix 1 and 2 in rx_merchant first?

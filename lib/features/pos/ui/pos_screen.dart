@@ -305,7 +305,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   }
 }
 
-/// Compact step 1's bottom bar: the line count and Grand Total; it opens
+/// Compact step 1's bottom bar: Total Quantity and Grand Total; it opens
 /// the cart.
 class _CartBar extends ConsumerWidget {
   const _CartBar({required this.onOpen});
@@ -315,7 +315,6 @@ class _CartBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final sale = ref.watch(cartProvider).value;
     final totals = ref.watch(cartTotalsProvider);
     final formats = ref.watch(formatsProvider);
     return Material(
@@ -325,7 +324,9 @@ class _CartBar extends ConsumerWidget {
         child: ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
           leading: const Icon(Icons.shopping_cart_outlined),
-          title: Text(l.cartLines(sale?.lines.length ?? 0)),
+          title: Text(
+            '${l.totalQuantity}: ${formats.number(totals?.totalQty ?? 0)}',
+          ),
           subtitle: Text(
             '${l.grandTotal}: ${formats.money(totals?.grandTotal ?? 0)}',
           ),

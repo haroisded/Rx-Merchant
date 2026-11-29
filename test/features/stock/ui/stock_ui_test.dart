@@ -7,9 +7,10 @@ import 'package:rx_merchant/app.dart';
 import 'package:rx_merchant/core/db/app_database.dart';
 import 'package:rx_merchant/core/db/providers.dart';
 import 'package:rx_merchant/features/setup/data/seed.dart';
+import 'package:rx_merchant/features/stock/data/stock_masters.dart';
 import 'package:rx_merchant/features/stock/logic/stock_documents.dart';
 
-import '../data/stock_db_test.dart' show move, newItem;
+import '../data/stock_db_test.dart' show idOf, move, newItem;
 
 import '../../setup/data/setup_db_test.dart' show philippines;
 
@@ -66,6 +67,32 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Add Item'), findsOneWidget);
     expect(find.text('Import items'), findsOneWidget);
+  });
+
+  testWidgets('the Item list row grows with text size 2.0: price and stock '
+      'quantity readable, no overflow', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpStock(
+      tester,
+      width: 360,
+      before: (db) async {
+        final tea = await newItem(db, 'TEA1');
+        await db.saveItemPrice(
+          ItemPriceCompanion.insert(
+            itemId: tea,
+            priceListId: await idOf(db, 'price_list', 'Standard Selling'),
+            priceListRate: 10,
+          ),
+        );
+        await move(db, StockPurpose.materialReceipt, tea, 8, rate: 4);
+      },
+    );
+    await tester.tap(find.text('Item'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('₱ 10.00'), findsOneWidget);
+    expect(find.textContaining('8.000'), findsOneWidget);
   });
 
   testWidgets('a new item saves with its name pre-filled from the code', (
@@ -132,7 +159,13 @@ void main() {
       find.widgetWithText(TextFormField, 'Max Discount (%)'),
       '500',
     );
-    await saveAndExpect('Max Discount (%) must be between 0 and 100.');
+    // The range error shows under the field, and stops Save.
+    await tester.pump();
+    expect(
+      find.text('Max Discount (%) must be between 0 and 100.'),
+      findsOneWidget,
+    );
+    await saveAndExpect('Some fields need attention.');
     expect(await tester.runAsync(() => db.select(db.item).get()), isEmpty);
 
     await tester.pageBack();

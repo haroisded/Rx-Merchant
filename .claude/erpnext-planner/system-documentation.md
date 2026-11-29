@@ -7,8 +7,8 @@
 | Title | Rx Merchant: System Documentation |
 | System | Rx Merchant, an offline Android point-of-sale app |
 | System version | 1.0.0+1 (`pubspec.yaml`) |
-| Date of issue | 2026-11-28 |
-| Status | Issued. Describes the system at the end of the Invoices and Receipts plan (R6), build steps INV-B1 to INV-B9 (milestone M6), on top of M0 and the whole Setup (M1, M4, M9), Stock (M2, M3, M8), Cash Register (M5) and Sales Dashboard (M7) plans, with the fixes of issue 8 from the AI tester bug report (`.claude/erpnext-planner/bug-report.txt`). Every milestone of R1 is built. |
+| Date of issue | 2026-11-29 |
+| Status | Issued. Describes the system at the end of the Invoices and Receipts plan (R6), build steps INV-B1 to INV-B9 (milestone M6), on top of M0 and the whole Setup (M1, M4, M9), Stock (M2, M3, M8), Cash Register (M5) and Sales Dashboard (M7) plans, with the fixes of issue 8 and issue 9 from the AI tester bug reports (`.claude/erpnext-planner/bug-report.txt`, `.claude/reports/bugs/2-bug-report.txt`). Every milestone of R1 is built. |
 | Issuing organization | The Rx Merchant project (one owner, who is also the developer) |
 | Prepared by | Claude (AI assistant), for the project owner |
 | Approval | Pending the project owner's review |
@@ -26,6 +26,7 @@
 | 6 | 2026-11-18 | The Sales Dashboard plan (R5), DSH-B1 to B5: the Dashboard destination with its period bar (Today to This Year, Custom), eight number cards with the change against the previous period, the monthly sales goal, four charts (Sales Trend, Sales by Item Group, Top Items, Payment Modes) with table alternatives, and three reports (Sales Analytics, Item-wise Sales, Gross Profit) with drill-down links and CSV export headed by the filters. Three indexes added to schema version 1 in place (owner's decision): an invoice's lines, taxes and payments by `sales_invoice_id`, which the dashboard needs at 20,000 invoices. The links into R6's invoice list stay out until R6 (owner's decision). Every section updated except 2.3, 5.5, 6.1 to 6.7, 7.1, 7.2, 7.4, 7.6 and 8.3 to 8.5; new section 6.13. |
 | 7 | 2026-11-18 | The Invoices and Receipts plan (R6), INV-B1 to B9: the Invoices destination (list with status, date and name filters and receipt scan; read-only invoice), Return / Credit Note with stock back at the cost it went out at, Cancel for sales and returns, two print formats as PDF (Standard and POS Receipt) with preview, Print and Share, raw printing to a Bluetooth thermal printer with an in-house ESC/POS builder, Setup › Printing (Print Settings, Letter Head, Print Heading, Terms and Conditions), In Words in lakh and crore. The links left by R4 and R5 are wired (D-52 closed). Schema unchanged. One new package, `print_bluetooth_thermal`. Every section updated except 2.3, 5.5, 6.1, 6.2, 6.4, 6.5, 6.7, 6.9, 6.11, 6.13, 7.1, 7.2, 7.4 to 7.7; new section 6.14. |
 | 8 | 2026-11-28 | Fixes from the AI tester bug report (run 46109145751), each confirmed against the plans first. Checkout keeps Complete Order on screen and caps its width on tablets; every form checks its fields before Save (a "Not a number." field no longer saves the last valid value) and asks before Back discards changes (P-10 closed for typed fields and rows); typed and imported numbers stay below 10^12; Max Discount 0 to 100; Opening Stock needs a Valuation Rate above zero and cannot be negative; a negative Opening Amount is refused; "Add your first item" opens the New Item form; country data: 21 currency symbols, 3 fractions, 88 number formats. Rejected as not bugs: no price field (it exists, STK-R5), the out-of-stock tap (a dialog does show), the cart lost on a process kill (by design, R4 §7). Schema unchanged. Sections 0, 2.1, 5.3, 5.5, 5.7, 6.9, 6.11, 9.5, 10, 12 and 13 updated. |
+| 9 | 2026-11-29 | Fixes from the second AI tester bug report (run 46126845542, `.claude/reports/bugs/2-bug-report.txt`), each confirmed against the plans and code first. Checkout's number pad opens in a bottom sheet from a payment mode's card; the order summary keeps Print Receipt and New Order on screen; the number pad's decimal key shows the Number Format's mark; Number Formats `# ###,##` and `#'###.##` added (ERPNext options); every country's number and date format re-derived from ICU and every currency named; `parseNumber` refuses a mark that is neither separator; Max Discount's range error shows under the field; the Item list shows the stock quantity in the subtitle (no overflow at large text); the opening form labels each amount by its mode; the cart bar shows Total Quantity. Rejected as not bugs: the currency symbol side (ERPNext's per-Currency switch), the New Item form moving when the keyboard closes (the tester's taps), the Stock tab keeping its place (by design, section 8.1), no right-to-left layout (English only); the "Dashboard" label wrapping at text size 1.3 left as Flutter draws it (owner's decision). Schema unchanged. Sections 0, 2.1, 5.3, 5.7, 6.6, 9.5, 10 and 13 updated. |
 
 ### How this document follows ISO/IEC/IEEE 15289
 
@@ -90,7 +91,7 @@ At this issue the store can be set up completely, its stock kept, goods sold at 
 | R7 | ERPNext documentation, merged | `.claude/erpnext-planner/erpnext-docs-merged.md` |
 | R8 | ISO/IEC/IEEE 15289:2019, Content of life-cycle information items (documentation) | Published standard |
 | R9 | Material Design 3 guidelines (window size classes, navigation, sheets) | m3.material.io |
-| R10 | Session reports: issue 1 `2026-11-15_09-47-00.txt`, issue 2 `2026-11-16_17-26-13.txt`, issue 3 `2026-11-16_22-00-06.txt`, issue 4 `2026-11-17_14-38-00.txt`, issue 5 `2026-11-18_00-48-56.txt`, issue 6 `2026-11-18_01-59-10.txt`, issue 7 `2026-11-18_17-32-05.txt`, issue 8 `2026-11-28_15-56-23.txt` | `.claude/commits/` |
+| R10 | Session reports: issue 1 `2026-11-15_09-47-00.txt`, issue 2 `2026-11-16_17-26-13.txt`, issue 3 `2026-11-16_22-00-06.txt`, issue 4 `2026-11-17_14-38-00.txt`, issue 5 `2026-11-18_00-48-56.txt`, issue 6 `2026-11-18_01-59-10.txt`, issue 7 `2026-11-18_17-32-05.txt`, issue 8 `2026-11-28_15-56-23.txt`, issue 9 `2026-11-29_02-10-05.txt` | `.claude/commits/` |
 | R11 | Frappe `frappe/geo/country_info.json` (MIT licence), source of `assets/country_info.json` | github.com/frappe/frappe |
 
 ### 2.2 Glossary
@@ -566,12 +567,12 @@ lib/
     invoices/ui/raw_printer.dart the Bluetooth printer (the only caller of print_bluetooth_thermal); Android settings
     invoices/ui/printing_pages.dart Setup › Print Settings, Letter Head, Print Heading, Terms and Conditions
   l10n/
-    app_en.arb                  646 messages, English
+    app_en.arb                  645 messages, English
     app_localizations*.dart     generated by gen-l10n
 assets/
   country_info.json             250 countries (R11)
   fonts/                        Roboto Regular and Bold (Apache 2.0), embedded in printed PDFs
-test/                           290 tests (section 10.2)
+test/                           293 tests (section 10.2)
 android/                        Android host project
 ```
 
@@ -675,7 +676,7 @@ The print screen is not a route: `openPrint` pushes it on the root navigator ove
 | D-12 | The release manifest removes `INTERNET` with `tools:node="remove"` | A plugin that declares the permission cannot bring it back | Debug and profile builds keep it for hot reload |
 | D-13 | Seed colour is `Colors.teal` | A placeholder; one constant in `lib/app.dart` | None |
 | D-14 | The whole Setup plan was built at once (M1, M4, M9) | The prompt for this issue named the Setup plan, not a milestone | Pages exist before the stock and register plans that use them |
-| D-15 | Country data comes from Frappe's `country_info.json` (R11), trimmed; corrected at issue 8 (D-80) | ERPNext's own data; 250 countries | 11 countries use a number format the app lacks and were mapped to the nearest of the six |
+| D-15 | Country data comes from Frappe's `country_info.json` (R11), trimmed; corrected at issue 8 (D-80) and issue 9 (D-83) | ERPNext's own data; 250 countries | Only new setups see the corrections |
 | D-16 | Currency Precision is set from the currency at setup: 0 when the currency has no fraction, 3 for 1,000 fraction units, otherwise 2 | The yen and the dinars would otherwise round wrongly | None found |
 | D-17 | One generic settings form (`SinglesForm`) for the four settings pages, one generic form for the name-and-switches masters | Fewer near-identical screens | A new field type is added in one place for all |
 | D-18 | Deletes rely on SQLite's foreign keys; a FOREIGN KEY failure becomes "used elsewhere, disable it instead", a UNIQUE failure "a record with this name already exists" | No per-table "is it used" queries to keep in step with the schema | The message cannot say which record uses it |
@@ -743,6 +744,13 @@ The print screen is not a route: `openPrint` pushes it on the root navigator ove
 | D-80 | Country data corrected: one symbol per currency (Egypt E£, Cape Verde Esc; 19 empty symbols filled), Wikipedia footnote marks removed from three fractions, and every country whose CLDR language writes 1.234,5 set to `#.###,##` (84 by CLDR likely language, plus Paraguay, Chad, Comoros and Haiti, whose language of commerce is Spanish or French; Mauritius, Namibia, Seychelles and Rwanda kept, as English is official there) | Bug report #7; Frappe's file carries these errors | Only new setups; an existing store edits Setup › Currency or System Settings |
 | D-81 | Checkout keeps Complete Order below the scrolling part, caps the payment panel at 560dp and hides the cart's number pad while paying | Bug report #1: the button sat under the tab bar on phones; the keys stretched on tablets | — |
 | D-82 | The Item form keeps all five tabs built (`_KeptAlive`), and its tab row starts at the leading edge on phones | Save must check the fields of every tab; more tabs fit | All tabs stay in memory |
+| D-83 | Number Format and Date Format of every country re-derived from ICU (Node 24, CLDR 48) for the country's likely language: separators mapped onto the eight Number Format options (`# ###,##` and `#'###.##` added, both ERPNext options), date order and separator onto the six Date Format options. Where ICU has no data for that language in that country, or only the root default `y-MM-dd`, the first of en, fr, es, pt, ar that has it is used; Ghana and Eritrea take English, Lithuanian `y-MM-dd` is kept, `nb` is accepted for Norway. Formats without decimals (`#,###`, `#.###`) and D-80's four English-official countries' numbers are left as they were. The 12 currency codes Frappe left unnamed get their ISO 4217 names. Supersedes D-80's number formats | Bug report 2 #3: Russia showed 1.234.567,89, Japan dd-mm-yyyy; the wizard's currency list showed "EUR ·" | Only new setups. The one-off script is not kept in the repository |
+| D-84 | Checkout's number pad opens in a modal bottom sheet when a payment mode's card is tapped (amount, pad, OK), on every window size; the panel itself is the mode cards, totals and Complete Order | Bug report 2 #1: on a 360dp phone the pad sat below the fold behind the pinned Complete Order. Cash is pre-filled, so most sales need no pad (owner's choice) | One more tap for a split payment |
+| D-85 | The order summary keeps Print Receipt and New Order below its scrolling part, as Checkout does (D-81) | Bug report 2 #2: at text size 1.3 they sat under the tab bar | — |
+| D-86 | `NumberPad` reads `formatsProvider` and labels its decimal key with the Number Format's mark (`decimalMarkOf`); it still sends `.` | Bug report 2 #3: `.` on the pad where the app shows `,` | The pad depends on Riverpod |
+| D-87 | `parseNumber` refuses a `.` or `,` that is neither the format's group nor decimal separator (`1.234` in `# ###,##`) | Found by the issue 9 spec review: it was read as 1.234 without a word | — |
+| D-88 | Small display fixes: `NumberField.check` shows a range error under the field (Max Discount), so `validateAndSave` stops Save; the Item list puts the stock quantity in the subtitle; the opening form labels each amount by its mode name; the compact cart bar shows Total Quantity (ERPNext POS) instead of a line count | Bug report 2 #4 and #6 | `cartLines` message removed |
+| D-89 | Not changed: the currency symbol side stays ERPNext's per-Currency switch (Setup › Currency); the bottom bar label "Dashboard" may wrap at text size 1.3 (Flutter caps nav labels there) | Owner's decisions on bug report 2 #3 and #6 | Spain shows € 9,99 until the owner flips the switch |
 
 ---
 
@@ -831,13 +839,15 @@ String formatTime(DateTime d, String timeFormat);
 String toStorage(DateTime d);
 ```
 
-`formatNumber` supports the six Number Format options:
+`formatNumber` supports the eight Number Format options:
 
 | Format | 1234567.891 at precision 2 |
 |---|---|
 | `#,###.##` | `1,234,567.89` |
 | `#.###,##` | `1.234.567,89` |
 | `# ###.##` | `1 234 567.89` |
+| `# ###,##` | `1 234 567,89` |
+| `#'###.##` | `1'234'567.89` |
 | `#,##,###.##` | `12,34,567.89` (Indian grouping: last three digits, then pairs) |
 | `#,###` | `1,234,568` (no decimal part, whatever the precision) |
 | `#.###` | `1.234.568` |
@@ -846,7 +856,7 @@ The group separator is the second character of the format; the decimal separator
 
 `formatCurrency` adds the symbol with one space: `$ 12,345.67`, or `12,345.67 $` when `symbolOnRight` is true. The sign stays on the number: `$ -5.00`. With `hideSymbol`, or no symbol, it returns the number alone.
 
-`parseNumber(text, numberFormat)` reads a typed number: group separators are dropped and the format's decimal mark becomes `.`; a format with no decimals (`#,###`, `#.###`) takes the other mark as decimal point. Groups after the first must have the format's size (three digits; two in the middle of Indian grouping), so a mistyped decimal mark is refused rather than misread: `7.5` in `#.###` is null, `7,5` is 7.5. Non-finite text is null.
+`parseNumber(text, numberFormat)` reads a typed number: group separators are dropped and the format's decimal mark becomes `.`; a format with no decimals (`#,###`, `#.###`) takes the other mark as decimal point. Groups after the first must have the format's size (three digits; two in the middle of Indian grouping), so a mistyped decimal mark is refused rather than misread: `7.5` in `#.###` is null, `7,5` is 7.5. A mark that is neither separator is refused too: `1.234` in `# ###,##` is null. Non-finite text is null. `decimalMarkOf(numberFormat)` gives the decimal mark typing uses; `Formats.decimalMark` exposes it for the number pad.
 
 `Formats` (`lib/core/numbers/formats.dart`) bundles System Settings, Global Defaults and the store Currency, and offers `number`, `money`, `date`, `time`, `parse` and `rounding`. Every Setup screen formats through `formatsProvider`.
 
@@ -1528,9 +1538,10 @@ The release build is signed with the debug key, as the Flutter template sets it.
 | `861d78d` | 2026-11-18 00:59 +08:00 | The Cash Register plan (issue 5) and its session report |
 | `f09bcd3` | 2026-11-18 17:42 +08:00 | The Sales Dashboard plan (issue 6) and the Invoices and Receipts plan (issue 7), in one commit, with their session reports; pushed |
 | `6749be6` | after 2026-11-18 | Documentation and Graphify updates; the base of issue 8 |
-| (working tree) | 2026-11-28 | Issue 8, the bug report fixes; not committed yet |
+| `435e170` | 2026-11-28 | Issue 8, the first bug report's fixes, and its session report; the base of issue 9 |
+| (working tree) | 2026-11-29 | Issue 9, the second bug report's fixes; not committed yet |
 
-Issues 1 to 7 of this document are committed; issue 8 is in the working tree. The project owner commits. The session report for this issue (R10) lists every added, changed and deleted file.
+Issues 1 to 8 of this document are committed; issue 9 is in the working tree. The project owner commits. The session report for this issue (R10) lists every added, changed and deleted file.
 
 ---
 
@@ -1541,13 +1552,13 @@ Issues 1 to 7 of this document are committed; issue 8 is in the working tree. Th
 | Check | Result |
 |---|---|
 | Static analysis, `flutter analyze` | No issues |
-| Formatting, `dart format` | All 131 files formatted |
+| Formatting, `dart format` | All 132 files formatted |
 | Fixes, `dart fix --dry-run` | Nothing to fix |
-| Automated tests, `flutter test` | 290 of 290 pass |
+| Automated tests, `flutter test` | 293 of 293 pass |
 | Release build | Builds; 90.5 MB APK |
 | Release manifest | No `INTERNET` permission; four Bluetooth permissions from the printer plugin |
-| Phone emulator, 360dp wide | Issue 8: wizard with Spain (preview 1.234.567,89), then Egypt; Add your first item opened New Item; Opening Stock "abc-5" refused on Save; opening without a Valuation Rate refused; Max Discount 500 refused; Back asked "Unsaved changes"; the saved item (E£ 5.00) left without asking; Opening Amount -50 refused; Complete Order on screen without scrolling; a sale paid. Issue 7: a sale; POS Receipt and Standard A4 previews; Android's print dialog; Share; the invoice list and the invoice; a partial return and its Credit Note receipt; cancel refused while a return exists; cancelling the return; dashboard cards opening the list with the right filters; Print Settings with no paired printer and the Bluetooth settings link; Letter Head preview; Recent Orders' Print and Return; the closing entry's link with the session chip. Issue 6: the empty state; a sale, then the cards, period chips, goal link and goal card, chart table views, drill-down into Sales Analytics (by Item and by Item Group) and Item-wise Sales, Gross Profit, CSV exports read back; after the review, axis labels, a table row opening Item-wise Sales, the date-only column. Issue 5: opening, a sale with VAT, item and Grand Total discounts and a split payment; a held order across an app restart; the Stock Ledger; the closing entry with its backup and its cancel; the compact opening dialog after the review. Issue 4: wizard; item with barcode, opening stock and price; Material Issue by typed barcode; Stock Ledger and Stock Balance; low-stock badge; Transfer defaults. Issue 3: POS Settings, Default Price List refusal. Issue 2: Setup pages, backup / wipe / restore |
-| Tablet emulator | Issue 8: Add your first item opened New Item beside the list; checkout with the payment panel capped, no cart number pad and Complete Order on screen; a sale paid. Issue 7: landscape (expanded) with the invoice beside the list and the print screen's side panel; portrait (medium) with the return form. Issue 6: landscape (expanded) with 4 cards per row, the goal link beside the trend and 3 charts per row, a bar opening Item-wise Sales with the inline filter bar; portrait (medium) with charts 2 per row. Issue 5: landscape (expanded) with the number pad and the detail and payment panes; portrait (medium) after rotating mid-sale, with side sheets. Issue 4: Item list beside the two-column form (landscape); Stock Reconciliation with Fetch Items and the side-sheet row editor; portrait one pane. Issue 2: wizard card, Setup panes |
+| Phone emulator, 360dp wide | Issue 9: wizard previews United States 11/28/2026, Russia 28.11.2026 and 1 234 567,89, Spain 28/11/2026 and 1.234.567,89; the currency list shows "EUR · Euro"; Max Discount 500 shows its error under the field and Save is refused; at text size 2.0 the Item list row shows price and quantity without overflow; at 1.3 the opening form's labels fit, the cart bar reads "Total Quantity: 2,000", Checkout fits without scrolling, Credit Card's card opens the pad sheet with a `,` key and 5,5 sets € 5,50, and the order summary shows Print Receipt and New Order; log: no Flutter exceptions. Issue 8: wizard with Spain (preview 1.234.567,89), then Egypt; Add your first item opened New Item; Opening Stock "abc-5" refused on Save; opening without a Valuation Rate refused; Max Discount 500 refused; Back asked "Unsaved changes"; the saved item (E£ 5.00) left without asking; Opening Amount -50 refused; Complete Order on screen without scrolling; a sale paid. Issue 7: a sale; POS Receipt and Standard A4 previews; Android's print dialog; Share; the invoice list and the invoice; a partial return and its Credit Note receipt; cancel refused while a return exists; cancelling the return; dashboard cards opening the list with the right filters; Print Settings with no paired printer and the Bluetooth settings link; Letter Head preview; Recent Orders' Print and Return; the closing entry's link with the session chip. Issue 6: the empty state; a sale, then the cards, period chips, goal link and goal card, chart table views, drill-down into Sales Analytics (by Item and by Item Group) and Item-wise Sales, Gross Profit, CSV exports read back; after the review, axis labels, a table row opening Item-wise Sales, the date-only column. Issue 5: opening, a sale with VAT, item and Grand Total discounts and a split payment; a held order across an app restart; the Stock Ledger; the closing entry with its backup and its cancel; the compact opening dialog after the review. Issue 4: wizard; item with barcode, opening stock and price; Material Issue by typed barcode; Stock Ledger and Stock Balance; low-stock badge; Transfer defaults. Issue 3: POS Settings, Default Price List refusal. Issue 2: Setup pages, backup / wipe / restore |
+| Tablet emulator | Issue 9 (landscape, expanded): wizard with Japan previews 2026-11-28; the Item list row shows price and quantity; Checkout's pad sheet opens from Credit Card with every key visible; a sale paid and its summary's buttons on screen; log: no Flutter exceptions. Issue 8: Add your first item opened New Item beside the list; checkout with the payment panel capped, no cart number pad and Complete Order on screen; a sale paid. Issue 7: landscape (expanded) with the invoice beside the list and the print screen's side panel; portrait (medium) with the return form. Issue 6: landscape (expanded) with 4 cards per row, the goal link beside the trend and 3 charts per row, a bar opening Item-wise Sales with the inline filter bar; portrait (medium) with charts 2 per row. Issue 5: landscape (expanded) with the number pad and the detail and payment panes; portrait (medium) after rotating mid-sale, with side sheets. Issue 4: Item list beside the two-column form (landscape); Stock Reconciliation with Fetch Items and the side-sheet row editor; portrait one pane. Issue 2: wizard card, Setup panes |
 | Real device | **Not tested** |
 
 Issue 6's checks were run on 2026-11-18, after the last code change (the phone check of the review fixes last). Issue 5's were run on 2026-11-17 and 2026-11-18. Issue 1's checks (launcher label, 411dp phone, `aapt2` badging) were not repeated.
@@ -1587,7 +1598,8 @@ Issue 6's checks were run on 2026-11-18, after the last code change (the phone c
 | `test/features/invoices/ui/invoice_pdf_test.dart` | 2 | Roboto covers ₱; 40 lines on A5 run over pages; the POS Receipt is one 58 mm roll page. |
 | `test/features/invoices/ui/invoices_ui_test.dart` | 4 | Phone: empty state, list, invoice; tablet: the invoice beside the list with a `DataTable`; a partial return from the invoice through the form and its confirmation; Setup › Letter Head lists the default. |
 | Issue 8 additions | 8 | parseNumber's 10^12 limit; Data Import Max Discount and number limit; a negative Opening Amount; opening stock at a zero rate or below zero; Complete Order on a 360x640 phone; the Item form (a bad number stops Save, also from another tab; zero-cost opening; Max Discount; Back asks and discards); a settings page that stayed after Save leaves without asking; country data (`country_info_test.dart`) |
-| **Total** | **290** | |
+| Issue 9 additions | 3 | The phone checkout at text size 1.3 extended (the pad sheet from a mode card, keys replacing the amount, the summary's buttons on screen); the Item list at text size 2.0 without overflow; country data: every format is an option, dates follow the country, every currency is named. Changed: format tests (`# ###,##`, `#'###.##`, `decimalMarkOf`, a stray mark refused); Max Discount's error under the field; the cart bar's Total Quantity |
+| **Total** | **293** | |
 
 Database tests run against an in-memory SQLite database with the real schema. Widget tests run the real widgets inside the app's theme and localisation. No test uses a mock.
 
@@ -1624,7 +1636,7 @@ Database tests run against an in-memory SQLite database with the real schema. Wi
 
 ### 10.4 Build verification
 
-- `flutter build apk --release` completed and wrote `app-release.apk`, 90.5 MB (83.2 MB at issue 6, 81.8 MB at issue 5, 80.4 MB at issue 4, 75.0 MB at issue 3, 75.3 MB at issue 2, 68.9 MB at issue 1).
+- `flutter build apk --release` completed and wrote `app-release.apk`, 90.5 MB at issue 9 and issue 8 (83.2 MB at issue 6, 81.8 MB at issue 5, 80.4 MB at issue 4, 75.0 MB at issue 3, 75.3 MB at issue 2, 68.9 MB at issue 1).
 - The merged release manifest contains `android.permission.INTERNET` zero times (the printer plugin declares it; the release manifest removes it). Its `uses-permission` entries: `ACCESS_NETWORK_STATE`, `CAMERA`, `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, and since issue 7 `BLUETOOTH`, `BLUETOOTH_ADMIN`, `BLUETOOTH_CONNECT`, `BLUETOOTH_SCAN`.
 
 ### 10.5 Device verification
@@ -1982,4 +1994,4 @@ Every milestone of R1 is built. Left out on purpose, as the plans' sections 8 li
 
 ## 13. Summary
 
-Rx Merchant is an offline Android point-of-sale app for one store owner, modelled on ERPNext. At this issue every milestone is complete (M0 to M9). Setup: a first-run wizard that seeds the store; every settings page and master; Data Import and Export; Backup and Restore. Stock: the item catalogue with barcodes, units, prices, taxes, photos and variants; warehouses; Stock Entry and Stock Reconciliation; batches and serial numbers; the stock ledger engine; seven reports and a low-stock badge. Cash Register: sessions, a POS screen for phones and tablets, the totals engine, split payments with change, Submit with stock and cost, held orders, and the POS Closing Entry with its cash count and backup. Sales Dashboard: a period bar, eight cards against the previous period, the monthly sales goal, four charts, and three sales reports with drill-down and CSV export. Invoices and Receipts: a filtered, scannable invoice list; the read-only invoice; Return / Credit Note with stock back at its cost; Cancel within the session; Standard and POS Receipt PDFs with preview, Print and Share; raw ESC/POS printing to a Bluetooth thermal printer; Setup › Printing. 290 automated tests pass, including every INV, DSH, POS and STK acceptance check; analysis is clean; the release build carries no internet permission; the main flows were checked on phone and tablet emulators; a Ponytail review, a standards review and a spec review were acted on. Issue 8 fixed the confirmed findings of an AI tester bug report (checkout layout, form validation, unsaved changes, number limits, country data) and is in the working tree for the owner to commit; no real device and no real thermal printer have been tested (P-8, P-18).
+Rx Merchant is an offline Android point-of-sale app for one store owner, modelled on ERPNext. At this issue every milestone is complete (M0 to M9). Setup: a first-run wizard that seeds the store; every settings page and master; Data Import and Export; Backup and Restore. Stock: the item catalogue with barcodes, units, prices, taxes, photos and variants; warehouses; Stock Entry and Stock Reconciliation; batches and serial numbers; the stock ledger engine; seven reports and a low-stock badge. Cash Register: sessions, a POS screen for phones and tablets, the totals engine, split payments with change, Submit with stock and cost, held orders, and the POS Closing Entry with its cash count and backup. Sales Dashboard: a period bar, eight cards against the previous period, the monthly sales goal, four charts, and three sales reports with drill-down and CSV export. Invoices and Receipts: a filtered, scannable invoice list; the read-only invoice; Return / Credit Note with stock back at its cost; Cancel within the session; Standard and POS Receipt PDFs with preview, Print and Share; raw ESC/POS printing to a Bluetooth thermal printer; Setup › Printing. 293 automated tests pass, including every INV, DSH, POS and STK acceptance check; analysis is clean; the release build carries no internet permission; the main flows were checked on phone and tablet emulators; a Ponytail review, a standards review and a spec review were acted on. Issue 8 fixed the confirmed findings of an AI tester bug report (checkout layout, form validation, unsaved changes, number limits, country data). Issue 9 fixed the confirmed findings of the second report (checkout number pad in a sheet, the order summary's buttons, the pad's decimal key, number and date formats for every country, Max Discount's message, the Item list at large text, opening labels, Total Quantity) and is in the working tree for the owner to commit; no real device and no real thermal printer have been tested (P-8, P-18).

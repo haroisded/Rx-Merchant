@@ -1,0 +1,69 @@
+The Pagulayan family runs a small local drugstore on Fairlane Street that offers affordable medicines and supplements to the community. Their common customers are elderly individuals who purchase medication for their underlying conditions, as well as workers who buy vitamins and over-the-counter medicines for flu and general health care, along with rubbing ointments and Salonpas for easing muscle pain.
+
+The business currently operates with one licensed pharmacist and two assistant pharmacists. The owner **Elyza Hanna Pagulayan** serves as an assistant pharmacist and is also in charge of the supply chain, business paper work and calling the shots for big business decision. The licensed pharmacist, **Abbygale Pagulayan** (the owner's sister), manages the pharmacy operations and handles stock and financial encoding, while their mother, **Elizabeth Pagulayan,** also assists as a pharmacist, serves as the cashier, and helps with restocking and organizing inventory.
+
+**At the time of interview:**
+
+Note: As the owner was unavailable at the time of the interview, the interview was conducted with his sister, the licensed pharmacist of the drugstore.
+
+$$=============================================================================$$
+
+**Interview Transcript:**
+
+**Note:** The transcript was translated from Tagalog to English and refined by the interviewer to ensure clarity and better understanding of the conversation.
+
+**Dev:** Good morning, Ma'am. Thank you for accepting our request for meeting today. So, The purpose of this meeting is to gather information about your business and how it currently operates, in order to identify the system requirements, we need to consider during development and ensure that the system will be useful and make your business much efficient and convenient to run. Is it okay if I take some photos, record audio, and take notes during our conversation?
+
+**Client:** It's okay, You can
+
+**Dev:** Thank you, then let's start. First question what type of business are you operating and how many employees are there in the business?
+
+**Client (Ms. Abbygale):** Our business is a family-run local pharmacy here on Fairlane Street. We currently have three employees: the owner, Elyza Hanna, who handles business paperwork and the supply chain; myself, her sister, who manages pharmacy operations and keeps track of stock and financial encoding; and our mother, who works as the cashier and helps with restocking and organizing inventory.
+
+**Dev:** Okay, Got it. Next Question? What customers you typically serve and how many customers do you receive in a Day?
+
+**Client (Ms. Abbygale):** About 6–10 customers on the low end, 15–20 on average, and 20–30+ on a good day. They are mostly the elderly, pregnant individuals, or people with growing children who buy milk and vitamins, as well as workers who also buy supplements and some oil ointments to relieve muscle pain.
+
+**Dev:** I see. Now, I'm going to ask you: How do you do your daily store operations? Can you tell me the regular process of how the drugstore operates, from the selling procedure to encoding sales?
+
+**Client (Ms. Abbygale):** Sure. When a customer comes up to the window, one of us is already waiting to receive the customer's order. The customer typically presents a medical prescription, or, if it is not prescription-related, they simply ask to purchase some vitamins or ointments. After receiving the order, either my mother, my sister, or I depending on who is near the window will get the items and put them in a tray. Before handing out the medicine, we receive the payment first and give it to the cashier.
+
+The cashier is normally my mother, but sometimes it also depends on who is near the cash box. Our roles are generally interchangeable, except for my role as the pharmacist and my sister's role in handling the supply chain and business paperwork, since she is the one listed on the business permit.
+
+After every transaction, we list it in a logbook for sales and inventory.
+
+That is how our regular sales procedure works.
+
+![image-4](images/image-4.png)
+
+**Dev:** How about the encoding procedure? Can you elaborate more on that?
+
+**Client (Ms. Abbygale):** Like I mentioned earlier, we log everything manually in a logbook for sales and inventory. At the end of each day, we tally our total sales and stock. We also do a monthly tally for overall sales and inventory.
+
+**Dev:** Do you compute losses, profit margins, and sales forecasts?
+
+**Client (Ms. Abbygale):** No, we only record simple sales figures and total revenue, like how many items we sold that day and how much money we made. We do some loss computation, but we only interpret it in simple terms, such as how much money we made on a given stock versus our investment in purchasing it. For example, if I buy a box of medicine worth P10,000 and manage to sell it for P20,000 or P15,000, that's good enough for us to know. But I would like to be able to do a more detailed audit in the near future if we have a new system.
+
+**Dev:** Do you give receipts regularly to customers? I noticed you don't give them to some people. **Client (Ms. Abbygale):** Typically, no. But if the customer requests it, we will provide a copy of the receipt. The customers who usually ask for a copy are those with medical prescriptions, which they need to request medical assistance from the government, or employees buying medicine with their company's money for records or to request reimbursement from their health insurance.
+
+**Dev:** Do you record everything manually? Do you use any computer aiding programs for encoding and sales procedure like excel or POS system.
+
+**Client (Ms. Abbygale):** Yes, we don't actually use any computer program for encoding, not even Excel. We only use a computer for filing tax records or ordering stocks. Everything else is done through different logbooks for recording, computation, and monitoring sales, stock, and other financial information. In terms of using a POS, we actually use a POS currently named Loyverse, which is free from the Play Store. But it's not quite updated because we typically forget to log our sales, and we only log some items, mostly timed stocks or items that can expire quickly.
+
+**Dev:** Why use a POS system if you do almost everything manually? Does it introduce confusion to your operation since you have multiple records in different places, both digital and physical?
+
+**Client (Ms. Abbygale):** Our utilization of Loyverse is an attempt to have some digitized and streamlined processes in our operation, but we fail to keep it updated and maintain it. Sometimes using the POS system can be less efficient and slower than writing things in the logbook because its interface is not very user-friendly. It can feel like you are recording things manually again rather than having an automatic process. The only difference is that it's digital. Now, we only use it to keep tabs on very crucial and fast-moving products, since these are hazardous and health-risk items if not replaced quickly, and we cannot update everything in the logbooks. As for whether it causes confusion, normally no, since we have time to correct mistakes and organize our recordings. However, it can be tiring at times to backtrack both records from the POS and the logbook.
+
+**Dev:** Why did you choose to use Loyverse over other software? Why not Excel or other POS/encoding software?
+
+**Client (Ms. Abbygale):** Well, first, it's free. Second, it gives me the ability to keep tabs on stock anywhere I go. Third, its functionality and simplicity as an inventory system are good enough to keep things in check, although I wish it had more features to make things easier, like automating tasks without much effort or having a lot of presets to choose from rather than creating everything from scratch. Any feature that eases my encoding of inventory and sales would be helpful.
+
+**Dev:** Okay, thanks for that answer. Now I'm going to ask you about any issues with your current system. Do you find it tiresome? Do you make mistakes often? Do you find it inefficient? Do customers get disappointed because of slow service? Do you experience being overwhelmed?
+
+![image-5](images/image-5.png)
+
+**Client (Ms. Abbygale):** Tiresome and inefficient, yes. Making mistakes, not really. Some customers may get disappointed, or me being overwhelmed? Since my customers are local, they are quite well-behaved and kind. Furthermore, we have enough time between serving customers to prepare for the next one. For example, the first two or three customers may arrive a few minutes apart, and even if multiple customers come at the same time, they will wait in line, but not for too long about 3–5 minutes at most. They understand that they have to wait.
+
+**Dev:** How about encoding things and auditing do you experiencing any problem?
+
+**Client (Ms. Abbygale):** The only problem I can mention is that it is physically tiring and can be timeconsuming since I have to go back and forth between different records, which takes up a lot of time during auditing. Due to its complexity and time requirements, I can only audit monthly or when my schedule is quite free, even though I would like to audit more frequently. In terms of making actual mistakes in serving customers or confusing stock encoding, no, since we have enough time for auditing. Even if we did make mistakes, we have already corrected them by rechecking. We also don't keep that many types of medicine and products in stock; we only normally order items commonly purchased in the community, like vitamins for growing children, nutritional supplements and ointments for workers, and medicines for the elderly who require maintenance, since the population in Fairlane is mostly upper-middle-aged to elderly.

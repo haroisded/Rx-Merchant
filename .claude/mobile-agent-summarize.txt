@@ -1,0 +1,273 @@
+RX MERCHANT - MOBILE AGENT TESTERS: SESSION SUMMARY
+====================================================
+
+Date:        2026-11-28
+App repo:    haroisded/Rx-Merchant (public; Flutter, Android only;
+             app id com.rx_merchant.rx_merchant)
+Testers:     haroisded/rx-merchant-testers (public, made from the template
+             pierridotite/mobile-agent-testers)
+             Local copy: B:\Development-Projects\rx-merchant-testers
+Runs:        46109145751 (first run, before the fixes)
+             46126845542 (second run, on the fixed build 435e170)
+
+
+1. WHAT THE TESTERS ARE
+-----------------------
+A GitHub Actions workflow (.github/workflows/agent-testers.yml):
+  - builds the app's APK from haroisded/Rx-Merchant (main),
+  - starts one Android emulator per persona (10 in parallel), each a
+    different device, Android version, locale, theme and font size,
+  - runs a headless Claude Code agent (model: sonnet) on each one. The
+    agent uses the app like a new user, takes a screenshot after every
+    action, then writes report.md and findings.json,
+  - encrypts the results with results_public.pem. Only your private key
+    (kept on your machine) can decrypt them, so reports stay private even
+    though the repo and its logs are public.
+
+Collecting the results (you run it, because it uses your private key):
+  cd /b/Development-Projects/rx-merchant-testers && bash scripts/collect.sh <run id>
+It decrypts everything into runs/<run id>/ and writes SUMMARY.md.
+
+Cost per run: about $0.30 to $0.50 per persona (about $4 for all 10),
+paid from your Claude subscription token.
+
+
+2. SETUP (done once)
+--------------------
+2.1 Made the testers repo
+    gh repo create haroisded/rx-merchant-testers --public
+      --template pierridotite/mobile-agent-testers --clone
+    Public, because public repos get free GitHub runners. Rx-Merchant is
+    public too.
+
+2.2 You ran setup.ps1 / setup.sh yourself. It made the key pair, set the
+    repo secrets and pushed results_public.pem (commit a5fefa3 "Add
+    results public key"). The secrets on the testers repo:
+      ARTIFACT_PASSPHRASE, CLAUDE_CODE_OAUTH_TOKEN, SOURCE_REPO_TOKEN
+    SOURCE_REPO_TOKEN is not needed (Rx-Merchant is public; the workflow
+    falls back to github.token). It is harmless and can be deleted.
+    I never read or handled any credential or private key.
+
+2.3 Your question "it said 2, not 10": the setup script always prints
+    the fixed text "2 Android + 2 iOS" (setup.ps1:63, setup.sh:69). The
+    real persona list comes from the workflow defaults. I checked with
+    scripts/matrix.py: the defaults expand to all 10 Android personas.
+
+2.4 Workflow defaults changed (commit 5033d44 "Point testers at
+    Rx-Merchant (Android, 10 personas)"):
+      android_personas  all
+      ios_personas      none   (the app has no iOS project)
+      source_repo       haroisded/Rx-Merchant
+      app_dir           .
+      app_id            com.rx_merchant.rx_merchant
+      model             sonnet (the template default; no effort level)
+
+2.5 personas.json: the 10 Android personas were kept (device, locale,
+    theme and font size unchanged). Their goals were rewritten for Rx
+    Merchant (no sign-up, an offline POS). Only the goal strings were
+    replaced, in place.
+
+    Persona  Device                          Locale  Notes
+    anna     Nexus 5, Android 11             en-GB   font 1.3
+    malik    Pixel 7, Android 14             en-US   dark, impatient
+    layla    Pixel 6, Android 13             ar-EG   font 1.15
+    kenji    Pixel 4, Android 11             ja-JP   dark, flaky network
+    grace    Pixel 7, Android 14             en-US   font 2.0, high contrast
+    lucia    Pixel Tablet, Android 14        es-ES   tablet
+    ravi     Nexus 5X, Android 10            hi-IN   small phone, font 1.15
+    olga     Pixel 5, Android 12             ru-RU   dark
+    felipe   Pixel 3a, Android 12            pt-BR   deuteranopia, font 1.15
+    mehmet   Pixel 8, Android 15             tr-TR   dark, odd inputs
+
+2.6 AGENT_BRIEF.md: the generic "What to check" was replaced with a
+    "The app: Rx Merchant" section (offline POS; tabs Register, Invoices,
+    Stock, Dashboard, Setup; English only) and these checks:
+      1. the Welcome wizard
+      2. the persona's goal
+      3. money correctness
+      4. layout
+      5. error and empty states
+      6. accessibility
+    Out of scope: real barcode scans and Bluetooth printing (denying the
+    permission is in scope).
+
+
+3. FIRST RUN: 46109145751 (before the fixes)
+--------------------------------------------
+Build and all 10 jobs: success. Every agent finished; no usage-limit
+stops. Average score 5.8/10.
+
+I checked each finding against the screenshots. Ranked:
+  1. Complete Order hidden under the tab bar.
+     Testers: malik, grace, felipe, lucia, layla, ravi.
+     Confirmed: malik 21, grace 17.
+  2. "No selling price on New Item."
+     Testers: malik, kenji, layla, ravi, anna.
+     kenji typed his price into Max Discount (kenji 11).
+  3. Bad input saved silently: Opening Stock "abc-5" showed "Not a
+     number." but still saved 0; Max Discount 500% and a price of 1e20
+     were accepted. Testers: mehmet, kenji. Confirmed: mehmet 13.
+  4. Cart lost when Android kills the app. Tester: kenji (report only).
+  5. Back on New Item discards input without asking. Tester: layla.
+  6. Tapping an out-of-stock item does nothing. Tester: mehmet.
+  7. Currency data: Egypt's symbol was literally "£ or ج.م"; Cabo Verde
+     the same; Russia, China and others had no symbol; Spain used the
+     wrong number format. Root cause: assets/country_info.json.
+     Confirmed: layla 24.
+  Smaller issues:
+    - "Add your first item" opened the Stock menu.
+    - Valuation Rate 0 gave Gross Profit 100% and Stock Value 0.
+    - Item tab row and Dashboard chips cut off.
+    - Keyboard covering fields.
+    - Unnamed text fields.
+    - 40dp back buttons.
+    - Wizard Next disabled with no hint.
+    - ERPNext jargon.
+
+
+4. FIXES IN RX MERCHANT (done between the runs, commit 435e170)
+---------------------------------------------------------------
+From .claude/erpnext-planner/developer-report.txt and
+.claude/commits/2026-11-28_15-56-23.txt (290 of 290 tests pass;
+analyze clean; checked on phone and tablet emulators):
+  F1 Checkout: Complete Order pinned below the scrolling part; payment
+     panel capped at 560dp; the cart's number pad hidden while paying.
+  F2 Input: forms check their fields before Save (DiscardGuard); numbers
+     must be below 10^12; Max Discount must be 0 to 100; Opening Stock
+     cannot be negative and needs a Valuation Rate above zero.
+  F3 Back on a form with typed changes asks "Unsaved changes" (P-10).
+  F4 country_info.json: Egypt E£, Cape Verde Esc, 19 empty symbols
+     filled, 88 countries set to #.###,##.
+  F5 "Add your first item" opens New Item.
+  F6 Item tabs start-aligned on phones.
+  F7 A negative Opening Amount is refused (data layer).
+  Ruled not bugs:
+    - Price field: it is on the Details tab.
+    - Out-of-stock: the dialog does show; the agent dismissed it
+      before taking a screenshot.
+    - Cart lost on a kill: by design (D-40).
+    - Jargon: C-11 keeps ERPNext's labels.
+    - Scrollable tabs and chips: they scroll sideways.
+    - Text field names: Flutter exposes the label as hint text.
+    - Next disabled: required fields are marked *.
+
+
+5. TESTERS UPDATED FOR THE RETEST
+---------------------------------
+Commit in the testers repo: "Retest the fixed build (435e170): known
+behaviour, regression checks, new goals".
+
+5.1 AGENT_BRIEF.md
+  - New rule: screenshot a dialog or snackbar BEFORE dismissing it.
+  - New section "Known behaviour: do not report": everything ruled not a
+    bug in section 4, plus these known limits:
+      - the "Cannot save" dialog title
+      - a switch or dropdown change alone does not trigger the Discard
+        prompt (D-78)
+      - the field shows 0.00 after a refused negative Opening Amount
+  - New section "Regression checks": the agent confirms each fix it
+    reaches (F1, F2, F3, F5, F7, the currency and format for its
+    country, and a realistic Gross Profit), with a screenshot.
+  - Final report: a "holds" / "BROKEN" line for each regression check.
+
+5.2 personas.json: 8 goals rewritten so each persona retests the bug it
+    hit and picks its own country in the wizard:
+      anna    UK; "Add your first item", price on the Details tab, opening
+              stock with a rate, then sell it
+      malik   US; fastest sale; Complete Order reachable without scrolling
+      layla   Egypt; prices show E£; Back on New Item gives the prompt
+      kenji   save a draft invoice, leave the app, come back, submit it
+      lucia   Spain; tablet; 1.234,56 format; payment panel centred
+      olga    Russia; the ₽ symbol and format; every Setup page
+      felipe  Brazil; R$; two sales with a real cost; Dashboard right
+      mehmet  Turkey; every bad number refused, nothing saved
+    grace and ravi: unchanged.
+
+
+6. SECOND RUN: 46126845542 (fixed build 435e170)
+------------------------------------------------
+Build and all 10 jobs: success. Every agent finished; no usage-limit
+stops. Average score 6.4/10 (was 5.8).
+
+Scores:
+  anna 6, felipe 7, grace 7, kenji 7, layla 6,
+  lucia 6, malik 7, mehmet 6, olga 6, ravi 6
+
+6.1 Regression checks: every fix holds.
+  - Complete Order visible without scrolling: holds (9 testers).
+  - "Unsaved changes" on Back: holds (anna, grace, kenji, layla, lucia,
+    mehmet). Cancel keeps the form; Discard Changes leaves; Back after a
+    save leaves without asking.
+  - Bad numbers refused, nothing saved (abc-5, 1e12, Max Discount 500,
+    Opening Stock -3, zero Valuation Rate): holds (mehmet).
+  - Opening Amount -50 refused: holds (7 testers).
+  - "Add your first item" opens New Item: holds (9 testers).
+  - Currency symbols E£, ₽, R$, ₹, ¥, £, $: hold (all).
+  - Gross Profit below 100%, Stock Value not 0: holds (8 testers).
+  No known-behaviour item was reported as a bug again (a few testers
+  noted the Flutter hint-text case as known).
+
+6.2 New problems, ranked
+  1. The checkout number pad is squeezed behind Complete Order: rows 7-9,
+     0 and the decimal key are hidden until scrolled. This is a side
+     effect of F1.
+     Testers: felipe, kenji, layla, lucia, malik, ravi, grace (7).
+     Confirmed: ravi 20 (small phone: only a squashed 1 2 3 row shows).
+  2. Receipt screen after a sale: Print Receipt and New Order sit under
+     the tab bar. Tester: anna (font 1.3). Confirmed: anna 24.
+  3. Number formats still wrong in places:
+     - Spain "€ 9,99"; should be "9,99 €" (lucia)
+     - Russia "1.234.567,89"; Russian is "1 234 567,89" (olga)
+     - the number pad's decimal key is "." where the app uses "," (lucia)
+     - dates are always dd-mm-yyyy, even for Japan (kenji)
+  4. The Max Discount error shows only in the "Cannot save" dialog, not
+     under the field on the Sales tab. Tester: mehmet.
+  5. On New Item the form jumps when the keyboard closes, so taps hit the
+     wrong field. Testers: lucia, layla.
+  6. Smaller issues:
+     - The wizard currency list shows "BRL ·", "EUR ·", "TRY ·" with
+       nothing after the dot (felipe, lucia, mehmet).
+     - The stock list overflows by 8 px at font 2.0 (grace).
+     - POS opening labels cut off (anna, grace).
+     - The cart says "1 item" for a quantity of 2 (grace, ravi).
+     - The Stock tab reopens the last item form (anna, grace).
+     - "Dashboard" wraps to "Dashboar/d" at font 1.3 (anna).
+     - Duplicate "Cash Register" / "Checkout" headers (felipe).
+     - The line total font is smaller than other amounts (felipe, kenji).
+     - Time Zone defaults to UTC for a Russian store (olga).
+     - No right-to-left layout for Arabic (layla); expected, the app is
+       English only.
+  Not tested: Turkish characters and emoji. The typing tool dropped them
+  (a tool limit, not an app fault). Check by hand.
+
+
+7. FILES
+--------
+Testers repo (B:\Development-Projects\rx-merchant-testers):
+  .github/workflows/agent-testers.yml  defaults (section 2.4)
+  personas.json                        goals (2.5, 5.2)
+  AGENT_BRIEF.md                       app brief, known behaviour,
+                                       regression checks
+  runs/46109145751/                    first run results (decrypted)
+  runs/46126845542/                    second run results (decrypted)
+    <persona>/results/<persona>/       NN.png, report.md, findings.json
+Rx Merchant: no app code was changed by this testers session. The fixes
+(435e170) were made in the separate developer session.
+
+
+8. NEXT STEPS
+-------------
+  1. Fix 6.2 #1 (number pad squeezed by the pinned Complete Order) and
+     #2 (receipt buttons under the tab bar).
+  2. Decide on the number formats (6.2 #3): symbol position, Russian
+     space separator, decimal key, date format per country.
+  3. Show the Max Discount error under the field (6.2 #4).
+  4. Push, then rerun the testers:
+       cd /b/Development-Projects/rx-merchant-testers
+       gh workflow run agent-testers.yml
+     then collect:
+       bash scripts/collect.sh <run id>
+     Before rerunning, update AGENT_BRIEF.md "Regression checks" with
+     the new fixes, and the "Known behaviour" list with any new
+     decisions.
+  5. Optional: delete the unused SOURCE_REPO_TOKEN secret.

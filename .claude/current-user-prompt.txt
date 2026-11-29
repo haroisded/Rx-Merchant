@@ -17,15 +17,19 @@
 
 - if ever you would read the plans stored in...
   ["B:\Development-Projects\rx_merchant\.claude\erpnext-planner\Plans"]
+  just skim it 
+
    
   ( note ):
-  the some features of the system might not have matched it, rely on... 
+  some features of the current system might not have matched it, rely on... 
   "B:\Development-Projects\rx_merchant\.claude\erpnext-planner\system-documentation.md"
 
   but the "Plans" Directory is still helpful in understand how the application is created 
 
 
 # user-prompt
-- read this "B:\Development-Projects\rx_merchant\.claude\erpnext-planner\bug-report.txt", 
-  before you start fixing them, based on the context that you have read ( the instructions earlier ), 
-  confirm first if they really are bugs or not 
+- read both reports and fixes stored in "B:\Development-Projects\rx_merchant\.claude\reports"
+
+- fix only "B:\Development-Projects\rx_merchant\.claude\reports\bugs\2-bug-report.txt", 
+  
+  before you start fixing them - confirm first if they really are bugs or not 

@@ -3131,12 +3131,6 @@ abstract class AppLocalizations {
   /// **'This form has changes that are not saved.'**
   String get unsavedFormBody;
 
-  /// No description provided for @cartLines.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 item} other{{count} items}}'**
-  String cartLines(int count);
-
   /// No description provided for @heldOrdersRemain.
   ///
   /// In en, this message translates to:

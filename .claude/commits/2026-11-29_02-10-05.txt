@@ -1,0 +1,295 @@
+RX MERCHANT - SESSION REPORT
+============================
+
+Written:      2026-11-29 02:10
+Branch:       main
+Based on:     435e170 "RX MERCHANT - SESSION REPORT" (issue 8, the first bug report)
+Committed:    nothing. Every change below is in the working tree, for you to commit.
+Covers:       the whole session: the request in .claude/current-user-prompt.txt
+              to read .claude/reports/bugs/2-bug-report.txt (10 AI tester
+              personas, run 46126845542), confirm each item against CLAUDE.txt,
+              the plans, system-documentation.md issue 8 and the session reports
+              (incl. the POS Profile removal, 2026-11-16_22-00-06, and issue 8,
+              2026-11-28_15-56-23), then fix the real ones; then the wrap-up
+              CLAUDE.txt asks for (Flutter and Ponytail reviews, fixes, emulators,
+              this report, the system documentation).
+
+
+1. SUGGESTED COMMIT MESSAGE
+---------------------------
+
+Fix the confirmed findings of the second AI tester bug report
+
+- Checkout: the number pad opens in a bottom sheet from a payment
+  mode's card; the order summary keeps Print Receipt / New Order on
+  screen
+- Number pad's decimal key shows the Number Format's mark
+- Number Formats "# ###,##" and "#'###.##" (ERPNext options); every
+  country's number and date format re-derived from ICU; 12 currency
+  names filled
+- parseNumber refuses a mark that is neither separator
+- Max Discount's range error under the field
+- Item list: stock quantity in the subtitle (no overflow at 200% text)
+- Opening form labels = mode name; cart bar shows Total Quantity
+- Tests: 290 -> 293
+
+If you prefer two commits, split off "docs and tooling":
+.claude/erpnext-planner/system-documentation.md, .claude/commits/,
+graphify-out/.
+
+
+2. RESULT IN SHORT
+------------------
+
+  flutter analyze               No issues found
+  dart fix --dry-run            Nothing to fix
+  dart format (check)           0 files changed (132 files)
+  flutter test                  293 of 293 pass
+  flutter build apk --release   builds, 90.5 MB
+  Emulators                     phone and tablet, every fix seen working
+
+Not done, stated plainly:
+  - No real device was used (P-8).
+  - Country data corrections reach only new setups (as at issue 8).
+  - The one-off Node script that re-derived the country data is not kept
+    in the repository (it lived in the session scratchpad).
+
+
+3. VERDICTS: WAS EACH ITEM A BUG?
+---------------------------------
+
+Checked against the plans, system-documentation.md issue 8, the session
+reports, the code, and the testers' screenshots, UI dumps and reports in
+B:\Development-Projects\rx-merchant-testers\runs\46126845542\.
+
+  #   Report                              Verdict
+  --- ----------------------------------- ---------------------------------
+  1   Checkout pad squeezed behind        REAL. Issue 8 (D-81) pinned
+      Complete Order                      Complete Order but left NumberPad
+                                          at the end of the ListView; on
+                                          360dp only the 1 2 3 row showed
+                                          (ravi 20). Keys were cut by the
+                                          scroll edge, not squashed. Fixed:
+                                          pad in a bottom sheet (your
+                                          choice).
+  2   Receipt buttons under the tab bar   REAL. Same pattern in
+                                          order_summary.dart (anna 24, text
+                                          1.3). Fixed: buttons pinned.
+  3a  Spain "€ 9,99", Russia "₽ ..."      NOT A BUG (your decision). ERPNext
+                                          keeps symbol side as a manual
+                                          per-Currency switch, which the app
+                                          has (Setup > Currency).
+  3b  Russia "1.234.567,89"               REAL (data). The app lacked
+                                          ERPNext's "# ###,##". Fixed.
+  3c  Decimal key "." where app uses ","  REAL. Label was hard-coded. Fixed.
+  3d  Dates always dd-mm-yyyy (Japan)     REAL (data). 233 of 250 countries
+                                          had Frappe's default. Fixed for
+                                          all countries (your choice).
+  4   Max Discount error only in dialog   REAL. The check lived only in
+                                          _save. Fixed: under the field.
+  5   New Item form jumps when keyboard   NOT A BUG. Android resizes the
+      closes                              view; the testers tapped saved
+                                          coordinates (lucia: "Those were my
+                                          wrong taps"). Reproduced the same
+                                          artifact with adb on the tablet;
+                                          hiding the keyboard first makes the
+                                          taps land.
+  6a  Wizard currency "BRL ·"             REAL (data). 30 entries / 12 codes
+                                          had no currency_name. Fixed.
+  6b  Stock list overflow at 200%         REAL. Two-line trailing in a
+                                          ListTile. Fixed.
+  6c  POS opening labels cut              REAL (cosmetic). Fixed.
+  6d  Cart "1 item" for quantity 2        REAL (wording). Fixed: Total
+                                          Quantity, as ERPNext's POS.
+  6e  Stock tab reopens the last item     NOT A BUG. StatefulShellRoute keeps
+                                          each destination's place (system
+                                          doc 8.1); tapping Stock again
+                                          returns to the list.
+  6f  "Dashboard" wraps at text 1.3       Left as is (your decision).
+                                          Flutter caps nav labels at 1.3.
+  6g  No right-to-left for Arabic         NOT A BUG. English only.
+
+
+4. WHAT WAS DONE
+----------------
+
+4.1 Decisions you made (asked after the verdicts)
+  - #1: pad in a bottom sheet, same on tablet.
+  - #3a: keep ERPNext's manual symbol switch.
+  - #3b/#3d: all countries via ICU, add the two ERPNext formats.
+  - #6f: leave the label.
+
+4.2 Fixes
+  F1 Checkout   pos/ui/payment_panel.dart: inline NumberPad removed; a
+                mode's card fills what is due (as before) and opens a modal
+                bottom sheet: mode name and live amount, NumberPad, OK. The
+                first key replaces the amount (as before).
+  F2 Receipt    pos/ui/order_summary.dart: Column[Expanded(ListView),
+                buttons], as Checkout.
+  F3 Pad key    core/numbers/format.dart: decimalMarkOf() (parseNumber uses
+                it); formats.dart: Formats.decimalMark; pos/ui/pos_widgets.dart:
+                NumberPad reads formatsProvider for its label, still sends
+                "." (both callers unchanged).
+  F4 Formats    setup/ui/settings_pages.dart: "# ###,##" and "#'###.##"
+                added (formatNumber/parseNumber were already generic).
+                assets/country_info.json re-derived from ICU (Node 24,
+                CLDR 48) per country's likely language; fallback to the
+                first of en/fr/es/pt/ar-<country> when ICU lacks region data
+                or gives only the root y-MM-dd; Ghana and Eritrea use
+                English; Lithuanian y-MM-dd kept; nb accepted for Norway;
+                zero-decimal formats and issue 8's four English-official
+                countries' numbers unchanged; 12 ISO 4217 currency names.
+                Samples: Russia "# ###,##" dd.mm.yyyy; France "# ###,##"
+                dd/mm/yyyy; Switzerland "#'###.##" dd.mm.yyyy; Japan
+                yyyy-mm-dd; US mm/dd/yyyy; Spain "#.###,##" dd/mm/yyyy;
+                India "#,##,###.##"; Paraguay "#.###,##"; Haiti "# ###,##".
+  F5 Parse      parseNumber refuses a "." or "," that is neither separator
+                ("1.234" in "# ###,##" was read as 1.234). From the spec
+                review.
+  F6 Discount   setup/ui/tax_template_pages.dart: NumberField.check (as
+                LiveNumberField has); item_pages.dart passes maxDiscountOk;
+                the _save line is gone (validateAndSave stops Save).
+                Data Import still checks the range.
+  F7 Stock row  item_pages.dart: price trailing; code, dot and quantity in
+                a Text.rich subtitle.
+  F8 Opening    opening_form.dart: label is the mode name.
+  F9 Cart bar   pos_screen.dart: "Total Quantity: n"; cartLines removed from
+                app_en.arb (645 messages).
+
+4.3 Tests (290 -> 293)
+  format_test        "# ###,##" and "#'###.##" format and round trip;
+                     decimalMarkOf; "1.234" in "# ###,##" refused
+  country_info_test  every format is a System Settings option; dates follow
+                     the country (Japan, Russia, US); every currency named;
+                     Russia "# ###,##"
+  pos_ui_test        the 360x640 phone at text 1.3: Complete Order, the pad
+                     sheet from Cash (5, then 25), the summary's buttons
+                     hit-testable; "Total Quantity" wording
+  stock_ui_test      Max Discount 500: error under the field, Save refused;
+                     the Item list at text 2.0 without overflow
+
+
+5. CODE REVIEW RESULTS
+----------------------
+
+5.1 Ponytail review: "Lean already. Ship." (the receipt diff is mostly a
+    re-indent).
+
+5.2 Flutter review (code-review skill: a standards and a spec reviewer
+    against 435e170).
+  Standards: no hard violations. Fixed: a message chain in the sheet
+  (locals). Left as they are, with the reason:
+   - Pad sheet on tablets too: your choice (asked).
+   - Spaces in the Text.rich subtitle instead of AppSpacing: text spacing
+     inside one line of text.
+   - NumberPad as ConsumerWidget: no caller edits; trade-off noted (D-86).
+   - NumberField.check vs "validator": matches LiveNumberField.check.
+   - Two identical bottom paddings (payment panel, summary).
+  Spec: fixed
+   - Country dates wrong where ICU data is thin (Papua New Guinea, Samoa,
+     Vanuatu, Tuvalu, Maldives, Eritrea, Haiti, Paraguay -> mm/dd; Ghana,
+     Lesotho, Madagascar, Niger, CAR, Zimbabwe, Namibia, Rwanda ->
+     yyyy-mm-dd) and Paraguay/Haiti numbers: fallback rules above (F4);
+     Norway found on the way.
+   - parseNumber read "1.234" silently (F5).
+  Left: the sheet's button reads "OK" (Material's label) where the plan
+  said Done; Total Quantity shows the float precision (1.000), like the
+  cart lines.
+
+
+6. VERIFICATION EVIDENCE
+------------------------
+
+  $ flutter analyze                       No issues found!
+  $ dart fix --dry-run                    Nothing to fix!
+  $ dart format --set-exit-if-changed     0 changed
+  $ flutter test                          293 tests passed
+  $ flutter build apk --release           app-release.apk (90.5MB)
+
+  Phone (Medium_Phone_API_36.1), CLAUDE.txt flow:
+    - Wizard previews: United States 11/28/2026; Russia 28.11.2026 and
+      1 234 567,89; Spain 28/11/2026 and 1.234.567,89; currency list
+      "EUR · Euro".
+    - New Item: Max Discount 500 shows "Max Discount (%) must be between 0
+      and 100." under the field; Save -> "Some fields need attention".
+      Saved TEA1, 10 in stock, € 9,99.
+    - Text 2.0: Item list row "TEA1 ● 10,000" with "€ 9,99", no overflow.
+    - Text 1.3: opening form labels Cash / Credit Card / Wire Transfer;
+      cart bar "Total Quantity: 2,000"; Checkout fits without scrolling;
+      Credit Card opens the pad sheet, "," key, 5,5 -> € 5,50; Complete
+      Order -> ACC-SINV-2026-00001 Paid, Print Receipt and New Order on
+      screen. Log: no Flutter exceptions.
+  Tablet (Medium_Tablet, 2560x1600, landscape):
+    - Wizard with Japan: preview 2026-11-28, 1,234,568.
+    - Item saved (¥ 500, stock 10); list row shows price and quantity.
+    - Checkout: pad sheet from Credit Card, all keys visible; sale paid;
+      summary buttons on screen. Log: only system Google Search
+      ResourcesManager warnings, no Flutter exceptions.
+
+  On the way: the first full test run hung after one failing widget test
+  (the field error needed a frame; known from issue 8); one orphaned
+  flutter_tester process was stopped. On the tablet my adb taps typed into
+  the wrong fields while the keyboard was open (an item "10" without stock
+  is in that emulator's data) - the same artifact as report #5.
+
+
+7. SYSTEM DOCUMENTATION
+-----------------------
+
+.claude/erpnext-planner/system-documentation.md is now issue 9: document
+control and change history; R10; folder map (293 tests, 645 messages);
+D-15 note and new D-83 to D-89; 6.6 (eight Number Formats, stray mark,
+decimalMarkOf); 9.5 configuration status (435e170); 10.1, 10.2 (293
+tests), 10.4; summary.
+
+
+8. KNOWN PROBLEMS AND OPEN ITEMS
+--------------------------------
+
+  1. Country data fixes reach only new setups. An existing store edits
+     Setup > System Settings (and Setup > Currency for the symbol side).
+  2. Spain and other right-symbol countries show the symbol on the left
+     until the owner flips "Show Currency Symbol on Right Side" (your
+     decision, ERPNext's behaviour).
+  3. "Dashboard" wraps at text size 1.3 on 360dp phones (your decision).
+  4. Unchanged: no real device (P-8); thermal printer untested (P-18);
+     release APK signed with the debug key (P-6); a switch- or
+     dropdown-only change is not an "unsaved change" (D-78).
+
+
+9. FILES
+--------
+
+Modified - app
+  assets/country_info.json
+  lib/core/numbers/format.dart
+  lib/core/numbers/formats.dart
+  lib/features/pos/ui/opening_form.dart
+  lib/features/pos/ui/order_summary.dart
+  lib/features/pos/ui/payment_panel.dart
+  lib/features/pos/ui/pos_screen.dart
+  lib/features/pos/ui/pos_widgets.dart
+  lib/features/setup/ui/settings_pages.dart
+  lib/features/setup/ui/tax_template_pages.dart
+  lib/features/stock/ui/item_pages.dart
+  lib/l10n/app_en.arb
+  lib/l10n/app_localizations.dart, app_localizations_en.dart   generated
+
+Modified - tests
+  test/core/numbers/format_test.dart
+  test/features/pos/ui/pos_ui_test.dart
+  test/features/setup/data/country_info_test.dart
+  test/features/stock/ui/stock_ui_test.dart
+
+Added
+  .claude/commits/2026-11-29_02-10-05.txt      this report
+
+Modified - documents and tooling
+  .claude/erpnext-planner/system-documentation.md
+  graphify-out/                                "graphify update ."
+
+Changed by you, not by me
+  .claude/current-user-prompt.txt, .claude/reports/ (untracked)
+  .claude/erpnext-planner/bug-report.txt, current-user-prompt.txt (deleted)
+  .claude/erpnext-planner/abbygale-persona.txt, .claude/mobile-agent-summarize.txt
+  (untracked)

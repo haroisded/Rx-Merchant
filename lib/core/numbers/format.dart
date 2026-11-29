@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 // Formats affect display only; stored values never change (SET-R5).
 
 /// Shows [value] in a System Settings Number Format: `#,###.##`, `#.###,##`,
-/// `# ###.##`, `#,##,###.##`, `#,###` or `#.###`. The last two have no decimal
+/// `# ###.##`, `# ###,##`, `#'###.##`, `#,##,###.##`, `#,###` or `#.###`. The last two have no decimal
 /// part and show whole numbers whatever the [precision].
 String formatNumber(num value, String numberFormat, int precision) {
   final decimalPart = RegExp(r'([.,])##$').firstMatch(numberFormat);
@@ -45,11 +45,15 @@ String formatNumber(num value, String numberFormat, int precision) {
 /// Typed and imported numbers stay below this (see [parseNumber]).
 const maxNumber = 1e12;
 
+/// The decimal mark typed in [numberFormat]; a format without decimals takes
+/// the mark its group separator is not.
+String decimalMarkOf(String numberFormat) =>
+    RegExp(r'([.,])##$').firstMatch(numberFormat)?[1] ??
+    (numberFormat.length > 1 && numberFormat[1] == '.' ? ',' : '.');
+
 double? parseNumber(String text, String numberFormat) {
   final groupSeparator = numberFormat.length > 1 ? numberFormat[1] : ',';
-  final decimalSeparator =
-      RegExp(r'([.,])##$').firstMatch(numberFormat)?[1] ??
-      (groupSeparator == '.' ? ',' : '.');
+  final decimalSeparator = decimalMarkOf(numberFormat);
   final indian = numberFormat.startsWith('#,##,');
   final t = text.trim();
   final cut = t.lastIndexOf(decimalSeparator);
@@ -58,8 +62,12 @@ double? parseNumber(String text, String numberFormat) {
     final size = indian && i < groups.length - 1 ? 2 : 3;
     if (groups[i].length != size) return null;
   }
+  // A mark that is neither separator (`.` in `# ###,##`) is refused, not
+  // read by double.tryParse as a decimal point.
+  final whole = groups.join();
+  if (whole.contains(RegExp('[.,]'))) return null;
   final fraction = cut < 0 ? '' : '.${t.substring(cut + 1)}';
-  final value = double.tryParse('${groups.join()}$fraction');
+  final value = double.tryParse('$whole$fraction');
   return value != null && value.abs() < maxNumber ? value : null;
 }
 

@@ -76,14 +76,14 @@ void main() {
     await tester.tap(find.text('Open'));
     await settle(tester);
 
-    expect(find.text('0 items'), findsOneWidget);
+    expect(find.text('Total Quantity: 0.000'), findsOneWidget);
     await tester.enterText(find.byType(SearchBar), '4800');
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await settle(tester);
-    expect(find.text('1 item'), findsOneWidget);
+    expect(find.text('Total Quantity: 1.000'), findsOneWidget);
     expect(find.text('Grand Total: ₱ 25.00'), findsOneWidget);
 
-    await tester.tap(find.text('1 item'));
+    await tester.tap(find.text('Total Quantity: 1.000'));
     await settle(tester);
     await tester.tap(find.text('Checkout'));
     await settle(tester);
@@ -101,20 +101,42 @@ void main() {
     expect((sold!.status, sold.grandTotal), ('Paid', 25));
   });
 
-  testWidgets('a small phone shows Complete Order without scrolling', (
-    tester,
-  ) async {
+  testWidgets('a small phone at text size 1.3: Complete Order, the number pad '
+      'sheet and the receipt buttons need no scrolling', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await pumpPos(tester, width: 360, height: 640);
     await tester.tap(find.text('Open'));
     await settle(tester);
     await tester.enterText(find.byType(SearchBar), '4800');
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await settle(tester);
-    await tester.tap(find.text('1 item'));
+    await tester.tap(find.text('Total Quantity: 1.000'));
     await settle(tester);
     await tester.tap(find.text('Checkout'));
     await settle(tester);
     expect(find.text('Complete Order').hitTestable(), findsOneWidget);
+
+    // A mode's card opens its number pad; typed keys replace the amount.
+    Future<void> type(String keys) async {
+      await tester.tap(find.text('Cash'));
+      await settle(tester);
+      expect(find.text('0').hitTestable(), findsOneWidget);
+      for (final k in keys.split('')) {
+        await tester.tap(find.text(k).hitTestable());
+      }
+      await settle(tester);
+      await tester.tap(find.text('OK'));
+      await settle(tester);
+    }
+
+    await type('5');
+    expect(find.text('₱ 5.00'), findsOneWidget);
+    await type('25');
+    await tester.tap(find.text('Complete Order'));
+    await settle(tester);
+    expect(find.text('Print Receipt').hitTestable(), findsOneWidget);
+    expect(find.text('New Order').hitTestable(), findsOneWidget);
   });
 
   testWidgets('a tablet shows selector, cart and number pad side by side', (

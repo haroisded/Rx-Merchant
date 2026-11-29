@@ -227,7 +227,8 @@ const dateFormats = [
   'mm-dd-yyyy',
 ];
 const numberFormats = [
-  '#,###.##', '#.###,##', '# ###.##', '#,##,###.##', '#,###', '#.###', //
+  '#,###.##', '#.###,##', '# ###.##', '# ###,##', "#'###.##", '#,##,###.##', //
+  '#,###', '#.###',
 ];
 const _weekdays = [
   'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', //
