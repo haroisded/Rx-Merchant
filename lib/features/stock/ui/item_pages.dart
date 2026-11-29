@@ -205,29 +205,33 @@ class _ItemListState extends ConsumerState<_ItemList> {
                       return ListTile(
                         leading: _Thumbnail(item: r),
                         title: Text(r.name),
-                        subtitle: Text(r.code),
-                        trailing: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            if (r.price case final p?) Text(formats.money(p)),
-                            if (r.stockItem && !r.template)
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                spacing: AppSpacing.xs,
-                                children: [
-                                  Icon(
+                        // The stock quantity is in the subtitle, which grows
+                        // with large text; a two-line trailing would not.
+                        subtitle: Text.rich(
+                          TextSpan(
+                            text: r.code,
+                            children: [
+                              if (r.stockItem && !r.template) ...[
+                                const TextSpan(text: '  '),
+                                WidgetSpan(
+                                  alignment: PlaceholderAlignment.middle,
+                                  child: Icon(
                                     Icons.circle,
                                     size: 10,
                                     color: r.qty > 0
                                         ? scheme.primary
                                         : scheme.error,
                                   ),
-                                  Text(formats.number(r.qty)),
-                                ],
-                              ),
-                          ],
+                                ),
+                                TextSpan(text: ' ${formats.number(r.qty)}'),
+                              ],
+                            ],
+                          ),
                         ),
+                        trailing: switch (r.price) {
+                          final p? => Text(formats.money(p)),
+                          null => null,
+                        },
                         onTap: () => context.go('${widget.path}/${r.id}'),
                       );
                     },
@@ -438,7 +442,6 @@ class _ItemFormState extends ConsumerState<_ItemForm> with DiscardGuard {
         l.fieldMissing(l.itemName),
       if (_groupId == null) l.fieldMissing(l.itemGroup),
       if (_uomId == null) l.fieldMissing(l.defaultUom),
-      if (!maxDiscountOk(_maxDiscount)) l.maxDiscountRange,
       if (opening < 0) l.openingStockNegative,
       // STK-R38: a Material Receipt needs a rate above zero.
       if (opening > 0 && _valuationRate <= 0) l.openingNeedsValuationRate,
@@ -1131,6 +1134,7 @@ class _ItemFormState extends ConsumerState<_ItemForm> with DiscardGuard {
             label: l.maxDiscount,
             value: _maxDiscount,
             formats: formats,
+            check: (v) => maxDiscountOk(v) ? null : l.maxDiscountRange,
             onChanged: (v) => _maxDiscount = v,
           ),
           SwitchListTile(

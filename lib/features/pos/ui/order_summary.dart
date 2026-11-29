@@ -47,48 +47,69 @@ class OrderSummary extends ConsumerWidget {
       precision: formats.system.currencyPrecision,
       method: formats.rounding,
     );
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
+    // The buttons sit below the scrolling part, so they stay on screen.
+    return Column(
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(name, style: Theme.of(context).textTheme.titleLarge),
-            ),
-            StatusChip(_return ? 'Return' : 'Paid'),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        for (final (i, line) in sale.lines.indexed)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(line.itemName),
-            subtitle: Text(
-              '${formats.number(line.qty)} × ${formats.money(line.rate)}',
-            ),
-            trailing: Text(formats.money(totals.lines[i].amount)),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      name,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                  StatusChip(_return ? 'Return' : 'Paid'),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              for (final (i, line) in sale.lines.indexed)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(line.itemName),
+                  subtitle: Text(
+                    '${formats.number(line.qty)} × ${formats.money(line.rate)}',
+                  ),
+                  trailing: Text(formats.money(totals.lines[i].amount)),
+                ),
+              const Divider(),
+              ...totalsRows(context, ref, sale, totals),
+              const Divider(),
+              for (final MapEntry(:key, :value) in sale.payments.entries)
+                if (value != 0)
+                  TotalRow(modes[key]?.name ?? '', formats.money(value)),
+              TotalRow(l.paidAmount, formats.money(paid.paid)),
+              if (!_return)
+                TotalRow(
+                  l.changeAmount,
+                  formats.money(paid.change),
+                  strong: true,
+                ),
+            ],
           ),
-        const Divider(),
-        ...totalsRows(context, ref, sale, totals),
-        const Divider(),
-        for (final MapEntry(:key, :value) in sale.payments.entries)
-          if (value != 0)
-            TotalRow(modes[key]?.name ?? '', formats.money(value)),
-        TotalRow(l.paidAmount, formats.money(paid.paid)),
-        if (!_return)
-          TotalRow(l.changeAmount, formats.money(paid.change), strong: true),
-        const SizedBox(height: AppSpacing.lg),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            OutlinedButton.icon(
-              onPressed: () => openPrint(context, sale.id!),
-              icon: const Icon(Icons.print_outlined),
-              label: Text(l.printReceipt),
-            ),
-            FilledButton(onPressed: onNewOrder, child: Text(l.newOrder)),
-          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            0,
+            AppSpacing.md,
+            AppSpacing.md,
+          ),
+          child: Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => openPrint(context, sale.id!),
+                icon: const Icon(Icons.print_outlined),
+                label: Text(l.printReceipt),
+              ),
+              FilledButton(onPressed: onNewOrder, child: Text(l.newOrder)),
+            ],
+          ),
         ),
       ],
     );

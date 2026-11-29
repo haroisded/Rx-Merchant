@@ -1,5 +1,7 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/db/providers.dart';
 import '../../../core/numbers/formats.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../l10n/app_localizations.dart';
@@ -113,8 +115,9 @@ class TotalRow extends StatelessWidget {
 }
 
 /// The number pad of ERPNext's POS: digits, a decimal point and backspace.
-/// [onKey] gets '0'-'9', '.' or '⌫'.
-class NumberPad extends StatelessWidget {
+/// [onKey] gets '0'-'9', '.' or '⌫'; the decimal key shows the Number
+/// Format's mark.
+class NumberPad extends ConsumerWidget {
   const NumberPad({super.key, required this.onKey, this.enabled = true});
 
   final ValueChanged<String> onKey;
@@ -123,7 +126,7 @@ class NumberPad extends StatelessWidget {
   static final _keys = '123456789.0⌫'.split('');
 
   @override
-  Widget build(BuildContext context) => GridView.count(
+  Widget build(BuildContext context, WidgetRef ref) => GridView.count(
     crossAxisCount: 3,
     shrinkWrap: true,
     physics: const NeverScrollableScrollPhysics(),
@@ -140,7 +143,7 @@ class NumberPad extends StatelessWidget {
                   Icons.backspace_outlined,
                   semanticLabel: AppLocalizations.of(context).remove,
                 )
-              : Text(k),
+              : Text(k == '.' ? ref.watch(formatsProvider).decimalMark : k),
         ),
     ],
   );

@@ -49,6 +49,7 @@ class NumberField extends StatelessWidget {
     required this.formats,
     required this.onChanged,
     this.precision,
+    this.check,
   });
 
   final String label;
@@ -56,6 +57,9 @@ class NumberField extends StatelessWidget {
   final Formats formats;
   final ValueChanged<double> onChanged;
   final int? precision;
+
+  /// The error for a typed value, shown under the field; null accepts it.
+  final String? Function(double)? check;
 
   @override
   Widget build(BuildContext context) => TextFormField(
@@ -66,9 +70,10 @@ class NumberField extends StatelessWidget {
       signed: true,
     ),
     autovalidateMode: AutovalidateMode.onUserInteraction,
-    validator: (t) => formats.parse(t!) == null
-        ? AppLocalizations.of(context).notANumber
-        : null,
+    validator: (t) => switch (formats.parse(t!)) {
+      null => AppLocalizations.of(context).notANumber,
+      final v => check?.call(v),
+    },
     onChanged: (t) {
       if (formats.parse(t) case final v?) onChanged(v);
     },

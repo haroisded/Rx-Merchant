@@ -1699,17 +1699,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unsavedFormBody => 'This form has changes that are not saved.';
 
   @override
-  String cartLines(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items',
-      one: '1 item',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String heldOrdersRemain(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

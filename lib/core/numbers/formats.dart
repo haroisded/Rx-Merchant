@@ -34,6 +34,9 @@ class Formats {
   /// Reads a typed number in the Number Format.
   double? parse(String text) => parseNumber(text, system.numberFormat);
 
+  /// The decimal mark the number pad shows.
+  String get decimalMark => decimalMarkOf(system.numberFormat);
+
   RoundingMethod get rounding =>
       RoundingMethod.fromSetting(system.roundingMethod);
 }

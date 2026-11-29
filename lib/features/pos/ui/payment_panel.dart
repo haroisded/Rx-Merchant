@@ -19,8 +19,8 @@ ModeOfPaymentData? defaultMode(List<ModeOfPaymentData> enabled, String name) =>
     enabled.where((m) => m.type == 'Cash').firstOrNull ??
     enabled.firstOrNull;
 
-/// The payment panel (POS-R15): one card per enabled Mode of Payment, a
-/// number pad for the selected one, Grand Total, Paid Amount, To Be Paid or
+/// The payment panel (POS-R15): one card per enabled Mode of Payment (a tap
+/// opens a number pad for it), Grand Total, Paid Amount, To Be Paid or
 /// Change, and Complete Order. [onDone] gets the submitted sale and name.
 class PaymentPanel extends ConsumerStatefulWidget {
   const PaymentPanel({super.key, required this.onDone, this.onBack});
@@ -57,15 +57,54 @@ class _PaymentPanelState extends ConsumerState<PaymentPanel> {
     );
   }
 
-  /// Selecting an empty mode fills it with what is still due.
-  void _select(int id, Sale sale, double due) {
+  /// Selecting an empty mode fills it with what is still due, then opens
+  /// the number pad for it in a bottom sheet, so Checkout itself fits a
+  /// small phone.
+  Future<void> _select(ModeOfPaymentData mode, Sale sale, double due) async {
     setState(() {
-      _mode = id;
+      _mode = mode.id;
       _typed = '';
     });
-    if ((sale.payments[id] ?? 0) == 0 && due > 0) {
-      ref.read(cartProvider.notifier).setPayment(id, due);
+    if ((sale.payments[mode.id] ?? 0) == 0 && due > 0) {
+      ref.read(cartProvider.notifier).setPayment(mode.id, due);
     }
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            0,
+            AppSpacing.md,
+            AppSpacing.md,
+          ),
+          child: Consumer(
+            builder: (context, ref, _) {
+              final formats = ref.watch(formatsProvider);
+              final paid = ref.watch(cartProvider).value?.payments[mode.id];
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TotalRow(mode.name, formats.money(paid ?? 0), strong: true),
+                  const SizedBox(height: AppSpacing.sm),
+                  NumberPad(onKey: _key),
+                  const SizedBox(height: AppSpacing.sm),
+                  FilledButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(
+                      MaterialLocalizations.of(context).okButtonLabel,
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
   }
 
   void _key(String k) {
@@ -105,8 +144,7 @@ class _PaymentPanelState extends ConsumerState<PaymentPanel> {
     final due = totals.toPay - paid.paid;
     final scheme = Theme.of(context).colorScheme;
     // Complete Order sits below the scrolling part, so it is always on
-    // screen; the width cap keeps the number pad's keys from stretching on a
-    // tablet's wide pane.
+    // screen; the width cap keeps the panel readable on a tablet's wide pane.
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
@@ -141,7 +179,7 @@ class _PaymentPanelState extends ConsumerState<PaymentPanel> {
                           formats.money(sale.payments[m.id] ?? 0),
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
-                        onTap: () => _select(m.id, sale, due),
+                        onTap: () => _select(m, sale, due),
                       ),
                     ),
                   const SizedBox(height: AppSpacing.md),
@@ -173,8 +211,6 @@ class _PaymentPanelState extends ConsumerState<PaymentPanel> {
                         style: TextStyle(color: scheme.error),
                       ),
                     ),
-                  const SizedBox(height: AppSpacing.md),
-                  NumberPad(onKey: _key, enabled: _mode != null),
                 ],
               ),
             ),
