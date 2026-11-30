@@ -211,12 +211,22 @@ class _PaymentPanelState extends ConsumerState<PaymentPanel> {
                     )
                   else
                     TotalRow(l.toBePaid, formats.money(due > 0 ? due : 0)),
+                  // An icon, not only the colour, marks the refusal.
                   if (paid.nonCashOver)
                     Padding(
                       padding: const EdgeInsets.only(top: AppSpacing.sm),
-                      child: Text(
-                        l.refusedNonCashOverpaid,
-                        style: TextStyle(color: scheme.error),
+                      child: Row(
+                        spacing: AppSpacing.sm,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(Icons.error_outline, color: scheme.error),
+                          Expanded(
+                            child: Text(
+                              l.refusedNonCashOverpaid,
+                              style: TextStyle(color: scheme.error),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                 ],

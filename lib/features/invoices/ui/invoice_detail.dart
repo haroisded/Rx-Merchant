@@ -155,6 +155,11 @@ class _Detail extends ConsumerWidget {
                 trailing: Text(formats.money(line.amount)),
               ),
           const Divider(),
+          // As the cart, order summary and return form show it.
+          TotalRow(
+            l.totalQuantity,
+            formats.number(inv.lines.fold(0.0, (s, x) => s + x.qty)),
+          ),
           ...invoiceTotals(l, formats, inv),
           if (inv.payments.isNotEmpty) ...[
             SectionHeading(l.payments),

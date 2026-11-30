@@ -609,7 +609,8 @@ class _ItemPriceFormState extends ConsumerState<_ItemPriceForm> {
               ],
             ),
             NumberField(
-              label: '${l.rate} *',
+              label: l.rate,
+              mandatory: true,
               value: _rate,
               formats: formats,
               precision: formats.system.currencyPrecision,

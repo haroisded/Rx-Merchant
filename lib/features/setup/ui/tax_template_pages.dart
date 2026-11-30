@@ -41,6 +41,7 @@ String taxRowProblemText(AppLocalizations l, (int, TaxRowProblem) p) =>
     });
 
 /// A typed number field that shows and reads values in the Number Format.
+/// Left blank it reads as 0, unless it is [mandatory].
 class NumberField extends StatelessWidget {
   const NumberField({
     super.key,
@@ -50,6 +51,7 @@ class NumberField extends StatelessWidget {
     required this.onChanged,
     this.precision,
     this.check,
+    this.mandatory = false,
   });
 
   final String label;
@@ -57,6 +59,7 @@ class NumberField extends StatelessWidget {
   final Formats formats;
   final ValueChanged<double> onChanged;
   final int? precision;
+  final bool mandatory;
 
   /// The error for a typed value, shown under the field; null accepts it.
   final String? Function(double)? check;
@@ -64,15 +67,19 @@ class NumberField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TextFormField(
     initialValue: formats.number(value, precision),
-    decoration: InputDecoration(labelText: label),
+    decoration: InputDecoration(labelText: mandatory ? '$label *' : label),
     keyboardType: const TextInputType.numberWithOptions(
       decimal: true,
       signed: true,
     ),
     autovalidateMode: AutovalidateMode.onUserInteraction,
-    validator: (t) => switch (formats.parse(t!)) {
-      null => AppLocalizations.of(context).notANumber(formats.decimalMark),
-      final v => check?.call(v),
+    validator: (t) {
+      final l = AppLocalizations.of(context);
+      if (mandatory && t!.trim().isEmpty) return l.mandatoryField;
+      return switch (formats.parse(t!)) {
+        null => l.notANumber(formats.decimalMark),
+        final v => check?.call(v),
+      };
     },
     onChanged: (t) {
       if (formats.parse(t) case final v?) onChanged(v);

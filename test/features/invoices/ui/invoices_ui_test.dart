@@ -49,6 +49,19 @@ void main() {
     expect(find.text('Net Total'), findsOneWidget);
     expect(find.text('₱ 75.00'), findsWidgets);
     expect(find.byTooltip('Print'), findsOneWidget);
+    // Bug report 5 #1: Total Quantity, and the line amount at the totals'
+    // size (Material 3's ListTile default is labelSmall, 11).
+    expect(find.text('Total Quantity'), findsOneWidget);
+    expect(find.text('3.000'), findsOneWidget);
+    final amount = tester.element(
+      find.descendant(
+        of: find.byType(ListTile),
+        matching: find.text('₱ 75.00'),
+      ),
+    );
+    final style = DefaultTextStyle.of(amount).style;
+    expect(style.fontSize, 14);
+    expect(style.color, Theme.of(amount).colorScheme.onSurface);
   });
 
   testWidgets('a tablet shows the invoice beside the list', (tester) async {

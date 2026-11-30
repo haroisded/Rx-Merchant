@@ -31,8 +31,10 @@ class Formats {
   String date(DateTime d) => formatDate(d, system.dateFormat);
   String time(DateTime d) => formatTime(d, system.timeFormat);
 
-  /// Reads a typed number in the Number Format.
-  double? parse(String text) => parseNumber(text, system.numberFormat);
+  /// Reads a typed number in the Number Format. A blank field reads as 0, as
+  /// ERPNext's flt() does; null means it is not a number.
+  double? parse(String text) =>
+      text.trim().isEmpty ? 0 : parseNumber(text, system.numberFormat);
 
   /// The decimal mark the number pad shows.
   String get decimalMark => decimalMarkOf(system.numberFormat);

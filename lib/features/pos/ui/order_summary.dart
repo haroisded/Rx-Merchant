@@ -73,10 +73,7 @@ class OrderSummary extends ConsumerWidget {
                   subtitle: Text(
                     '${formats.number(line.qty)} × ${formats.money(line.rate)}',
                   ),
-                  trailing: Text(
-                    formats.money(totals.lines[i].amount),
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
+                  trailing: Text(formats.money(totals.lines[i].amount)),
                 ),
               const Divider(),
               ...totalsRows(context, ref, sale, totals),
