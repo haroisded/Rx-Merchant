@@ -106,6 +106,14 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await pumpPos(tester, width: 360, height: 640);
+    // The opening is a card in the page's scroll, not a dialog with its own
+    // small scroll box.
+    expect(find.byType(AlertDialog), findsNothing);
+    await tester.ensureVisible(find.text('Wire Transfer'));
+    await settle(tester);
+    expect(find.text('Wire Transfer').hitTestable(), findsOneWidget);
+    await tester.ensureVisible(find.text('Open'));
+    await settle(tester);
     await tester.tap(find.text('Open'));
     await settle(tester);
     await tester.enterText(find.byType(SearchBar), '4800');
@@ -116,6 +124,8 @@ void main() {
     await tester.tap(find.text('Checkout'));
     await settle(tester);
     expect(find.text('Complete Order').hitTestable(), findsOneWidget);
+    // The selected mode shows an icon, not only a colour.
+    expect(find.byIcon(Icons.radio_button_checked), findsOneWidget);
 
     // A mode's card opens its number pad; typed keys replace the amount.
     Future<void> type(String keys) async {
@@ -153,6 +163,7 @@ void main() {
     await tester.tap(find.text('SOAP'));
     await settle(tester);
     expect(find.text('₱ 25.00'), findsWidgets);
+    expect(find.text('Total Quantity'), findsOneWidget);
   });
 
   testWidgets('Medium: the item detail opens over the selector, not the cart', (

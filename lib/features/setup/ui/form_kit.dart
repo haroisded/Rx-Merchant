@@ -12,33 +12,36 @@ import '../data/refusal.dart';
 // The pieces every Setup page is built from (00-overview, section 7.1).
 
 /// Blocking validation errors: an AlertDialog listing each problem. The form
-/// behind it keeps its contents.
-Future<void> showProblems(BuildContext context, List<String> problems) =>
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).problemsTitle),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (final p in problems)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                  child: Text('• $p'),
-                ),
-            ],
-          ),
+/// behind it keeps its contents. Focus leaves the field first, so closing
+/// the dialog does not reopen the keyboard.
+Future<void> showProblems(BuildContext context, List<String> problems) {
+  FocusManager.instance.primaryFocus?.unfocus();
+  return showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(AppLocalizations.of(context).problemsTitle),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final p in problems)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: Text('• $p'),
+              ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(MaterialLocalizations.of(context).okButtonLabel),
-          ),
-        ],
       ),
-    );
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(MaterialLocalizations.of(context).okButtonLabel),
+        ),
+      ],
+    ),
+  );
+}
 
 String refusalText(AppLocalizations l, RefusedException e, Formats f) {
   final d = e.detail ?? '';

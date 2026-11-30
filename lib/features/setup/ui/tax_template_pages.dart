@@ -71,7 +71,7 @@ class NumberField extends StatelessWidget {
     ),
     autovalidateMode: AutovalidateMode.onUserInteraction,
     validator: (t) => switch (formats.parse(t!)) {
-      null => AppLocalizations.of(context).notANumber,
+      null => AppLocalizations.of(context).notANumber(formats.decimalMark),
       final v => check?.call(v),
     },
     onChanged: (t) {

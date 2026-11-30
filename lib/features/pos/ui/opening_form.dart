@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/providers.dart';
 import '../../../core/widgets/spacing.dart';
-import '../../../core/widgets/window_size.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../setup/ui/form_kit.dart';
 import '../../setup/ui/simple_masters.dart' show modesOfPaymentProvider;
@@ -78,18 +77,8 @@ class _OpeningFormState extends ConsumerState<OpeningForm> {
         child: Text(l.openSession),
       ),
     ];
-    // Section 5: an AlertDialog on Compact, a centred card otherwise.
-    if (WindowSize.of(context) == WindowSize.compact) {
-      return AlertDialog(
-        scrollable: true,
-        title: Text(l.posOpeningEntry),
-        content: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: fields,
-        ),
-        actions: actions,
-      );
-    }
+    // A centred card in a page scroll on every size: a phone's AlertDialog
+    // left only a small inner scroll box at large text (D-90).
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.md),

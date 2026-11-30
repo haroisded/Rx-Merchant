@@ -120,7 +120,10 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
           style: Theme.of(context).textTheme.labelLarge,
         ),
         const SizedBox(height: AppSpacing.sm),
-        LinearProgressIndicator(value: (_step + 1) / _steps),
+        // The "Step n of 4" text above says it; a bare percentage would not.
+        ExcludeSemantics(
+          child: LinearProgressIndicator(value: (_step + 1) / _steps),
+        ),
         const SizedBox(height: AppSpacing.lg),
         Flexible(child: SingleChildScrollView(child: step)),
         const SizedBox(height: AppSpacing.lg),
@@ -229,14 +232,24 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
           mandatory: true,
           value: _currencyOf,
           labelOf: (c) => '${c.currency} · ${c.currencyName ?? ''}',
-          search: (q) async =>
-              (currencies.values.toList()
-                    ..sort((a, b) => a.currency!.compareTo(b.currency!)))
-                  .where(
-                    (c) => '${c.currency} ${c.currencyName}'
-                        .toLowerCase()
-                        .contains(q.toLowerCase()),
-                  ),
+          // Codes that start with the query first ("BR" -> BRL), then by code.
+          search: (q) async {
+            final s = q.toLowerCase();
+            int rank(CountryInfo c) =>
+                c.currency!.toLowerCase().startsWith(s) ? 0 : 1;
+            return currencies.values
+                .where(
+                  (c) => '${c.currency} ${c.currencyName}'
+                      .toLowerCase()
+                      .contains(s),
+                )
+                .toList()
+              ..sort(
+                (a, b) => '${rank(a)}${a.currency}'.compareTo(
+                  '${rank(b)}${b.currency}',
+                ),
+              );
+          },
           onChanged: (c) => setState(() => _currencyOf = c),
         ),
         if (country != null) ...[

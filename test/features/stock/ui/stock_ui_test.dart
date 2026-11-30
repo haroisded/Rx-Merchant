@@ -136,7 +136,22 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    // A negative Opening Stock: the error shows under the field; closing
+    // the "Cannot save" dialog leaves the keyboard closed.
+    await tester.enterText(opening, '-5');
+    await tester.pump();
+    expect(find.text('Opening Stock cannot be negative.'), findsOneWidget);
+    expect(tester.testTextInput.isVisible, isTrue);
+    await saveAndExpect('Some fields need attention.');
+    expect(tester.testTextInput.isVisible, isFalse);
+
     await tester.enterText(opening, 'abc-5');
+    await tester.pump();
+    // The error names the Number Format's decimal mark.
+    expect(
+      find.text('Not a number, or too large. Use "." for decimals.'),
+      findsOneWidget,
+    );
     await saveAndExpect('Some fields need attention.');
     // Still refused from another tab: the Details tab stays built.
     await tester.ensureVisible(find.text('Sales'));

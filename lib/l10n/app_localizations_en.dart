@@ -134,7 +134,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mandatoryField => 'This field is mandatory.';
 
   @override
-  String get notANumber => 'Not a number, or too large.';
+  String notANumber(String mark) {
+    return 'Not a number, or too large. Use \"$mark\" for decimals.';
+  }
 
   @override
   String get notAWholeNumber => 'Enter a whole number.';

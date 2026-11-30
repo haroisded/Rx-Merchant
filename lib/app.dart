@@ -17,8 +17,10 @@ abstract final class AppTheme {
   static ThemeData _from(Brightness brightness) => ThemeData(
     colorScheme: ColorScheme.fromSeed(seedColor: _seed, brightness: brightness),
     // Form fields are outlined everywhere (section 7.1, "Form view").
+    // An error wraps instead of ending in "…" on a narrow phone.
     inputDecorationTheme: const InputDecorationTheme(
       border: OutlineInputBorder(),
+      errorMaxLines: 3,
     ),
   );
 }

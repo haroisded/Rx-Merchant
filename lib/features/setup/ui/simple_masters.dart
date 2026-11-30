@@ -86,7 +86,9 @@ class _CurrencyPageState extends ConsumerState<CurrencyPage> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              validator: (v) => formats.parse(v!) == null ? l.notANumber : null,
+              validator: (v) => formats.parse(v!) == null
+                  ? l.notANumber(formats.decimalMark)
+                  : null,
               onSaved: (v) => _edit = _edit!.copyWith(
                 smallestCurrencyFractionValue: Value(formats.parse(v!)!),
               ),

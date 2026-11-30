@@ -80,7 +80,10 @@ class CartPanel extends ConsumerWidget {
                                     '${formats.number(line.discountPercentage, 2)}',
                             ].join('  ·  '),
                           ),
-                          trailing: Text(formats.money(totals.lines[i].amount)),
+                          trailing: Text(
+                            formats.money(totals.lines[i].amount),
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
                           onTap: () => onOpenLine(line),
                         ),
                       ),
@@ -92,6 +95,7 @@ class CartPanel extends ConsumerWidget {
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
             children: [
+              TotalRow(l.totalQuantity, formats.number(totals.totalQty)),
               ...totalsRows(context, ref, sale, totals),
               const SizedBox(height: AppSpacing.sm),
               Row(
