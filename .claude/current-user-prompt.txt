@@ -30,6 +30,6 @@
 
 
 # user-prompt
-- fix only "B:\Development-Projects\rx_merchant\.claude\reports\bugs\3-bug-report.txt", 
+- fix only "B:\Development-Projects\rx_merchant\.claude\reports\bugs\4-bug-report.txt", 
   
 before you start fixing them - confirm first if they really are bugs or not

@@ -1,0 +1,263 @@
+RX MERCHANT - SESSION REPORT
+============================
+
+Written:      2026-11-30 10:38 (+08:00)
+Branch:       main
+Based on:     41e934a "RX MERCHANT - SESSION REPORT" (issue 10, bug report 3)
+Committed:    nothing. Every change below is in the working tree, for you to commit.
+Covers:       the request in .claude/current-user-prompt.txt: fix only
+              .claude/reports/bugs/4-bug-report.txt (AI tester run 46335005402,
+              build 41e934a, with the smaller issues of
+              .claude/mobile-agent-summarize.txt section 12.2), after confirming
+              that each item is really a bug; then the wrap-up the CLAUDE file
+              asks for (Flutter and Ponytail reviews, Ponytail fixes, this
+              report, the system documentation).
+
+
+1. SUGGESTED COMMIT MESSAGE
+---------------------------
+
+Fix bug report 4: quantity axis, cash change, Total Quantity, tablet Back, Setup scroll
+
+- axisStep never below 1: a top quantity of 1 read "0 1 1" in a Number
+  Format without decimals
+- settle(): refuse cash once card or bank amounts cover the amount to pay
+  (all of it would come back as change); POS-R15 updated in plan 03
+- Total Quantity moved into the shared totalsRows: order summary and
+  return form show it too
+- ListDetailPane.besideDetail: the list beside an open record has no Back
+  of its own (tablet showed two)
+- Workspace routes: each level reads only its own path parameters; the
+  page under /setup/:page was a hidden copy of the top page, so Setup lost
+  its scroll position after Back
+- Tests: 295 -> 298
+- System documentation issue 11; graphify refreshed
+
+
+2. RESULT IN SHORT
+------------------
+
+5 numbered items + 6 smaller issues checked. 5 real bugs, all fixed. The other
+6 are not bugs, plus 1 untested path that now has a test.
+
+  dart format (check)           132 files, 0 changed
+  flutter analyze               No issues found
+  dart fix --dry-run            Nothing to fix
+  flutter test                  298 of 298 pass (was 295)
+  flutter build apk --release   builds, 90.5 MB
+  Phone emulator                every phone fix checked, no Flutter errors
+  Tablet emulator               the Back fix checked, no Flutter errors
+
+Not done, stated plainly:
+  - No real device was used.
+  - The phone run used the United States format, not Japan's. The axis fix
+    does not depend on the format: the step is never 0.5 now.
+  - The testers' AGENT_BRIEF.md is not updated (that is the testers repo,
+    outside this request).
+
+
+3. TRIAGE (CONFIRMED BEFORE FIXING)
+-----------------------------------
+
+  #   Item                                   Verdict    Evidence
+  1   Quantity axis "0 1 1"                  BUG        kenji 30; axisStep(0,1)=0.5,
+                                                        Japan "#,###" prints 0.5 as "1"
+  2   Cash 9,99 + card 9,99 accepted,        BUG        felipe 22; settle() refused only
+      9,99 change                                       nonCash > toPay (here equal).
+                                                        You chose: refuse
+  3   No negative bar seen                   not a bug  untested path (a same-day full
+                                                        return nets to zero); widget test
+                                                        added
+  4   Two Back arrows, tablet Stock          BUG        lucia 08; StockScreen puts a list
+                                                        page (implied Back) beside the
+                                                        record form (implied Back)
+  5   No Total Quantity in order summary     BUG        cart_panel added it outside the
+                                                        shared totalsRows()
+  6a  Setup loses scroll after Back          BUG        olga 23-25; reproduced by a widget
+                                                        test (600 -> 0)
+  6b  Selling price chip cut at right        not a bug  sideways-scrolling chip row (known)
+  6c  System Settings preview 3 vs 2         not a bug  Float Precision 3, Currency
+      decimals                                          Precision 2 (ERPNext)
+  6d  Item form stays open after Save;       not a bug  felipe 14 shows the reason under the
+      UOM read-only "without reason"                    field; ERPNext keeps the form open
+  6e  Paid Amount row close to Complete      not a bug  cosmetic; nothing cut off
+      Order
+  6f  Axis top = round max (200)             not a bug  by design ("at or above"); labelled
+
+
+4. WHAT WAS DONE
+----------------
+
+4.1 Fixes (each at the shared place every caller goes through)
+  #1  lib/features/dashboard/ui/dashboard_charts.dart
+      axisStep: `if (raw <= 1) return 1;` Every chart, money or quantity.
+  #2  lib/features/pos/logic/totals.dart
+      settle(): nonCashOver = change > 0 && nonCash >= toPay. This includes
+      the old "card above the total" case. The payment panel (disabled
+      Complete Order, message) and the submit check in pos_db.dart both use
+      it.
+      lib/l10n/app_en.arb: refusedNonCashOverpaid now covers both cases
+      (regenerated app_localizations*.dart).
+  #4  lib/core/widgets/list_detail_pane.dart
+      ListDetailPane.besideDetail(context): a private InheritedWidget, always
+      wrapped around the list pane (so opening a record keeps the list's
+      state) and true while a record is open beside it. Three list AppBars
+      use automaticallyImplyLeading: !besideDetail:
+        lib/features/stock/ui/item_pages.dart      (_ItemList)
+        lib/features/setup/ui/form_kit.dart        (MasterList)
+        lib/features/stock/ui/tree_masters.dart    (TreeList)
+  #5  lib/features/pos/ui/cart_panel.dart
+      Total Quantity moved into totalsRows(), so the cart, the order summary
+      and the return form all show it.
+  #6a lib/router.dart
+      Root cause, found by debugging: go_router gives every page in the stack
+      the full location's path parameters. The /setup page under
+      /setup/stock-settings was built as SetupScreen(page: 'stock-settings').
+      On a phone, ListDetailPane showed that page, not the workspace, so
+      SetupHome was unmounted and its scroll offset was lost.
+      _workspaceRoute now builds each level from its own parameters (level
+      0: none, level 1: page, level 2: page + id). This also stops every
+      workspace (Stock, Invoices, Setup) from building a hidden copy of the
+      top page. A PageStorageKey also made the test pass, but it hid the
+      cause, so it was not kept.
+
+4.2 Tests (295 -> 298)
+  Added    negative bar: axis -2,000 / -1,000 / 0 / 1,000, no exception
+           tablet: one BackButton at /stock/item/new (fails with 2 without
+           the fix; checked)
+           Setup keeps its scroll position after Back (failed 600 -> 0
+           before the fix)
+  Extended axisStep(0,1) and (0,3) are 1; POS-A14 cash 754.90 + card
+           754.90 refused, card 754.90 alone accepted; the order summary
+           shows Total Quantity
+
+4.3 Documents
+  .claude/erpnext-planner/Plans/03-cash-register.md and the external copy
+    B:\Development-Projects\erpnext-planner\Plans\03-cash-register.md
+    (identical before and after): POS-R15 change rule and example; POS-A14
+  .claude/erpnext-planner/system-documentation.md: issue 11 (section 7)
+  graphify-out/: "graphify update .": 2,645 nodes, 4,327 edges, 122
+    communities; previous copy in graphify-out/2026-11-30/
+
+
+5. CODE REVIEW RESULTS
+----------------------
+
+5.1 Ponytail review (ponytail-review skill, on the diff)
+  1 finding: list_detail_pane.dart, a needless `final detail = this.detail;`.
+  Removed. net -1 line.
+
+5.2 Flutter review
+  flutter analyze: no issues. dart fix --dry-run: nothing to fix. dart
+  format: 0 changed. Review of the diff by hand:
+   - First version of #4 wrapped the list only when a record was open. That
+     changes the widget tree, and the Invoices list would lose its search
+     and scroll when an invoice opened. Fixed before testing: the list is
+     always wrapped and carries a bool.
+   - settle() for returns (negative amounts): no change from the old rule.
+     An under-refund was already flagged by both versions, and an exact
+     refund passes both.
+   - Router: query parameters still go to every level. The levels below
+     ignore them (workspace screens), so nothing changes there.
+
+
+6. VERIFICATION EVIDENCE
+------------------------
+
+All run on 2026-11-30, after the last code change.
+
+  $ dart format --output=none --set-exit-if-changed lib test
+  Formatted 132 files (0 changed)
+  $ flutter analyze
+  No issues found!
+  $ dart fix --dry-run
+  Nothing to fix!
+  $ flutter test
+  00:33 +298: All tests passed!
+  $ flutter build apk --release
+  Built build\app\outputs\flutter-apk\app-release.apk (90.5MB)
+
+  Emulator, phone (Medium_Phone_API_36.1, 1080x2400), cold boot, app
+  uninstalled, flutter run --no-enable-impeller:
+    - Wizard (United States), item with opening stock 10, rate $ 10.00.
+    - Checkout: Cash $ 10.00 pre-filled + Credit Card $ 10.00 -> "Change is
+      given in cash only: ... clear the cash amount." in red, Complete Order
+      disabled (#2).
+    - Cash set to 0 -> sale completes; summary shows "Total Quantity 1.000"
+      (#5).
+    - Dashboard > Top Items > Quantity: axis 0 ... 1 (#1).
+    - Setup scrolled to Stock Settings, opened, system Back: same bounds
+      before and after (#6a).
+    - log: no Flutter exceptions (one emulator HWUI EGL warning).
+  Emulator, tablet (Medium_Tablet, 2560x1600 landscape), cold boot, app
+  uninstalled:
+    - Stock > Item > Add Item: one Back (form), none on the Item list
+      beside it (#4); Back returns to Stock home + Item list.
+    - log: no Flutter exceptions.
+
+
+7. DECISIONS
+------------
+
+  Yours:
+    1. #2 overpayment: refuse (not warn, not auto-move the amount).
+  Made on your behalf:
+    1. Message text: "Change is given in cash only: card or bank payments
+       cannot be more than the amount due, and once they cover it, clear
+       the cash amount."
+    2. The axis step floor of 1 applies to money charts too. Cost: a chart
+       whose values are all below 4 has steps of 1 (e.g. 0..2 for $ 1.50).
+    3. Setup scroll: fixed in the router (the cause), not with a
+       PageStorageKey.
+    4. The smaller issues ruled not bugs are left unchanged (section 3).
+
+
+8. KNOWN PROBLEMS AND OPEN ITEMS
+--------------------------------
+
+  1. No real device has been tested.
+  2. Before rerunning the testers: add these fixes and the "not a bug"
+     decisions (chip row, precision preview, item form after Save, Paid
+     Amount gap, round axis top) to AGENT_BRIEF.md.
+  3. The negative-bar path is covered by a widget test only. No emulator
+     check: it needs a return on a different day from its sale.
+
+
+9. FILES
+--------
+
+Modified - app
+  lib/core/widgets/list_detail_pane.dart
+  lib/features/dashboard/ui/dashboard_charts.dart
+  lib/features/pos/logic/totals.dart
+  lib/features/pos/ui/cart_panel.dart
+  lib/features/setup/ui/form_kit.dart
+  lib/features/stock/ui/item_pages.dart
+  lib/features/stock/ui/tree_masters.dart
+  lib/router.dart
+  lib/l10n/app_en.arb
+  lib/l10n/app_localizations.dart              generated
+  lib/l10n/app_localizations_en.dart           generated
+
+Modified - tests
+  test/features/dashboard/ui/dashboard_ui_test.dart
+  test/features/pos/logic/totals_test.dart
+  test/features/pos/ui/pos_ui_test.dart
+  test/features/stock/ui/stock_ui_test.dart
+
+Modified - documents and tooling
+  .claude/erpnext-planner/Plans/03-cash-register.md
+  .claude/erpnext-planner/system-documentation.md
+  graphify-out/                                rebuilt; backup in
+                                               graphify-out/2026-11-30/
+
+Added
+  .claude/commits/2026-11-30_10-38-59.txt      this report
+  .claude/reports/fixes/4-fix-report.txt
+
+Outside the repository (no git)
+  B:\Development-Projects\erpnext-planner\Plans\03-cash-register.md
+
+Changed by you, not by me
+  .claude/current-user-prompt.txt, .claude/mobile-agent-summarize.txt,
+  .claude/reports/bugs/4-bug-report.txt (untracked)

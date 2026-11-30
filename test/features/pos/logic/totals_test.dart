@@ -179,6 +179,14 @@ void main() {
     final split = s([(amount: 500, cash: false), (amount: 300, cash: true)]);
     expect((split.change, split.nonCashOver), (45.10, false));
     expect(s([(amount: 800, cash: false)]).nonCashOver, isTrue);
+    // Bug report 4: the card covers the total, so all the cash would come
+    // back as change.
+    final both = s([
+      (amount: 754.90, cash: true),
+      (amount: 754.90, cash: false),
+    ]);
+    expect((both.change, both.nonCashOver), (754.90, true));
+    expect(s([(amount: 754.90, cash: false)]).nonCashOver, isFalse);
     expect(s([(amount: 700, cash: true)]).short, isTrue);
   });
 

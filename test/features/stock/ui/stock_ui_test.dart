@@ -10,6 +10,7 @@ import 'package:rx_merchant/features/setup/data/seed.dart';
 import 'package:rx_merchant/features/stock/data/stock_masters.dart';
 import 'package:rx_merchant/features/stock/logic/stock_documents.dart';
 
+import '../../pos/ui/pos_ui_test.dart' show settle;
 import '../data/stock_db_test.dart' show idOf, move, newItem;
 
 import '../../setup/data/setup_db_test.dart' show philippines;
@@ -93,6 +94,45 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('₱ 10.00'), findsOneWidget);
     expect(find.textContaining('8.000'), findsOneWidget);
+  });
+
+  testWidgets('a tablet: the new item beside the Item list has one Back', (
+    tester,
+  ) async {
+    // Bug report 4: the list pane and the form both showed Back.
+    await pumpStock(tester, width: 1280);
+    await tester.tap(find.text('Item'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BackButton), findsOneWidget);
+    await tester.tap(find.text('Add Item'));
+    await tester.pumpAndSettle();
+    expect(find.text('New Item'), findsOneWidget);
+    expect(find.byType(BackButton), findsOneWidget);
+  });
+
+  testWidgets('Setup keeps its scroll position after Back from a page', (
+    tester,
+  ) async {
+    // Bug report 4 (olga 23-25): Setup was back at the top.
+    await pumpStock(tester, height: 700);
+    await tester.tap(find.text('Setup').last);
+    await settle(tester);
+    final list = find.byType(Scrollable).first;
+    await tester.drag(list, const Offset(0, -600));
+    await settle(tester);
+    final before = tester.state<ScrollableState>(list).position.pixels;
+    expect(before, greaterThan(0));
+    await tester.tap(find.text('Stock Settings'));
+    await settle(tester);
+    await tester.pageBack();
+    await settle(tester);
+    expect(
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .pixels,
+      before,
+    );
   });
 
   testWidgets('a new item saves with its name pre-filled from the code', (

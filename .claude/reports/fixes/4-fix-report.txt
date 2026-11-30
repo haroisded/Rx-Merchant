@@ -1,0 +1,44 @@
+Of the 5 numbered items and 6 smaller issues, 5 were real bugs, and all 5 are fixed. The rest aren't bugs (one was a path no tester reached, which now has a test). 298 of 298 tests pass (was 295), analyze is clean, and the release APK builds (90.5 MB). I checked every fix on the phone emulator and the Back fix on the tablet, with no Flutter errors in the logs. Nothing is committed.
+
+Real bugs, fixed
+
+┌─────┬──────────────────────────────────────────┬────────────────────────────────────────────────────────────────┐
+│  #  │                   Item                   │                              Fix                               │
+├─────┼──────────────────────────────────────────┼────────────────────────────────────────────────────────────────┤
+│ 1   │ Quantity axis "0 1 1"                    │ Axis steps are never below 1, so a top of 1 reads 0 and 1      │
+├─────┼──────────────────────────────────────────┼────────────────────────────────────────────────────────────────┤
+│ 2   │ Cash 9,99 + card 9,99 accepted, 9,99     │ Refused (your choice): once card or bank covers the total,     │
+│     │ change                                   │ cash is refused. Complete Order is disabled with a message     │
+├─────┼──────────────────────────────────────────┼────────────────────────────────────────────────────────────────┤
+│ 4   │ Two Back arrows, tablet Stock split view │ The list beside an open record has no Back of its own          │
+├─────┼──────────────────────────────────────────┼────────────────────────────────────────────────────────────────┤
+│ 5   │ No Total Quantity in the order summary   │ Part of the shared totals, so the summary and return form show │
+│     │                                          │ it too                                                         │
+├─────┼──────────────────────────────────────────┼────────────────────────────────────────────────────────────────┤
+│ 6a  │ Setup loses scroll position after Back   │ Cause: every page in the route stack got the top page's        │
+│     │                                          │ parameters, so the page under it was a hidden copy of the top  │
+│     │                                          │ page. Each level now reads only its own parameters             │
+└─────┴──────────────────────────────────────────┴────────────────────────────────────────────────────────────────┘
+
+Not bugs
+- #3, no negative bar seen: a full return on the same day nets to zero. A widget test now checks that the axis goes below zero (-2,000 to 1,000).
+- Selling price chip cut at the right edge: the chip row scrolls sideways (known).
+- System Settings preview mixes 3 and 2 decimals: Float Precision 3, Currency Precision 2, as ERPNext does.
+- Item form stays open after Save, unit read-only "without a reason": the reason is shown under the field ("this item already has stock ledger entries"). ERPNext also keeps the form open.
+- Paid Amount row close to Complete Order: cosmetic, nothing cut off.
+- Axis top equals a round maximum (200): by design, and it is labelled.
+
+Reviews: the Ponytail review found one unneeded line, now removed. In the Flutter review (analyze, dart fix, a read of the diff) I caught one problem in my own first version of the Back fix: it would have reset the Invoices list when an invoice opened. That was fixed before testing.
+
+Still open:
+- No real device has been tested.
+- Before rerunning the testers, add these fixes and the "not a bug" decisions to AGENT_BRIEF.md.
+- The negative bar is covered by a widget test only. It wasn't checked on the emulator (that needs a return on a different day from its sale).
+
+The system documentation is updated to issue 11, plan 03's POS-R15 is updated in both copies, and graphify is refreshed.
+
+Files are in .claude\commits:
+- 2026-11-30_10-38-59.txt (session report)
+
+# note
+already commited

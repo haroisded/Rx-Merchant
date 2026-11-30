@@ -95,6 +95,8 @@ void main() {
     final year = DateTime.now().year;
     expect(find.text('ACC-SINV-$year-00001'), findsOneWidget);
     expect(find.text('New Order'), findsOneWidget);
+    // Bug report 4: the summary has Total Quantity, as the cart does.
+    expect(find.text('Total Quantity'), findsOneWidget);
     final sold = await tester.runAsync(
       () => db.select(db.salesInvoice).getSingle(),
     );

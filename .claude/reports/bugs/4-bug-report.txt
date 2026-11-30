@@ -1,0 +1,29 @@
+Run 4 (46335005402, build 41e934a) finished: all 10 testers completed, cost about $3.73. Every fix from 41e934a held, and nothing was reported as broken. Average score 7.3/10, up from 7.2.
+
+Brief updated before the run (testers repo, commit afe3440, pushed):
+- AGENT_BRIEF.md: added the last round's "not a bug" decisions to the do-not-report list and swapped in checks for the 41e934a fixes.
+- personas.json: all 10 goals rewritten to target those fixes. Devices unchanged.
+
+Fixes confirmed by the testers:
+- Total Quantity in the cart on both tablet and phone.
+- POS Opening card scrolls with the page.
+- Dashboard axes end on round numbers with the top labelled; dates aren't clipped at text size 2.0; the tablet with no target shows the right layout.
+- Opening Stock −5 error under the field, and the keyboard stays closed after "Cannot save".
+- The "1.234" message tells you to use "," and shows in full.
+- Line amounts are the same size as the totals.
+- Radio icon on the selected payment mode.
+- Searching "BR" lists BRL first.
+
+The screen-reader fix for the wizard progress bar can't be checked from screenshots, so it wasn't tested.
+
+New problems (the first three checked against the screenshots):
+1. Quantity axis reads "0 1 1" when the top item's quantity is 1 (kenji 30). It's probably a side effect of the axis fix: a half step gets shown as a whole number.
+2. Overpaying by card is accepted. Cash stays pre-filled when a second mode is picked, so R$ 19,98 was taken on a R$ 9,99 sale and R$ 9,99 given back as change (felipe 22). You need to decide whether to refuse this or warn.
+3. Two identical Back arrows side by side in the tablet's Stock split view (lucia 08).
+4. No tester saw a negative bar after a return. A full return on the same day nets to zero, so that part of the axis fix is still untested. Check it by hand.
+5. The order summary after a sale has no Total Quantity line (lucia 17; from her report, not checked against the screenshot).
+6. Smaller issues are in section 12.2 of the summary.
+
+Not a bug: Average Sale showing 300 when Net Sales is 200 after a return. Plan 04 (DSH-A5) defines it that way: sales before returns, divided by the number of sales.
+
+.claude/mobile-agent-summarize.txt has three new sections: 10 (the fixes in 41e934a), 11 (the tester changes) and 12 (this run). Files and next steps are now sections 13 and 14. No app code was changed.

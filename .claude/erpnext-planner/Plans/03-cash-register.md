@@ -349,11 +349,12 @@ rounding issue; Currency.)
 - Several modes can share one sale. The sale cannot be completed until the payments cover the amount
   to pay. There is no partial payment.
 - `paid_amount = Σ payments`. `change_amount = paid_amount − amount to pay`.
-- Change is cash. Change cannot exceed the amount tendered in modes of Type Cash, so a card or bank
-  mode cannot be entered for more than what is still due.
+- Change is cash. Change must be less than the amount tendered in modes of Type Cash, so a card or
+  bank mode cannot be entered for more than what is still due, and once card or bank amounts alone
+  cover the amount to pay, no cash is taken (it would all be handed back as change).
 
 Examples on an amount to pay of 754.90: cash 1,000 gives change 245.10. Card 500 and cash 300 gives
-change 45.10. Card 800 is refused. (POS Profile, Payment Methods; Mode of Payment.)
+change 45.10. Card 800 is refused. Card 754.90 and cash 754.90 is refused. (POS Profile, Payment Methods; Mode of Payment.)
 
 ### Completing the sale
 
@@ -505,7 +506,7 @@ Unit tests on the totals engine:
 | POS-A11 The four cells of the table in POS-R13 | As shown |
 | POS-A12 Grand Total 754.92 with fraction 0.01 / 0.05 / none | 754.92 / 754.90 (−0.02) / 755 (+0.08) |
 | POS-A13 Grand Total 754.93 with fraction 0.05 | 754.95 |
-| POS-A14 Amount to pay 754.90: cash 1,000; card 500 + cash 300; card 800 | Change 245.10; change 45.10; refused |
+| POS-A14 Amount to pay 754.90: cash 1,000; card 500 + cash 300; card 800; card 754.90 + cash 754.90 | Change 245.10; change 45.10; refused; refused |
 | POS-A15 3 Cartons at factor 10 | `stock_qty` 30 |
 | POS-A16 Two lines at 54 each with 8% included, all rows included | Grand Total exactly 108.00 |
 

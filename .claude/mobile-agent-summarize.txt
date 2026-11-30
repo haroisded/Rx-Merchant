@@ -1,7 +1,7 @@
 RX MERCHANT - MOBILE AGENT TESTERS: SESSION SUMMARY
 ====================================================
 
-Date:        2026-11-28 (runs 1-2), 2026-11-29 (run 3)
+Date:        2026-11-28 (runs 1-2), 2026-11-29 (run 3), 2026-11-30 (run 4)
 App repo:    haroisded/Rx-Merchant (public; Flutter, Android only;
              app id com.rx_merchant.rx_merchant)
 Testers:     haroisded/rx-merchant-testers (public, made from the template
@@ -10,6 +10,7 @@ Testers:     haroisded/rx-merchant-testers (public, made from the template
 Runs:        46109145751 (first run, before the fixes)
              46126845542 (second run, on the fixed build 435e170)
              46267025976 (third run, on the fixed build a70c57d)
+             46335005402 (fourth run, on the fixed build 41e934a)
 
 
 1. WHAT THE TESTERS ARE
@@ -374,29 +375,169 @@ Scores:
   (malik), 40 dp search back button (felipe).
 
 
-10. FILES
+10. FIXES IN RX MERCHANT (done between runs 3 and 4, commit 41e934a)
+--------------------------------------------------------------------
+From .claude/reports/fixes/3-fix-report.txt and
+.claude/commits/2026-11-29_22-22-34.txt (295 of 295 tests pass;
+analyze clean; checked on phone and tablet emulators):
+  F1  The cart panel shows Total Quantity (on the tablet, and in the
+      phone's open cart).
+  F2  POS Opening on a phone: the card scrolls with the page, with no
+      small box that scrolls inside itself.
+  F3  Dashboard: axes end on round steps (negative values included);
+      label space grows with the text size; on the tablet with no target,
+      the goal link sits above a full-width Sales Trend.
+  F4  The Opening Stock -5 error shows under the field.
+  F5  After "Cannot save", the keyboard stays closed (fixed in the shared
+      dialog).
+  F6  The "Not a number" message names the decimal mark; field errors
+      wrap to 3 lines.
+  F7  Line amounts use the same text size as the totals.
+  F8  The selected payment mode shows a radio icon.
+  F9  Wizard currency search: codes that start with the query come first.
+  F10 The wizard progress bar is hidden from screen readers.
+  Ruled not bugs: the blank receipt preview after a double tap (one
+  invoice; no GPU); Time Zone (the device's zone); text reflow at large
+  sizes; "5," in Opening Stock; Currency "Saved"; ERPNext labels and
+  defaults; a single dot for one day.
+
+
+11. TESTERS UPDATED FOR RUN 4
+-----------------------------
+Commit afe3440 in the testers repo: "Retest the fixed build (41e934a):
+new regression checks, known behaviour, goals".
+
+11.1 AGENT_BRIEF.md
+  - Known behaviour added: Time Zone is the device's zone; wrapping and
+    "…" at large text; one dot for one day; receipt spinner (count the
+    invoices before reporting a double tap); the ERPNext empty Tax list,
+    Abbreviation and Item Name defaults, and labels; errors up to 3 lines.
+  - Regression checks replaced with F1-F9 (F10 needs a screen reader).
+    The a70c57d checks are now in the "report only if BROKEN" line.
+
+11.2 personas.json: all 10 goals rewritten (devices unchanged):
+      anna    UK, 1.3; POS Opening card; Opening Stock -5; receipt
+      malik   US; fastest sale; radio icon; Complete Order reachable
+      layla   Egypt; "EG" search; E£; Total Quantity; line amount size
+      kenji   Japan; two sales, return one; Dashboard axes and negative bar
+      grace   2.0; open cart Total Quantity; Dashboard dates, top label
+      lucia   Spain tablet; cart Total Quantity; Dashboard, no target
+      ravi    small phone; Opening card; keyboard after "Cannot save"
+      olga    Russia; "1.234" message with ","; every Setup page
+      felipe  Brazil; "BR" search; radio icon; line size; Gross Profit
+      mehmet  Turkey; Opening Stock -5; keyboard; every bad number
+
+
+12. FOURTH RUN: 46335005402 (fixed build 41e934a)
+-------------------------------------------------
+Build and all 10 jobs: success. Every agent finished; no usage-limit
+stops. Cost about $3.73 ($0.28 to $0.45 each). Average score 7.3/10
+(was 7.2; runs 1-2: 5.8, 6.4).
+
+Scores:
+  anna 8, felipe 7, grace 8, kenji 7, layla 7,
+  lucia 7, malik 8, mehmet 7, olga 7, ravi 7
+
+12.1 Regression checks: every fix holds. Nothing BROKEN.
+  - F1 Total Quantity: the tablet cart panel (lucia 15, 16) and the open
+    phone cart (anna, felipe, grace, kenji, layla, malik, ravi).
+  - F2 POS Opening card in the page scroll: holds (anna 15, 16 at 1.3;
+    felipe, grace, kenji, layla, malik, ravi, mehmet).
+  - F3 Axes: round, labelled tops (anna 20, felipe 30, grace and lucia
+    20, layla, ravi). Dates not clipped at 2.0 (grace 25, 26). Tablet
+    with no target: the link is on its own row above a full-width chart
+    (lucia 18). Negative bars not reached (see 12.2 #3).
+  - F4 Opening Stock -5 under the field: holds (anna 08, mehmet 08,
+    ravi 12).
+  - F5 The keyboard stays closed after "Cannot save": holds (anna 10;
+    mehmet 10, mInputShown=false; ravi 13, 14).
+  - F6 "Use "," for decimals." shown in full: holds (olga 08 in Russia,
+    mehmet 11, 12 in Turkey).
+  - F7 Line amounts the same size as Net Total (Grand and Rounded Total
+    are bold by design): holds (felipe, layla, lucia, malik, ravi; kenji
+    and grace call it "partly" because of the bold totals).
+  - F8 Radio icon on the selected payment mode: holds (anna, felipe 19,
+    22, grace, kenji, layla, lucia, malik, ravi).
+  - F9 "BR" search lists BRL first: holds (felipe 04). "EG" lists EGP
+    first (layla 04).
+  - Earlier fixes: pad sheet, receipt buttons, number and date formats
+    (Brazil, Spain, Russia, Japan, Türkiye, US), Max Discount 500, bad
+    numbers, Opening Amount -50, E£ / ₽ / R$, Gross Profit 60%: hold.
+
+12.2 New problems, ranked (checked against the screenshots)
+  1. Top Items > Quantity axis with a top value of 1 reads "0 1 1": a
+     half step is rounded to a whole-number label. Tester: kenji.
+     Confirmed: kenji 30. Probably an F3 side effect (axisStep gives a
+     0.5 step; whole-number quantities need a step of at least 1).
+  2. A second payment mode keeps the first mode's amount, so Paid
+     R$ 19,98 on a R$ 9,99 sale is accepted, with R$ 9,99 change, although
+     the extra amount was paid by Credit Card. Tester: felipe. Confirmed:
+     felipe 22 (Cash 9,99 is pre-filled by "Set Grand Total to Default
+     Payment Method"). Decide: ERPNext gives change only in cash; refuse
+     or warn when non-cash modes exceed the total?
+  3. Charts show net values only: a full return on the same day nets to
+     zero, so no negative bar appears (kenji 26, 27). The negative-bar
+     path (F3) was not reached by any tester. Check it by hand.
+  4. Tablet Stock split view: two identical Back arrows side by side
+     (the list pane and the New Item pane). Tester: lucia. Confirmed:
+     lucia 08.
+  5. The order summary after a sale has no Total Quantity line, unlike
+     the cart panel. Tester: lucia 17 (from the report).
+  6. Smaller issues:
+     - The Setup list loses its scroll position after Back from a page
+       (olga 23-25).
+     - Selling price chip cut at the right edge of the item form (felipe
+       14, 26, 28).
+     - The System Settings preview mixes 3- and 2-digit precision (olga
+       14).
+     - After Save, the New Item form stays open with only a short "Saved"
+       snackbar; the unit of measure becomes read-only without a reason
+       (ravi 17).
+     - The checkout's Paid Amount row sits close to Complete Order (anna
+       19).
+     - The value axis top equals a round maximum (200 -> 0..200) instead
+       of the next step above it (kenji 26). Labelled, so cosmetic.
+  Ruled not bugs:
+    - Average Sale 300 with Net Sales 200 after a return (kenji 24): by
+      design. Plan 04 DSH-A5 defines Average Sale as the grand total of
+      non-return invoices divided by their count (600 / 2).
+    - Invoices list row at 2.0 ends with a lone "·" before the amount
+      (grace 21): text reflow (known).
+    - The first screenshot after a screen change is blank or a spinner
+      (grace): debug build on an emulator with no GPU.
+    - Hindi or partial text typed into name fields (ravi 04, 08): the
+      typing tool and IME on hi-IN, not confirmed as an app fault.
+  Re-reported known behaviour (ignore): "Dashboard" wrap (anna), unnamed
+  text fields (kenji, lucia, olga), 40 dp search back button (layla),
+  form shift on keyboard close (lucia), search hint "…" (ravi), small
+  bottom tab targets (olga; Material NavigationBar).
+
+
+13. FILES
 ---------
 Testers repo (B:\Development-Projects\rx-merchant-testers):
   .github/workflows/agent-testers.yml  defaults (section 2.4)
-  personas.json                        goals (2.5, 5.2, 8.2)
+  personas.json                        goals (2.5, 5.2, 8.2, 11.2)
   AGENT_BRIEF.md                       app brief, known behaviour,
-                                       regression checks (8.1)
+                                       regression checks (11.1)
   runs/46109145751/                    first run results (decrypted)
   runs/46126845542/                    second run results (decrypted)
   runs/46267025976/                    third run results (decrypted)
+  runs/46335005402/                    fourth run results (decrypted)
     <persona>/results/<persona>/       NN.png, report.md, findings.json
 Rx Merchant: no app code was changed by this testers session. The fixes
-(435e170, a70c57d) were made in separate developer sessions.
+(435e170, a70c57d, 41e934a) were made in separate developer sessions.
 
 
-11. NEXT STEPS
+14. NEXT STEPS
 --------------
-  1. Fix 9.2 #1 (Total Quantity on the tablet cart) and #2 (POS Opening
-     card scrolling inside itself at large text).
-  2. Fix 9.2 #3 (Sales Trend axis max below the data; tablet empty block).
-  3. Decide 9.2 #4 and #5: Opening Stock error under the field; keep the
-     keyboard closed after the dialog.
-  4. Look at 9.2 #6 (blank receipt preview after a double tap).
+  1. Fix 12.2 #1 (Quantity axis "0 1 1": use a whole-number step for
+     quantities).
+  2. Decide 12.2 #2 (overpayment by a non-cash mode).
+  3. Check the negative-bar path by hand (12.2 #3): a partial return, or
+     a return on another day than its sale.
+  4. Look at 12.2 #4 and #5 (two Back arrows on the tablet; Total
+     Quantity in the order summary) and the smaller issues.
   5. Push, then rerun the testers:
        cd /b/Development-Projects/rx-merchant-testers
        gh workflow run agent-testers.yml
@@ -404,5 +545,5 @@ Rx Merchant: no app code was changed by this testers session. The fixes
        bash scripts/collect.sh <run id>
      Before rerunning, update AGENT_BRIEF.md "Regression checks" with
      the new fixes, and the "Known behaviour" list with any new
-     decisions (e.g. Time Zone, line total font, ERPNext labels).
+     decisions (e.g. Average Sale is gross of returns, by DSH-A5).
   6. Optional: delete the unused SOURCE_REPO_TOKEN secret.

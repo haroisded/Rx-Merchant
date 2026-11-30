@@ -95,7 +95,6 @@ class CartPanel extends ConsumerWidget {
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
             children: [
-              TotalRow(l.totalQuantity, formats.number(totals.totalQty)),
               ...totalsRows(context, ref, sale, totals),
               const SizedBox(height: AppSpacing.sm),
               Row(
@@ -126,7 +125,8 @@ class CartPanel extends ConsumerWidget {
   }
 }
 
-/// Net Total, each tax row, the discount, Grand Total and Rounded Total.
+/// Total Quantity, Net Total, each tax row, the discount, Grand Total and
+/// Rounded Total: the cart, the order summary and the return form.
 List<Widget> totalsRows(
   BuildContext context,
   WidgetRef ref,
@@ -139,6 +139,7 @@ List<Widget> totalsRows(
     for (final t in ref.watch(taxesProvider).value ?? []) t.id: t.name,
   };
   return [
+    TotalRow(l.totalQuantity, formats.number(totals.totalQty)),
     TotalRow(l.netTotal, formats.money(totals.netTotal)),
     for (final (k, row) in sale.taxes.indexed)
       TotalRow(

@@ -1785,7 +1785,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get refusedNonCashOverpaid =>
-      'Change is given in cash only: a card or bank payment cannot be more than the amount due.';
+      'Change is given in cash only: card or bank payments cannot be more than the amount due, and once they cover it, clear the cash amount.';
 
   @override
   String get refusedNotLatestClosing =>

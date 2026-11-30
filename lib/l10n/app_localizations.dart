@@ -3253,7 +3253,7 @@ abstract class AppLocalizations {
   /// No description provided for @refusedNonCashOverpaid.
   ///
   /// In en, this message translates to:
-  /// **'Change is given in cash only: a card or bank payment cannot be more than the amount due.'**
+  /// **'Change is given in cash only: card or bank payments cannot be more than the amount due, and once they cover it, clear the cash amount.'**
   String get refusedNonCashOverpaid;
 
   /// No description provided for @refusedNotLatestClosing.
