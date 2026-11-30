@@ -442,7 +442,6 @@ class _ItemFormState extends ConsumerState<_ItemForm> with DiscardGuard {
         l.fieldMissing(l.itemName),
       if (_groupId == null) l.fieldMissing(l.itemGroup),
       if (_uomId == null) l.fieldMissing(l.defaultUom),
-      if (opening < 0) l.openingStockNegative,
       // STK-R38: a Material Receipt needs a rate above zero.
       if (opening > 0 && _valuationRate <= 0) l.openingNeedsValuationRate,
     ];
@@ -722,6 +721,7 @@ class _ItemFormState extends ConsumerState<_ItemForm> with DiscardGuard {
                 label: l.openingStock,
                 value: _opening,
                 formats: formats,
+                check: (v) => v < 0 ? l.openingStockNegative : null,
                 onChanged: (v) => _opening = v,
               ),
             NumberField(

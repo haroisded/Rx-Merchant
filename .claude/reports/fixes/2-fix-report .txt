@@ -1,0 +1,70 @@
+I checked every item in bug report 2 against the plans, the system documentation, the past session reports, the code and the testers' screenshots. I fixed the real ones. All 293 tests pass, up from 290, and I saw every fix working on both the phone and tablet emulators. Nothing is committed.
+
+Verdicts
+
+┌─────┬───────────────────────────────────┬───────────────────────────────────────────────────────────────────────┐
+│  #  │               Item                │                                Verdict                                │
+├─────┼───────────────────────────────────┼───────────────────────────────────────────────────────────────────────┤
+│ 1   │ Checkout number pad hidden behind │ Real. Fixed: tapping a payment mode now opens the pad in a bottom     │
+│     │  Complete Order                   │ sheet (your choice).                                                  │
+├─────┼───────────────────────────────────┼───────────────────────────────────────────────────────────────────────┤
+│ 2   │ Print Receipt / New Order hidden  │ Real. Fixed: the buttons stay on screen.                              │
+│     │ after a sale                      │                                                                       │
+├─────┼───────────────────────────────────┼───────────────────────────────────────────────────────────────────────┤
+│ 3a  │ Currency symbol before the amount │ Not a bug. ERPNext has a per-currency switch for this (Setup ›        │
+│     │  (Spain €, Russia ₽)              │ Currency); you chose to keep that.                                    │
+├─────┼───────────────────────────────────┼───────────────────────────────────────────────────────────────────────┤
+│ 3b  │ Russia's number format            │ Real (bad country data). Fixed.                                       │
+├─────┼───────────────────────────────────┼───────────────────────────────────────────────────────────────────────┤
+│ 3c  │ Decimal key shows "." where the   │ Real. Fixed.                                                          │
+│     │ app uses ","                      │                                                                       │
+├─────┼───────────────────────────────────┼───────────────────────────────────────────────────────────────────────┤
+│ 3d  │ Dates always dd-mm-yyyy (Japan)   │ Real (bad country data). Fixed for every country.                     │
+├─────┼───────────────────────────────────┼───────────────────────────────────────────────────────────────────────┤
+│ 4   │ Max Discount error only in the    │ Real. Fixed: it now shows under the field and blocks Save.            │
+│     │ "Cannot save" dialog              │                                                                       │
+├─────┼───────────────────────────────────┼───────────────────────────────────────────────────────────────────────┤
+│ 5   │ New Item form jumps when the      │ Not a bug. The testers tapped spots they had recorded before the      │
+│     │ keyboard closes                   │ keyboard closed. My own taps did the same on the tablet.              │
+├─────┼───────────────────────────────────┼───────────────────────────────────────────────────────────────────────┤
+│ 6a  │ Currency list shows "EUR ·" with  │ Real (12 currencies had no name). Fixed.                              │
+│     │ nothing after it                  │                                                                       │
+├─────┼───────────────────────────────────┼───────────────────────────────────────────────────────────────────────┤
+│ 6b  │ Stock list overflow at 200% text  │ Real. Fixed: the quantity moved under the item name.                  │
+├─────┼───────────────────────────────────┼───────────────────────────────────────────────────────────────────────┤
+│ 6c  │ Opening form labels cut off       │ Real. Fixed: each label is just the payment mode name.                │
+├─────┼───────────────────────────────────┼───────────────────────────────────────────────────────────────────────┤
+│ 6d  │ Cart says "1 item" for quantity 2 │ Real. Fixed: it now shows "Total Quantity", as ERPNext's POS does.    │
+├─────┼───────────────────────────────────┼───────────────────────────────────────────────────────────────────────┤
+│ 6e  │ Stock tab reopens the last item   │ Not a bug. Each tab keeps its place by design; tapping Stock again    │
+│     │                                   │ returns to the list.                                                  │
+├─────┼───────────────────────────────────┼───────────────────────────────────────────────────────────────────────┤
+│ 6f  │ "Dashboard" wraps at text size    │ Left as is (your choice).                                             │
+│     │ 1.3                               │                                                                       │
+├─────┼───────────────────────────────────┼───────────────────────────────────────────────────────────────────────┤
+│ 6g  │ No right-to-left layout for       │ Not a bug. The app is English only.                                   │
+│     │ Arabic                            │                                                                       │
+└─────┴───────────────────────────────────┴───────────────────────────────────────────────────────────────────────┘
+
+Number and date formats
+- I added the two number formats ERPNext has that the app was missing: # ###,## and #'###.##.
+- I re-worked every country's number and date format from standard locale data.
+- Some countries came out wrong on the first pass because the locale data for their main language is thin (e.g. Papua New Guinea, Ghana, Paraguay, Haiti). I added fallback rules and spot-checked about 40 countries.
+- As with last session's data fixes, the corrected formats only apply to stores set up from now on.
+
+Other fix from the review: typing "1.234" in the new # ###,## format was quietly read as 1.234 instead of being refused. It is now refused.
+
+Reviews: the Ponytail review found nothing to cut. The Flutter review found no rule violations. I fixed the review findings above plus one small tidy-up, and kept a few style points with reasons, listed in the report.
+
+Wrap-up done: flutter analyze is clean, dart fix has nothing to fix, the release APK builds (90.5 MB), graphify is refreshed, and the system documentation is updated to issue 9.
+
+Still open:
+- No real device has been tested.
+- Spain still shows "€ 9,99" until you flip the symbol switch in Setup › Currency.
+- The tablet emulator's data has a stray item named "10" with no stock, left over from my mistyped taps.
+
+Files are in .claude\commits:
+- 2026-11-29_02-10-05.txt (session report)
+
+# note
+already commited

@@ -343,8 +343,8 @@ abstract class AppLocalizations {
   /// No description provided for @notANumber.
   ///
   /// In en, this message translates to:
-  /// **'Not a number, or too large.'**
-  String get notANumber;
+  /// **'Not a number, or too large. Use \"{mark}\" for decimals.'**
+  String notANumber(String mark);
 
   /// No description provided for @notAWholeNumber.
   ///

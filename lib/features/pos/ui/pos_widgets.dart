@@ -81,7 +81,7 @@ class _LiveNumberFieldState extends State<LiveNumberField> {
     onChanged: (t) {
       final v = widget.formats.parse(t);
       final error = v == null
-          ? AppLocalizations.of(context).notANumber
+          ? AppLocalizations.of(context).notANumber(widget.formats.decimalMark)
           : widget.check?.call(v);
       setState(() => _error = error);
       if (v != null && error == null) widget.onChanged(v);

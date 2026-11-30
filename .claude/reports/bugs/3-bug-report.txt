@@ -1,0 +1,27 @@
+The third test run (46267025976, on build a70c57d) finished cleanly: all 10 testers completed and none of the checks for earlier fixes failed. The average score went up to 7.2/10, from 6.4 last run.
+
+What I changed before the run (testers repo, commit ce5a829, pushed):
+- Tester brief (AGENT_BRIEF.md): added a rule to close the keyboard and take a fresh screenshot before the next tap. Added this round's "not a bug" decisions to the "don't report" list. Replaced the checks with the nine fixes from a70c57d; the older fixes are now one line, "report only if broken".
+- Personas (personas.json): rewrote all 10 goals so each tester retests what it hit last time. Devices are unchanged.
+
+Fixes confirmed by the testers:
+- The number pad opens in a sheet with every key visible, and OK applies the amount.
+- Print Receipt and New Order stay on screen after a sale, including at large text sizes.
+- The decimal key shows "," where the country uses it.
+- Number and date formats are right for Russia, Japan, the US, Spain and Brazil, and "1.234" is refused in Russia's format.
+- The Max Discount error shows under the field.
+- Every currency in the wizard list has a name.
+- The stock list fits at 200% text.
+- The opening form labels fit.
+- The currency symbol switch moves it to the right ("9,99 €").
+
+New problems, most severe first. I checked the first four against the testers' screenshots; #5 and #6 are from the testers' reports.
+1. On the tablet, the cart has no "Total Quantity" line. That fix only reached the phone (lucia, screen 17).
+2. On a small phone at text size 1.3, the POS Opening card scrolls inside itself: only Cash shows, and Credit Card and Wire Transfer are hidden until scrolled (anna, screen 13).
+3. On the Dashboard, the Sales Trend chart's axis stops below the actual value: a €19,98 sale is drawn above the top "15" line, which has no label (lucia 28, grace 26).
+4. A negative Opening Stock is refused, but the message appears only in the "Cannot save" dialog, not under the field (mehmet 17).
+5. The keyboard reopens after that dialog is closed and covers the tab bar (mehmet).
+6. After a fast double tap on Complete Order, the receipt preview stays blank for about 5 seconds before it shows. Only one invoice was created (kenji 20, 21).
+7. Smaller issues are listed in section 9.2 of the summary. Two came back from the last run: Time Zone defaults to UTC for Russia, and the line total uses a smaller font.
+
+mobile-agent-summarize.txt has three new sections: 7 (the fixes in a70c57d), 8 (what changed in the testers) and 9 (this run). Files and next steps are now sections 10 and 11. The run cost about $4.04.

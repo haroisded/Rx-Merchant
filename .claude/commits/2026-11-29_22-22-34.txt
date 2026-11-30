@@ -1,0 +1,278 @@
+RX MERCHANT - SESSION REPORT
+============================
+
+Written:      2026-11-29 22:22 (+08:00)
+Branch:       main
+Based on:     a70c57d "RX MERCHANT - SESSION REPORT" (issue 9, the second bug report)
+Committed:    nothing. Every change below is in the working tree, for you to commit.
+Covers:       the whole session: the request in .claude/current-user-prompt.txt
+              to fix .claude/reports/bugs/3-bug-report.txt (10 AI tester
+              personas, run 46267025976, build a70c57d), confirming each item
+              is a real bug first; you widened the scope to every smaller issue
+              in .claude/mobile-agent-summarize.txt section 9.2. Then the
+              wrap-up CLAUDE.txt asks for (Flutter and Ponytail reviews, fixes,
+              emulators, this report, the system documentation).
+
+
+1. SUGGESTED COMMIT MESSAGE
+---------------------------
+
+Fix the confirmed findings of the third AI tester bug report
+
+- Cart panel shows Total Quantity (tablet, and the phone's open cart)
+- POS Opening Entry: centred card in the page scroll on phones too
+  (no AlertDialog with a small inner scroll box)
+- Dashboard charts: value axes end on round steps (axisStep), negatives
+  included; axis label space follows the text size; tablet without a
+  target puts the goal link above a full-width Sales Trend
+- Opening Stock's negative error under the field; showProblems unfocuses
+  so the keyboard stays closed after "Cannot save"
+- notANumber names the decimal mark; field errors wrap to 3 lines
+- Line amounts in cart and summary at the totals' size; selected payment
+  mode shows a radio icon; wizard currency search ranks code prefixes
+  first; wizard progress bar hidden from screen readers
+- Plan 03 "Opening dialog" updated (both copies)
+- Tests: 293 -> 295
+
+If you prefer two commits, split off "docs and tooling":
+.claude/erpnext-planner/ (plan 03, system-documentation.md),
+.claude/commits/, graphify-out/.
+
+
+2. RESULT IN SHORT
+------------------
+
+  flutter analyze               No issues found
+  dart fix --dry-run            Nothing to fix
+  dart format (check)           0 files changed (132 files)
+  flutter test                  295 of 295 pass
+  flutter build apk --release   builds, 90.5 MB
+  Emulators                     phone (360x640dp, text 1.3) and tablet,
+                                every fix seen working; no Flutter exceptions
+
+Not done, stated plainly:
+  - No real device was used (P-8).
+  - The currency search order (F9) and the progress bar semantics (F10)
+    have no automated test; F9 was checked on the emulator, F10 was not
+    checked with a screen reader.
+
+
+3. VERDICTS: WAS EACH ITEM A BUG?
+---------------------------------
+
+Checked against the code, the plans, system-documentation.md issue 9 and
+the testers' screenshots / reports in
+B:\Development-Projects\rx-merchant-testers\runs\46267025976\.
+
+  #    Report                                Verdict
+  ---- ------------------------------------- ------------------------------
+  1    Tablet cart: no Total Quantity        REAL. Issue 9's fix touched only
+                                             the phone cart bar. Fixed.
+  2    POS Opening at 1.3 scrolls inside     REAL (minor). Compact
+       itself (small phone)                  AlertDialog(scrollable) left a
+                                             ~100dp scroll box (anna 13).
+                                             Fixed: card in page scroll
+                                             (your choice).
+  3a   Sales Trend axis tops out below the   REAL. fl_chart's auto max = the
+       data point                            data; the end label was hidden.
+                                             Same in the bar charts. Fixed.
+  3b   Date clipped at text 2.0              REAL. Fixed reserved size.
+  3c   Tablet: empty block left of chart     REAL (cosmetic). Fixed.
+  3d   One day = a lone dot; title wraps     NOT A BUG. One bucket for
+       at 2.0                                Today; text reflow.
+  4    Opening Stock -5: error only in the   REAL. Fixed: under the field.
+       dialog
+  5    Keyboard reopens after "Cannot save"  REAL. Dialog pop restored focus
+                                             to the field. Fixed in
+                                             showProblems (all 19 callers).
+  6    Blank receipt preview after a double  NOT A BUG. One invoice; the 2nd
+       tap on Complete Order                 tap pressed Print Receipt on the
+                                             new screen; the spinner is
+                                             PdfPreview rasterising on the
+                                             GPU-less CI emulator.
+  7a   "1.234" message doesn't name ","      REAL (wording). Fixed.
+  7b   Time Zone UTC for Russia              NOT A BUG. Read-only; the
+                                             device's zone (CI is UTC).
+  7c   Line total in a smaller font          REAL (cosmetic). M3 ListTile
+                                             trailing = labelSmall. Fixed.
+  7d   Selected payment mode by colour only  REAL (a11y, WCAG 1.4.1). Fixed.
+  7e   Invoice number wraps; item title      NOT A BUG. Reflow / Material
+       truncated; search hint ellipsis       AppBar ellipsis at large text.
+  7f   Opening Stock shows "5,"              NOT A BUG. NumberField never
+                                             rewrites text; the tester's adb
+                                             key sequence ("not confirmed").
+  7g   No "Saved" on Setup > Currency        NOT A BUG. lucia 26 shows it.
+  7h   Currency search "BR": BND first       REAL (cosmetic). Fixed.
+  7i   Wizard progress reads bare 25..100    REAL (a11y). Fixed.
+  7j   No intro; Abbreviation; Item Name     NOT A BUG. ERPNext behaviour
+       copies Item Code                      (STK-R4).
+  7k   Tax empty state: two Add buttons      NOT A BUG. Documented; matches
+                                             ERPNext's list empty state.
+  7l   "Fraction Units", "Disable In Words"  NOT A BUG. ERPNext labels (C-11).
+
+
+4. WHAT WAS DONE
+----------------
+
+4.1 Decisions you made (asked after reading)
+  - Scope: items 1-6 plus every smaller issue of section 9.2.
+  - #2: the phone uses the tablet's card in the page's scroll.
+
+4.2 Fixes
+  F1  pos/ui/cart_panel.dart: TotalRow "Total Quantity" above the totals.
+  F2  pos/ui/opening_form.dart: Compact AlertDialog branch deleted.
+  F3  dashboard/ui/dashboard_charts.dart: axisStep(lo, hi) (1/2/5 x 10^n,
+      ~4 intervals); Lines and Bars set minY/maxY to step multiples and the
+      grid/label interval to the step; reserved sizes scale with text.
+      dashboard_screen.dart: Expanded, no target -> link, then Sales Trend.
+  F4  stock/ui/item_pages.dart: Opening Stock NumberField.check; the _save
+      line removed.
+  F5  setup/ui/form_kit.dart: showProblems unfocuses first.
+  F6  app_en.arb: notANumber(mark) "Not a number, or too large. Use
+      "{mark}" for decimals."; 5 callers (Data Import passes ".").
+  F6b app.dart: InputDecorationTheme.errorMaxLines 3 (found on the
+      emulator: the new message ended in "..." at 360dp).
+  F7  cart_panel.dart, order_summary.dart: line amount bodyMedium.
+  F8  pos/ui/payment_panel.dart: radio icon + ListTile.selected.
+  F9  setup/ui/wizard_screen.dart: currency codes starting with the query
+      first.
+  F10 wizard_screen.dart: ExcludeSemantics around the progress bar.
+
+4.3 Tests (293 -> 295)
+  pos_ui_test        phone at 1.3: no AlertDialog, Wire Transfer reachable,
+                     the selected mode's radio icon; tablet: Total Quantity
+  stock_ui_test      Opening Stock -5 under the field; keyboard closed after
+                     the dialog (verified failing without F5); the decimal
+                     mark in the message
+  dashboard_ui_test  axisStep (19.98 -> 20, 1234, -30..90, -1500..0, 0..0);
+                     tablet without a target: link above Sales Trend
+
+4.4 Documents
+  Plan 03 "Opening dialog" (repo copy and
+  B:\Development-Projects\erpnext-planner\Plans; identical afterwards).
+  system-documentation.md issue 10 (section 7).
+
+
+5. CODE REVIEW RESULTS
+----------------------
+
+5.1 Ponytail review: two shrinks, both applied (inline the one-use text
+    scaler; one comparator for the currency sort). net -4 lines possible.
+
+5.2 Flutter review (code-review skill: standards and spec reviewers in
+    parallel).
+  Standards: one hard finding, documentation only: plan 03 and the system
+  documentation still described the phone's AlertDialog, and D-90 was not
+  recorded. Fixed (4.4, section 7). Judgement calls left as they are:
+   - axisStep's floor/ceil repeated in two charts (2 lines each).
+   - Line-amount style set at two sites instead of ListTileTheme: a theme
+     change would resize every list tile's trailing text (stock list at
+     2.0 text, F7 of issue 9).
+   - notANumber's 5 call sites (Shotgun Surgery): each passes its own
+     Formats; Data Import's "." is deliberate.
+   - "m.id == _mode" read 3 times per card: a local needs a block in a
+     collection-for; tried, reverted as more clever than plain.
+  Spec: one real defect, fixed: BarsChart ignored negative bars (returns
+  above sales), giving up to 1500 grid lines; now uses the same lo/hi as
+  LinesChart, with an axisStep test for -1500..0. All NOT A BUG verdicts
+  held; showProblems' unfocus has no side effect on its 19 callers.
+
+
+6. VERIFICATION EVIDENCE
+------------------------
+
+  $ dart format --set-exit-if-changed lib test   0 changed (132 files)
+  $ flutter analyze                              No issues found!
+  $ dart fix --dry-run                           Nothing to fix!
+  $ flutter test                                 295 tests passed
+  $ flutter build apk --release                  app-release.apk (90.5MB)
+
+  Phone (Medium_Phone_API_36.1, CLAUDE.txt flow, then wm size 720x1280,
+  density 320 = 360x640dp, font_scale 1.3, Russia):
+    - Currency search "BR": BRL first, then BND, GIP, STD.
+    - New Item: Opening Stock -5 -> "Opening Stock cannot be negative."
+      under the field; Save -> "Cannot save" -> OK; mInputShown true
+      before, false after.
+    - "1.234" -> "Not a number, or too large. Use "," for decimals."
+      (first cut to one line; after F6b on two lines).
+    - Opening card: Cash, Credit Card, Wire Transfer all visible, no inner
+      scroll; Open in the page scroll.
+    - Cart: Total Quantity 2,000; line total at the totals' size.
+    - Checkout: Cash card with filled radio icon; sale ACC-SINV-2026-00001
+      paid; Print Receipt and New Order on screen.
+    - Dashboard: Sales Trend 0..20 for P 19,98, top labelled; date
+      29.11.2026 not clipped; item group bars 0..20.
+    - Log: no Flutter exceptions. Display reset afterwards.
+  Tablet (Medium_Tablet, 2560x1600, landscape, Spain):
+    - Cart panel: Total Quantity 2,000; sale paid.
+    - Dashboard, no target: link on its own row, full-width Sales Trend
+      0..20. Log: no Flutter exceptions.
+
+  On the way: my adb taps once missed and sent the app home; the activity
+  restarted the wizard (no data lost, nothing saved yet).
+
+
+7. SYSTEM DOCUMENTATION
+-----------------------
+
+.claude/erpnext-planner/system-documentation.md is now issue 10: change
+history; R10; R4 section 5 row; folder map (295 tests); D-90 to D-94;
+opening_form row; Compact POS layout (also the bottom bar now says Total
+Quantity, stale since issue 9); 9.5 configuration status (a70c57d);
+10.1 emulator rows; 10.2 test table (295); 10.4 APK size; summary.
+
+
+8. KNOWN PROBLEMS AND OPEN ITEMS
+--------------------------------
+
+  1. Before rerunning the testers, update AGENT_BRIEF.md in
+     rx-merchant-testers: regression checks for F1-F10, and add the NOT A
+     BUG verdicts of section 3 to "known behaviour".
+  2. The emulator store "Test Store" (phone) and "Tiendad" (tablet; the
+     keyboard added a "d") hold one TEA1 sale each.
+  3. Unchanged: no real device (P-8); thermal printer untested (P-18);
+     release APK signed with the debug key (P-6); a switch- or
+     dropdown-only change is not an "unsaved change" (D-78).
+
+
+9. FILES
+--------
+
+Modified - app
+  lib/app.dart
+  lib/features/dashboard/ui/dashboard_charts.dart
+  lib/features/dashboard/ui/dashboard_screen.dart
+  lib/features/pos/ui/cart_panel.dart
+  lib/features/pos/ui/opening_form.dart
+  lib/features/pos/ui/order_summary.dart
+  lib/features/pos/ui/payment_panel.dart
+  lib/features/pos/ui/pos_widgets.dart
+  lib/features/setup/ui/data_pages.dart
+  lib/features/setup/ui/form_kit.dart
+  lib/features/setup/ui/settings_pages.dart
+  lib/features/setup/ui/simple_masters.dart
+  lib/features/setup/ui/tax_template_pages.dart
+  lib/features/setup/ui/wizard_screen.dart
+  lib/features/stock/ui/item_pages.dart
+  lib/l10n/app_en.arb
+  lib/l10n/app_localizations.dart, app_localizations_en.dart   generated
+
+Modified - tests
+  test/features/dashboard/ui/dashboard_ui_test.dart
+  test/features/pos/ui/pos_ui_test.dart
+  test/features/stock/ui/stock_ui_test.dart
+
+Modified - documents and tooling
+  .claude/erpnext-planner/Plans/03-cash-register.md
+  .claude/erpnext-planner/system-documentation.md
+  graphify-out/                                "graphify update ."
+
+Added
+  .claude/commits/2026-11-29_22-22-34.txt      this report
+
+Outside the repository (no git)
+  B:\Development-Projects\erpnext-planner\Plans\03-cash-register.md
+
+Changed by you, not by me
+  .claude/current-user-prompt.txt, .claude/mobile-agent-summarize.txt,
+  .claude/reports/ (untracked)

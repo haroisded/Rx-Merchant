@@ -136,6 +136,16 @@ class ChartCard extends StatelessWidget {
 TextStyle? _small(BuildContext context) =>
     Theme.of(context).textTheme.labelSmall;
 
+/// A round value-axis step (1, 2 or 5 × 10ⁿ) giving about four intervals
+/// over [lo]..[hi]. The axis ends are set to multiples of it, so the top
+/// line is labelled and sits at or above the largest value.
+double axisStep(double lo, double hi) {
+  final raw = (hi - lo) / 4;
+  if (raw <= 0) return 1;
+  final mag = math.pow(10, (math.log(raw) / math.ln10).floor()).toDouble();
+  return [1, 2, 5, 10].map((m) => m * mag).firstWhere((s) => s >= raw);
+}
+
 /// A value-axis label in the Number Format. fl_chart also labels the axis
 /// ends, which crowd the regular steps; only the steps are shown.
 Widget _axisLabel(
@@ -178,12 +188,17 @@ class LinesChart extends ConsumerWidget {
     final n = labels.length;
     // About four labels along the bottom.
     final step = math.max(1, (n / 4).ceil());
+    final all = [for (final (v, _) in series) ...v];
+    // From zero, or below it when returns outweigh sales.
+    final lo = all.fold<double>(0, math.min);
+    final hi = all.fold<double>(0, math.max);
+    final yStep = axisStep(lo, hi);
     return LineChart(
       LineChartData(
         minX: 0,
         maxX: math.max(1, n - 1).toDouble(),
-        // From zero, or below it when returns outweigh sales.
-        minY: [for (final (v, _) in series) ...v].fold<double>(0, math.min),
+        minY: (lo / yStep).floor() * yStep,
+        maxY: (hi / yStep).ceil() * yStep,
         lineBarsData: [
           for (final (values, color) in series)
             LineChartBarData(
@@ -201,6 +216,7 @@ class LinesChart extends ConsumerWidget {
         ],
         gridData: FlGridData(
           drawVerticalLine: false,
+          horizontalInterval: yStep,
           getDrawingHorizontalLine: (_) =>
               FlLine(color: scheme.outlineVariant, strokeWidth: 1),
         ),
@@ -212,6 +228,7 @@ class LinesChart extends ConsumerWidget {
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 56,
+              interval: yStep,
               getTitlesWidget: (v, meta) =>
                   _axisLabel(context, formats, v, meta),
             ),
@@ -219,7 +236,7 @@ class LinesChart extends ConsumerWidget {
           bottomTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
-              reservedSize: 28,
+              reservedSize: MediaQuery.textScalerOf(context).scale(28),
               interval: step.toDouble(),
               getTitlesWidget: (v, meta) {
                 final i = v.toInt();
@@ -272,10 +289,16 @@ class BarsChart extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final formats = ref.watch(formatsProvider);
     final other = AppLocalizations.of(context).other;
+    // A bar is negative where returns outweigh sales.
+    final lo = bars.fold<double>(0, (m, b) => math.min(m, b.value));
+    final hi = bars.fold<double>(0, (m, b) => math.max(m, b.value));
+    final yStep = axisStep(lo, hi);
     return BarChart(
       BarChartData(
         rotationQuarterTurns: 1,
         alignment: BarChartAlignment.spaceAround,
+        minY: (lo / yStep).floor() * yStep,
+        maxY: (hi / yStep).ceil() * yStep,
         barGroups: [
           for (final (i, b) in bars.indexed)
             BarChartGroupData(
@@ -292,6 +315,7 @@ class BarsChart extends ConsumerWidget {
         ],
         gridData: FlGridData(
           drawVerticalLine: false,
+          horizontalInterval: yStep,
           getDrawingHorizontalLine: (_) =>
               FlLine(color: scheme.outlineVariant, strokeWidth: 1),
         ),
@@ -302,7 +326,8 @@ class BarsChart extends ConsumerWidget {
           leftTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
-              reservedSize: 28,
+              reservedSize: MediaQuery.textScalerOf(context).scale(28),
+              interval: yStep,
               getTitlesWidget: (v, meta) =>
                   _axisLabel(context, formats, v, meta),
             ),

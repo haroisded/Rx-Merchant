@@ -173,7 +173,15 @@ class _PaymentPanelState extends ConsumerState<PaymentPanel> {
                   for (final m in modes)
                     Card(
                       color: m.id == _mode ? scheme.secondaryContainer : null,
+                      // The icon tells the selected mode apart without
+                      // relying on the card's colour.
                       child: ListTile(
+                        selected: m.id == _mode,
+                        leading: Icon(
+                          m.id == _mode
+                              ? Icons.radio_button_checked
+                              : Icons.radio_button_unchecked,
+                        ),
                         title: Text(m.name),
                         trailing: Text(
                           formats.money(sale.payments[m.id] ?? 0),

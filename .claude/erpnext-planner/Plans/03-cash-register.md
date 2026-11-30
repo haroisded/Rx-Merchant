@@ -433,7 +433,8 @@ an order summary. The Cash Register is the one screen that uses two panes from M
 
 ### Opening dialog
 
-`AlertDialog` on Compact, centred card otherwise: a list of the enabled payment modes with an Opening
+A centred card in the page's scroll on every window size (a phone's `AlertDialog` left only a small
+inner scroll box at large text; bug report 3 #2): a list of the enabled payment modes with an Opening
 Amount field each, and "Open" as the `FilledButton`.
 
 ### POS screen

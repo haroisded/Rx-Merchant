@@ -98,7 +98,14 @@
   "problemsTitle": "Cannot save",
   "formHasErrors": "Some fields need attention. Check the messages under them.",
   "mandatoryField": "This field is mandatory.",
-  "notANumber": "Not a number, or too large.",
+  "notANumber": "Not a number, or too large. Use \"{mark}\" for decimals.",
+  "@notANumber": {
+    "placeholders": {
+      "mark": {
+        "type": "String"
+      }
+    }
+  },
   "notAWholeNumber": "Enter a whole number.",
   "deleteTitle": "Delete?",
   "deleteBody": "Delete {name}? This cannot be undone.",

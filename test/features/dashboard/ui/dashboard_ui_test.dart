@@ -7,6 +7,8 @@ import 'package:rx_merchant/app.dart';
 import 'package:rx_merchant/core/db/app_database.dart';
 import 'package:rx_merchant/core/db/providers.dart';
 import 'package:rx_merchant/core/db/singles.dart';
+import 'package:rx_merchant/features/dashboard/ui/dashboard_charts.dart'
+    show axisStep;
 import 'package:rx_merchant/features/dashboard/ui/dashboard_screen.dart';
 import 'package:rx_merchant/features/dashboard/ui/sales_report_pages.dart';
 import 'package:rx_merchant/features/pos/data/pos_db.dart';
@@ -114,6 +116,30 @@ void main() {
     expect(find.text('Achievement'), findsOneWidget);
     expect(find.text('25.0%'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
+  });
+
+  test('axisStep: the axis top is a labelled step at or above the value', () {
+    // 19.98 (bug report 3): steps of 5, top 20, not 15.
+    expect(axisStep(0, 19.98), 5);
+    expect((19.98 / axisStep(0, 19.98)).ceil() * 5, 20);
+    expect(axisStep(0, 10), 5);
+    expect(axisStep(0, 1234), 500);
+    expect(axisStep(-30, 90), 50);
+    // Returns only (a negative bar): a few steps, not 1500 of 1.
+    expect(axisStep(-1500, 0), 500);
+    expect(axisStep(0, 0), 1);
+  });
+
+  testWidgets('tablet without a target: the link above, Sales Trend below', (
+    tester,
+  ) async {
+    await pumpDashboard(tester, width: 1280);
+    expect(
+      tester.getTopLeft(find.text('Sales Trend')).dy,
+      greaterThan(
+        tester.getBottomLeft(find.text('Set a monthly sales target')).dy,
+      ),
+    );
   });
 
   testWidgets('DSH-R12 a new sale shows without a refresh', (tester) async {

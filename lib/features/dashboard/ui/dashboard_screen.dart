@@ -297,8 +297,14 @@ class _BodyState extends ConsumerState<_Body> {
             goal,
             ..._grid([trendChart, ...charts], 2),
           ],
+          // Without a target the goal is one link; beside the chart it
+          // would leave an empty half row.
           WindowSize.expanded => [
-            ..._grid([goal, trendChart], 2),
+            if (target == 0) ...[
+              goal,
+              trendChart,
+            ] else
+              ..._grid([goal, trendChart], 2),
             ..._grid(charts, 3),
           ],
         },

@@ -24,12 +24,12 @@
   some features of the current system might not have matched it, rely on... 
   "B:\Development-Projects\rx_merchant\.claude\erpnext-planner\system-documentation.md"
 
-  but the "Plans" Directory is still helpful in understand how the application is created 
+  but the "Plans" Directory is still helpful in understand how the application is created
+
+- read files stored in "B:\Development-Projects\rx_merchant\.claude\reports" ( both bugs and fixes ) 
 
 
 # user-prompt
-- read both reports and fixes stored in "B:\Development-Projects\rx_merchant\.claude\reports"
-
-- fix only "B:\Development-Projects\rx_merchant\.claude\reports\bugs\2-bug-report.txt", 
+- fix only "B:\Development-Projects\rx_merchant\.claude\reports\bugs\3-bug-report.txt", 
   
-  before you start fixing them - confirm first if they really are bugs or not 
+before you start fixing them - confirm first if they really are bugs or not

@@ -1,7 +1,7 @@
 RX MERCHANT - MOBILE AGENT TESTERS: SESSION SUMMARY
 ====================================================
 
-Date:        2026-11-28
+Date:        2026-11-28 (runs 1-2), 2026-11-29 (run 3)
 App repo:    haroisded/Rx-Merchant (public; Flutter, Android only;
              app id com.rx_merchant.rx_merchant)
 Testers:     haroisded/rx-merchant-testers (public, made from the template
@@ -9,6 +9,7 @@ Testers:     haroisded/rx-merchant-testers (public, made from the template
              Local copy: B:\Development-Projects\rx-merchant-testers
 Runs:        46109145751 (first run, before the fixes)
              46126845542 (second run, on the fixed build 435e170)
+             46267025976 (third run, on the fixed build a70c57d)
 
 
 1. WHAT THE TESTERS ARE
@@ -241,33 +242,167 @@ Scores:
   (a tool limit, not an app fault). Check by hand.
 
 
-7. FILES
---------
+7. FIXES IN RX MERCHANT (done between runs 2 and 3, commit a70c57d)
+-------------------------------------------------------------------
+From .claude/reports/fixes/2-fix-report .txt and
+.claude/commits/2026-11-29_02-10-05.txt (293 of 293 tests pass;
+analyze clean; checked on phone and tablet emulators):
+  F1 Checkout: tapping a payment mode opens the number pad in a bottom
+     sheet (phone and tablet).
+  F2 Receipt: Print Receipt and New Order pinned on screen.
+  F3 The pad's decimal key shows the Number Format's mark.
+  F4 Number Formats "# ###,##" and "#'###.##" added; every country's
+     number and date format re-derived from ICU; 12 currency names filled.
+  F5 "1.234" in "# ###,##" is refused (no longer read as 1.234).
+  F6 The Max Discount error shows under the field and blocks Save.
+  F7 Stock list: quantity under the item name (no overflow at 2.0).
+  F8 Opening form labels are the mode name.
+  F9 Cart bar shows "Total Quantity".
+  Ruled not bugs / decisions:
+    - Symbol side: ERPNext's per-currency switch (Setup > Currency).
+    - New Item "jumps" when the keyboard closes: testers tapped old
+      positions.
+    - The Stock tab keeps its place (by design).
+    - "Dashboard" wraps at text 1.3 (left as is).
+    - No right-to-left (English only).
+
+
+8. TESTERS UPDATED FOR RUN 3
+----------------------------
+Commit ce5a829 in the testers repo: "Retest the fixed build (a70c57d):
+new regression checks, known behaviour, goals".
+
+8.1 AGENT_BRIEF.md
+  - New rule: after typing, close the keyboard and take a new screenshot
+    before the next tap.
+  - Known behaviour added: symbol on the left by default (the switch
+    moves it); tabs keep their place; "Dashboard" wraps at 1.3; no
+    right-to-left; the sheet's button says "OK"; Total Quantity shows
+    decimals; the typing tool cannot type non-ASCII (İ, ş, ğ, emoji).
+  - Regression checks replaced with F1-F9; the earlier fixes kept as one
+    line ("report only if BROKEN").
+
+8.2 personas.json: all 10 goals rewritten (devices unchanged) so each
+    persona retests what it hit in run 2:
+      anna    UK; opening labels; sale; receipt buttons; New Order
+      malik   US; fastest sale paid through the pad sheet
+      layla   Egypt; E£; pad sheet; receipt buttons
+      kenji   Japan; yyyy-mm-dd dates; draft, leave, back, submit
+      grace   every tab at 2.0; stock list; Total Quantity; receipt
+      lucia   Spain tablet; 1.234,56, dd/mm/yyyy, "," key; symbol switch
+              gives 9,99 €; Dashboard
+      ravi    small phone; cash typed on the pad sheet, every key visible
+      olga    Russia; ₽, 1 234 567,89, dd.mm.yyyy, "1.234" refused; Setup
+      felipe  Brazil; "BRL · <name>"; two sales with ","; Dashboard
+      mehmet  Turkey; Max Discount 500 under the field; every bad number;
+              long text (Turkish letters dropped: tool limit)
+
+
+9. THIRD RUN: 46267025976 (fixed build a70c57d)
+-----------------------------------------------
+Build and all 10 jobs: success. Every agent finished; no usage-limit
+stops. Cost about $4.04 ($0.31 to $0.51 each). Average score 7.2/10
+(was 6.4, first run 5.8).
+
+Scores:
+  anna 7, felipe 8, grace 8, kenji 7, layla 6,
+  lucia 7, malik 8, mehmet 7, olga 7, ravi 7
+
+9.1 Regression checks: every fix holds. Nothing BROKEN.
+  - Pad sheet, every key visible, OK applies the amount: holds (anna,
+    felipe, grace, layla, lucia, malik, ravi; ravi 18 on the small phone).
+  - Complete Order above the tab bar: holds (8 testers).
+  - Print Receipt / New Order on screen: holds (anna at 1.3, grace at
+    2.0, felipe, kenji, layla, lucia, malik, ravi).
+  - Decimal key ",": holds (felipe "R$ 30,50", lucia).
+  - Formats: Russia 1 234 567,89 / dd.mm.yyyy (olga); Japan yyyy-mm-dd
+    on invoices and receipt (kenji); US mm/dd/yyyy (grace, malik); Spain
+    and Brazil 1.234,56 / dd/mm/yyyy (lucia, felipe): hold.
+  - "1.234" refused in Russia's format: holds (olga).
+  - Max Discount 500: error under the field, Save refused: holds (mehmet).
+  - Currency list names (BRL · Brazilian Real, EUR · Euro, JPY · Yen,
+    EGP · Egyptian Pound, RUB · Russian Ruble): hold.
+  - Stock list at 2.0, no overflow: holds (grace).
+  - Opening labels = mode names: holds (9 testers).
+  - Total Quantity on the phone cart bar: holds (felipe, grace, layla,
+    malik, ravi). NOT shown on the tablet (see 9.2 #1).
+  - Symbol switch gives "9,99 €": holds (lucia).
+  - Earlier fixes (bad numbers, Opening Amount -50, "Add your first
+    item", Unsaved changes, Gross Profit): still hold.
+
+9.2 New problems, ranked (checked against the screenshots)
+  1. Tablet cart panel has no Total Quantity line; F9 reached only the
+     phone cart bar. Tester: lucia. Confirmed: lucia 17.
+  2. POS Opening card at text 1.3 on a small phone: the card scrolls
+     inside itself; only Cash shows, Credit Card and Wire Transfer are
+     hidden until scrolled. Tester: anna. Confirmed: anna 13.
+  3. Dashboard Sales Trend: the axis tops out below the data point (the
+     19,98 € dot sits above the 15 line with no label); with one day it
+     shows a lone dot. At 2.0 the title wraps and the date is clipped.
+     Testers: lucia, grace. Confirmed: lucia 28, grace 26. On the tablet
+     a large empty block sits left of the chart (lucia 28).
+  4. Negative Opening Stock: refused, but only in the "Cannot save"
+     dialog; no message under the field (unlike Max Discount after F6).
+     Tester: mehmet. Confirmed: mehmet 16, 17.
+  5. The keyboard reopens after the "Cannot save" dialog is closed and
+     covers the tab bar. Tester: mehmet (14, 15, 21, 24).
+  6. Receipt preview stays blank with a spinner for about 5 s after a
+     fast double tap on Complete Order, then renders. Tester: kenji.
+     Confirmed: kenji 20 (blank), 21 (rendered). Only one invoice made.
+  7. Smaller issues:
+     - "1.234" refusal says "Not a number, or too large." without
+       naming "," as the decimal mark (olga).
+     - Time Zone still defaults to UTC for Russia (olga; also run 2).
+     - Line total font smaller than other amounts (felipe; also run 2).
+     - Selected payment mode only a darker grey card; hard to see with
+       deuteranopia (felipe).
+     - Invoice number wraps in the Invoices list / after a sale (anna,
+       grace).
+     - Item form app bar truncates a long item name (layla).
+     - Opening Stock shows a trailing "5," after retyping (mehmet).
+     - No "Saved" confirmation on Setup > Currency (lucia).
+     - Currency search "BR" lists Brunei etc. before BRL (felipe).
+     - Wizard progress exposes a bare 25/50/75/100 to screen readers
+       (layla, malik).
+     - Wizard does not say what the app is for; "Abbreviation" one
+       letter unexplained; Item Name copies Item Code silently (ravi).
+     - Tax empty state shows two Add buttons (olga).
+     - Setting labels unclear (Disable In Words, Fraction Units) (olga):
+       ERPNext labels, by design (C-11).
+  Re-reported known behaviour (ignore): "Dashboard" wrap (anna), unnamed
+  text fields (grace, malik, olga), form shift on keyboard close
+  (malik), 40 dp search back button (felipe).
+
+
+10. FILES
+---------
 Testers repo (B:\Development-Projects\rx-merchant-testers):
   .github/workflows/agent-testers.yml  defaults (section 2.4)
-  personas.json                        goals (2.5, 5.2)
+  personas.json                        goals (2.5, 5.2, 8.2)
   AGENT_BRIEF.md                       app brief, known behaviour,
-                                       regression checks
+                                       regression checks (8.1)
   runs/46109145751/                    first run results (decrypted)
   runs/46126845542/                    second run results (decrypted)
+  runs/46267025976/                    third run results (decrypted)
     <persona>/results/<persona>/       NN.png, report.md, findings.json
 Rx Merchant: no app code was changed by this testers session. The fixes
-(435e170) were made in the separate developer session.
+(435e170, a70c57d) were made in separate developer sessions.
 
 
-8. NEXT STEPS
--------------
-  1. Fix 6.2 #1 (number pad squeezed by the pinned Complete Order) and
-     #2 (receipt buttons under the tab bar).
-  2. Decide on the number formats (6.2 #3): symbol position, Russian
-     space separator, decimal key, date format per country.
-  3. Show the Max Discount error under the field (6.2 #4).
-  4. Push, then rerun the testers:
+11. NEXT STEPS
+--------------
+  1. Fix 9.2 #1 (Total Quantity on the tablet cart) and #2 (POS Opening
+     card scrolling inside itself at large text).
+  2. Fix 9.2 #3 (Sales Trend axis max below the data; tablet empty block).
+  3. Decide 9.2 #4 and #5: Opening Stock error under the field; keep the
+     keyboard closed after the dialog.
+  4. Look at 9.2 #6 (blank receipt preview after a double tap).
+  5. Push, then rerun the testers:
        cd /b/Development-Projects/rx-merchant-testers
        gh workflow run agent-testers.yml
      then collect:
        bash scripts/collect.sh <run id>
      Before rerunning, update AGENT_BRIEF.md "Regression checks" with
      the new fixes, and the "Known behaviour" list with any new
-     decisions.
-  5. Optional: delete the unused SOURCE_REPO_TOKEN secret.
+     decisions (e.g. Time Zone, line total font, ERPNext labels).
+  6. Optional: delete the unused SOURCE_REPO_TOKEN secret.
