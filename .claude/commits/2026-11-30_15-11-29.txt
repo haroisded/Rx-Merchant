@@ -1,0 +1,289 @@
+RX MERCHANT - SESSION REPORT
+============================
+
+Written:      2026-11-30 15:11 (+08:00)
+Branch:       main
+Based on:     b13d56b "RX MERCHANT - SESSION REPORT" (issue 11, bug report 4)
+Committed:    nothing. Every change below is in the working tree, for you to commit.
+Covers:       the request in .claude/current-user-prompt.txt: fix only
+              .claude/reports/bugs/5-bug-report.txt (AI tester run 46343080101,
+              build b13d56b, with .claude/mobile-agent-summarize.txt section
+              15.2), after confirming that each item is really a bug; then the
+              wrap-up the CLAUDE file asks for (Flutter and Ponytail reviews,
+              Ponytail fixes, this report, the system documentation).
+
+
+1. SUGGESTED COMMIT MESSAGE
+---------------------------
+
+Fix bug report 5: invoice detail totals, blank number fields, refusal icon
+
+- Theme: ListTile trailing text at bodyMedium (typography size merged with
+  textTheme colour), so line amounts match the totals on every list; the
+  per-screen bodyMedium in cart and order summary removed
+- Invoice detail shows Total Quantity above the totals
+- Formats.parse reads a blank field as 0 (ERPNext flt); NumberField gains
+  `mandatory` (refuses a blank, adds "*"): Conversion Factor, Stock Entry
+  Qty, Item Price Rate
+- Checkout refusal message has an error icon (not colour only)
+- Store Profile shows "RUB · Russian Ruble"; Data Import notes say "In the
+  file"
+- Plans 00 (§7.1) and 05 (INV-R2), both copies; system documentation issue
+  12; graphify refreshed
+- Tests: 298 -> 299
+
+
+2. RESULT IN SHORT
+------------------
+
+3 numbered items + 5 smaller issues checked. 3 real bugs (one of them in
+every number field), all fixed. 2 smaller issues were not bugs but were
+polished, as you chose. The other 3 are not bugs and are unchanged.
+
+  dart format (check)           133 files, 0 changed
+  flutter analyze               No issues found
+  dart fix --dry-run            Nothing to fix
+  flutter test                  299 of 299 pass (was 298)
+  flutter build apk --release   builds, 90.6 MB
+  Phone emulator                every fix checked, also at text size 2.0;
+                                no Flutter errors
+  Tablet emulator               refusal icon, cart amount, invoice detail;
+                                no Flutter errors
+
+Not done, stated plainly:
+  - No real device was used.
+  - The testers' AGENT_BRIEF.md is not updated (that is the testers repo,
+    outside this request).
+  - Not every one of the ~15 lists whose trailing text grew was opened at
+    text size 2.0: invoice detail, Dashboard Top Items table and Quick
+    Stock Balance were.
+
+
+3. TRIAGE (CONFIRMED BEFORE FIXING)
+-----------------------------------
+
+  #   Item                                   Verdict    Evidence
+  1a  Invoice detail: no Total Quantity      BUG        layla 18; invoice_detail.dart
+                                                        showed only the print totals
+                                                        block (INV-R18)
+  1b  Invoice detail: line amount small      BUG        layla 18; Material 3 ListTile
+                                                        trailing default is labelSmall
+                                                        (11). You chose: theme-wide
+  2   Blank Max Discount: "Not a number"     BUG        mehmet 17; Formats.parse('') was
+                                                        null, so every optional number
+                                                        field (NumberField, LiveNumber-
+                                                        Field) refused a blank
+  3   Checkout refusal: colour only          BUG        felipe 20; red Text, no icon
+                                                        (minor, WCAG 1.4.1)
+  4a  Data Import help "dot / YYYY-MM-DD"    not a bug  the CSV format is fixed; wording
+                                                        polished (your choice)
+  4b  Store Profile shows "RUB" only         not a bug  ERPNext Link shows the code;
+                                                        name added (your choice)
+  4c  App bar "Sales Taxes and Charges Te…"  not a bug  Material 3 app bar truncation
+                                                        (known, D-94)
+  4d  Data Import button wraps at 2.0        not a bug  wraps, nothing cut off
+  4e  Tablet checkout column narrow          not a bug  560dp cap on purpose (D-81);
+                                                        lucia 22
+
+
+4. WHAT WAS DONE
+----------------
+
+4.1 Fixes
+  #1b lib/app.dart
+      ListTileThemeData.leadingAndTrailingTextStyle =
+      typography.englishLike.bodyMedium merged with textTheme.bodyMedium,
+      the same merge Theme.of does (textTheme alone has no size; the
+      geometry alone has no colour). Removed the now-redundant per-screen
+      style in lib/features/pos/ui/cart_panel.dart and order_summary.dart.
+  #1a lib/features/invoices/ui/invoice_detail.dart
+      TotalRow Total Quantity (sum of line quantities) above the totals.
+      The printed receipt is unchanged (INV-R18 does not list it).
+  #2  lib/core/numbers/formats.dart
+      parse(): blank text reads as 0, as ERPNext's flt() does. parseNumber
+      is unchanged (its "" -> null test still holds). One place: every
+      NumberField, LiveNumberField and Currency's Smallest Fraction go
+      through it; SinglesForm checks for blank first, so it is unaffected.
+      lib/features/setup/ui/tax_template_pages.dart
+      NumberField(mandatory: true): label gets "*", a blank shows "This
+      field is mandatory." (as LinkField and DateField). Used by
+      Conversion Factor (item_pages.dart), Stock Entry Qty
+      (stock_entry_page.dart) and Item Price Rate (stock_masters_pages.dart),
+      which had "*" typed into their labels.
+  #3  lib/features/pos/ui/payment_panel.dart
+      Icons.error_outline beside the refusal text.
+  4b  lib/features/setup/ui/settings_pages.dart
+      Store Profile Default Currency: optionLabel "code · name" (the
+      wizard's format; SingleField already had optionLabel).
+  4a  lib/l10n/app_en.arb importNotes: "In the file, numbers use a dot for
+      decimals and dates are YYYY-MM-DD; ..." (regenerated
+      app_localizations*.dart).
+
+4.2 Tests (298 -> 299)
+  Added    test/features/setup/ui/number_field_test.dart: a blank optional
+           field calls onChanged(0) with no error; a mandatory one shows
+           "This field is mandatory." and "Rate *"
+  Extended invoices_ui_test "INV-R1, R2": Total Quantity 3.000; the line
+           amount's style is fontSize 14 in onSurface
+           stock_ui_test P-10: an emptied Max Discount shows no error
+
+4.3 Documents
+  .claude/erpnext-planner/Plans/00-overview-and-foundation.md §7.1: new
+    row "Number field" (blank reads as 0; a mandatory one is refused)
+  .claude/erpnext-planner/Plans/05-invoices-and-receipts.md INV-R2: totals
+    start with Total Quantity
+    Both copied to B:\Development-Projects\erpnext-planner\Plans\ (both
+    pairs identical before and after)
+  .claude/erpnext-planner/system-documentation.md: issue 12 (section 7)
+  graphify-out/: "graphify update .": 2,651 nodes, 4,335 edges, 122
+    communities. Note: graphify wrote its backup into the existing
+    graphify-out/2026-11-30/, replacing the pre-issue-11 copy made this
+    morning with the pre-issue-12 one. The older copy is in b13d56b
+    ("git checkout -- graphify-out/2026-11-30" restores it).
+
+
+5. CODE REVIEW RESULTS
+----------------------
+
+5.1 Ponytail review (ponytail-review skill, on the diff)
+  "Lean already. Ship." net -0. Nothing to apply.
+
+5.2 Flutter review
+  flutter analyze: no issues. dart fix --dry-run: nothing. dart format:
+  0 changed. Read of the diff, plus the tests and emulator, found two
+  defects in my own theme fix, both fixed before this report:
+   - First version used theme.textTheme.bodyMedium: ThemeData's textTheme
+     has colours but no sizes until Theme.of merges the typography in. The
+     new widget test caught it (fontSize null).
+   - Second version used the typography geometry alone: no colour, and
+     Material 3's ListTile sets no default text colour, so the line amount
+     drew almost invisible. Caught on the phone emulator; the test now
+     also checks the colour (onSurface).
+  Left as they are, with the reason:
+   - The geometry is englishLike: the app is English only.
+   - A selected cart line's amount now takes the selection colour, like
+     its title (ListTile's own behaviour).
+   - A blank LiveNumberField (POS dialogs, opening, closing, refunds)
+     applies 0 while being retyped, as typing 0 would.
+
+
+6. VERIFICATION EVIDENCE
+------------------------
+
+All run on 2026-11-30, after the last code change.
+
+  $ dart format --output=none --set-exit-if-changed lib test
+  Formatted 133 files (0 changed)
+  $ flutter analyze
+  No issues found!
+  $ dart fix --dry-run
+  Nothing to fix!
+  $ flutter test
+  00:46 +299: All tests passed!
+  $ flutter build apk --release
+  Built build\app\outputs\flutter-apk\app-release.apk (90.6MB)
+
+  Emulator, phone (Medium_Phone_API_36.1, 1080x2400), cold boot, app
+  uninstalled, flutter run --no-enable-impeller:
+    - Wizard (Russian Federation, RUB), store "Test Store".
+    - New Item PEN, opening stock 2 at 10, selling 25; Sales tab: Max
+      Discount emptied, no error; Save saved it; it reads 0,000 (#2).
+    - Item Price: Rate emptied -> "This field is mandatory.", Save refused.
+    - Opening: Cash emptied, no error, reads 0,00.
+    - Checkout: Cash ₽ 50,00 + Credit Card ₽ 50,00 -> refusal with the
+      error icon, Complete Order disabled (#3). Cash 0 -> sale completed.
+    - Invoice detail: Total Quantity 2,000; line amount ₽ 50,00 at the
+      totals' size and colour (#1; after the colour fix, hot reload).
+    - Setup > Store Profile: "RUB · Russian Ruble" (4b).
+    - Setup > Data Import: "In the file, numbers use a dot ..." (4a).
+    - Text size 2.0: invoice detail, Dashboard Top Items table, Quick
+      Stock Balance fit. Text size set back to 1.0.
+    - log: no Flutter exceptions.
+  Emulator, tablet (Medium_Tablet, 2560x1600 landscape), cold boot, app
+  uninstalled:
+    - Wizard (United States); item GAUZE 5 at 3, sells at 8; 2 sold.
+    - Checkout: Cash $ 16.00 + Credit Card $ 16.00 -> refusal with icon;
+      cart line amount at body size. Cash 0 -> sale completed.
+    - Invoice beside the list: Total Quantity 2.000 above Net Total.
+    - log: no Flutter exceptions.
+
+  Incident: the first test run hung after a failing test (later tests in
+  invoices_ui_test.dart do not complete once one fails) and its stopped
+  flutter_tester kept build\native_assets\windows\sqlite3.dll locked;
+  you ended the four processes with taskkill.
+
+
+7. DECISIONS
+------------
+
+  Yours:
+    1. #1b fixed theme-wide (not on the invoice detail only).
+    2. Polish applied: Store Profile currency name; Data Import wording.
+  Made on your behalf:
+    1. Blank reads as 0 in Formats.parse (all typed number fields, POS
+       dialogs included), not in each widget.
+    2. Required number fields refuse a blank ("This field is mandatory.")
+       instead of saving 0: a new `mandatory` flag on NumberField.
+    3. Total Quantity on the invoice screen only, not on the printed
+       receipt (INV-R18 unchanged).
+    4. The three smaller issues ruled not bugs are left unchanged.
+
+
+8. KNOWN PROBLEMS AND OPEN ITEMS
+--------------------------------
+
+  1. No real device has been tested.
+  2. Before rerunning the testers: add these fixes and the "not a bug"
+     decisions (app bar truncation, Data Import button wrap, tablet
+     checkout width) to AGENT_BRIEF.md, and its wording fix (Item Group is
+     under Stock).
+  3. The negative-bar path is still covered by a widget test only.
+  4. invoices_ui_test.dart: once one test fails, the later ones hang
+     instead of failing. Run with --timeout to avoid a stuck runner.
+
+
+9. FILES
+--------
+
+Modified - app
+  lib/app.dart
+  lib/core/numbers/formats.dart
+  lib/features/invoices/ui/invoice_detail.dart
+  lib/features/pos/ui/cart_panel.dart
+  lib/features/pos/ui/order_summary.dart
+  lib/features/pos/ui/payment_panel.dart
+  lib/features/setup/ui/settings_pages.dart
+  lib/features/setup/ui/tax_template_pages.dart
+  lib/features/stock/ui/item_pages.dart
+  lib/features/stock/ui/stock_entry_page.dart
+  lib/features/stock/ui/stock_masters_pages.dart
+  lib/l10n/app_en.arb
+  lib/l10n/app_localizations.dart              generated
+  lib/l10n/app_localizations_en.dart           generated
+
+Modified - tests
+  test/features/invoices/ui/invoices_ui_test.dart
+  test/features/stock/ui/stock_ui_test.dart
+
+Added - tests
+  test/features/setup/ui/number_field_test.dart
+
+Modified - documents and tooling
+  .claude/erpnext-planner/Plans/00-overview-and-foundation.md
+  .claude/erpnext-planner/Plans/05-invoices-and-receipts.md
+  .claude/erpnext-planner/system-documentation.md
+  graphify-out/                                rebuilt; backup in
+                                               graphify-out/2026-11-30/
+                                               (overwritten, see 4.3)
+
+Added
+  .claude/commits/2026-11-30_15-11-29.txt      this report
+  .claude/reports/fixes/5-fix-report.txt
+
+Outside the repository (no git)
+  B:\Development-Projects\erpnext-planner\Plans\00-overview-and-foundation.md
+  B:\Development-Projects\erpnext-planner\Plans\05-invoices-and-receipts.md
+
+Changed by you, not by me
+  .claude/current-user-prompt.txt, .claude/mobile-agent-summarize.txt,
+  .claude/reports/bugs/5-bug-report.txt (untracked)

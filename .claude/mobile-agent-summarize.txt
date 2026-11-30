@@ -1,7 +1,7 @@
 RX MERCHANT - MOBILE AGENT TESTERS: SESSION SUMMARY
 ====================================================
 
-Date:        2026-11-28 (runs 1-2), 2026-11-29 (run 3), 2026-11-30 (run 4)
+Date:        2026-11-28 (runs 1-2), 2026-11-29 (run 3), 2026-11-30 (runs 4-5)
 App repo:    haroisded/Rx-Merchant (public; Flutter, Android only;
              app id com.rx_merchant.rx_merchant)
 Testers:     haroisded/rx-merchant-testers (public, made from the template
@@ -11,6 +11,7 @@ Runs:        46109145751 (first run, before the fixes)
              46126845542 (second run, on the fixed build 435e170)
              46267025976 (third run, on the fixed build a70c57d)
              46335005402 (fourth run, on the fixed build 41e934a)
+             46343080101 (fifth run, on the fixed build b13d56b)
 
 
 1. WHAT THE TESTERS ARE
@@ -513,37 +514,162 @@ Scores:
   bottom tab targets (olga; Material NavigationBar).
 
 
-13. FILES
+13. FIXES IN RX MERCHANT (done between runs 4 and 5, commit b13d56b)
+--------------------------------------------------------------------
+From .claude/reports/fixes/4-fix-report.txt and
+.claude/commits/2026-11-30_10-38-59.txt (298 of 298 tests pass;
+analyze clean; checked on phone and tablet emulators):
+  #1  Axis steps never below 1: a top quantity of 1 reads "0 1".
+  #2  settle(): once card or bank covers the total, cash is refused
+      ("Change is given in cash only: ..."); Complete Order disabled.
+      Your choice: refuse (POS-R15 updated in plan 03).
+  #4  Tablet split view: the list beside an open record has no Back of
+      its own (Stock, Setup master lists, trees).
+  #5  Total Quantity in the shared totals: order summary and return form.
+  #6a Router: each level reads only its own parameters, so Setup keeps
+      its scroll position after Back.
+  Ruled not bugs: no negative bar (a same-day full return nets to zero;
+  widget test added); selling price chip row scrolls; System Settings
+  preview 3 vs 2 decimals (ERPNext precisions); item form stays open
+  after Save, UOM read-only with the reason shown; Paid Amount gap
+  (cosmetic); axis top = round maximum (labelled).
+
+
+14. TESTERS UPDATED FOR RUN 5
+-----------------------------
+Commit edad6b6 in the testers repo: "Retest the fixed build (b13d56b):
+new regression checks, known behaviour, goals".
+
+14.1 AGENT_BRIEF.md
+  - Known behaviour added: the item chip row scrolls; precision preview
+    3 / 2 decimals; item form stays open after Save, UOM read-only with
+    a reason; Paid Amount gap; axis top may equal a round maximum, steps
+    never below 1; Average Sale gross of returns (DSH-A5); a same-day
+    full return gives no negative bar; first screenshot after a screen
+    change may be blank (no GPU); NavigationBar targets; hi-IN typing.
+  - Regression checks replaced with #1, #2, #4, #5, #6a. The 41e934a
+    checks moved into the "report only if BROKEN" line.
+
+14.2 personas.json: all 10 goals rewritten (devices unchanged):
+      anna    UK, 1.3; order summary Total Quantity; Setup scroll/Back
+      malik   US; card with Cash pre-filled -> refused; Cash 0 -> sale
+      layla   Egypt; summary and return form Total Quantity
+      kenji   Japan; sell exactly 1 -> Quantity axis "0 1"; partial return
+      grace   2.0; refusal message readable; summary; Setup scroll/Back
+      lucia   Spain tablet; one Back in Stock, Setup list and tree views
+      ravi    small phone; one sale; Setup scroll/Back
+      olga    Russia; every Setup page, list keeps its place each Back
+      felipe  Brazil; Cash 9,99 + card 9,99 refused; card alone; GP
+      mehmet  Turkey; odd payments; every bad number
+
+
+15. FIFTH RUN: 46343080101 (fixed build b13d56b)
+------------------------------------------------
+Build and all 10 jobs: success. Every agent finished; no usage-limit
+stops. Cost about $3.86 ($0.27 to $0.48 each). Average score 7.2/10
+(run 4: 7.3; runs 1-3: 5.8, 6.4, 7.2). No blocker and no major issue
+was reported by any tester; malik reported no issue at all.
+
+Scores:
+  anna 7, felipe 7.5, grace 8, kenji 7, layla 6,
+  lucia 7, malik 7.5, mehmet 8, olga 7, ravi 7
+
+15.1 Regression checks: every fix holds. Nothing BROKEN.
+  - #1 Quantity axis "0 1", no repeated label: holds (kenji 23; after
+    more sales and a return "0 1 2", kenji 39).
+  - #2 Cash pre-filled + card covering the total: Complete Order
+    disabled, red message: holds (malik 17, felipe 20, grace 19 at 2.0,
+    mehmet 28-32). Cash 0 -> sale completes (malik 20-21, felipe 22-23,
+    grace 22). Card alone for the exact total completes (felipe 26-27).
+  - #4 One Back arrow on the tablet: Stock > Item > Add Item (lucia 06),
+    Mode of Payment (lucia 14, 15), Item Group tree (lucia 26, 27).
+  - #5 Total Quantity in the order summary (anna 18, felipe 23, grace
+    17, kenji 19, layla 16, lucia 23, malik 21, mehmet 33, ravi 21) and
+    the return form (kenji 32, 33; layla 20, 21).
+  - #6a Setup keeps its place after Back: holds (anna 19-21, felipe
+    31-32, grace 29-31, olga 09-14 over 8+ pages, ravi 23-25; lucia
+    partly checked).
+  - Earlier fixes: cart Total Quantity, pad sheet, Complete Order /
+    Print Receipt / New Order on screen, "," decimal key, formats
+    (Russia, Spain, Japan), E£ / ₽, currency names, Gross Profit (44,9%
+    felipe; malik), "Add your first item": hold.
+  - Not reached: the negative-bar path (still covered by a widget test
+    only).
+
+15.2 New problems, ranked (checked against the screenshots)
+  1. Invoice detail (Invoices > an invoice) has no Total Quantity line,
+     and its line amount is in small text (E£ 100.00 vs the totals).
+     #5 and the run-4 F7 reached the cart, order summary and return form,
+     not this page. Tester: layla. Confirmed: layla 18.
+  2. An emptied Max Discount (%) blocks Save with "Not a number, or too
+     large" under the empty field. An optional number field left blank
+     should read as 0 (or say "enter 0"). Tester: mehmet. Confirmed:
+     mehmet 17. Probably the shared number field: check whether other
+     optional number fields refuse blank too.
+  3. Checkout refusal message (#2) is told apart only by colour (dark
+     olive under deuteranopia), with no icon; the disabled Complete Order
+     has no reason of its own. Tester: felipe. Confirmed: felipe 20 (the
+     message sits right above the button, readable). Minor a11y.
+  4. Smaller issues:
+     - Data Import help says "Numbers use a dot for decimals; dates are
+       YYYY-MM-DD" while the store uses 1 234,56 / dd.mm.yyyy (olga 15).
+       Probably by design (file format is fixed), but the text could say
+       "in the file".
+     - Setup > Store Profile shows "RUB" only; the wizard shows "RUB ·
+       Russian Ruble" (olga 02, 08).
+     - App bar "Sales Taxes and Charges Te..." truncated (olga 10).
+     - Disabled Add Discount text very pale with high contrast on
+       (grace 15; Material disabled style).
+     - Data Import segmented button: "Update Existing Records" wraps to
+       3 lines at 2.0 (grace 30).
+     - Tablet checkout: narrow payment column left in a wide pane (lucia
+       22).
+     - Item Group tree is under Stock, not Setup (lucia; the brief said
+       "Setup ... tree": brief wording, not an app fault).
+     - Welcome Language step offers only English with no note (ravi 01).
+     - Unlabelled field below Brand on the item Details tab (ravi 13,
+       14): not checked.
+  Re-reported known behaviour (ignore): "Dashboard" wrap at 1.3 (anna),
+  unnamed text fields (anna, kenji, lucia), English only / no RTL
+  (layla, kenji), form shift on keyboard close (lucia), Opening Amount
+  0,00 after -50 (mehmet).
+
+
+16. FILES
 ---------
 Testers repo (B:\Development-Projects\rx-merchant-testers):
   .github/workflows/agent-testers.yml  defaults (section 2.4)
-  personas.json                        goals (2.5, 5.2, 8.2, 11.2)
+  personas.json                        goals (2.5, 5.2, 8.2, 11.2, 14.2)
   AGENT_BRIEF.md                       app brief, known behaviour,
-                                       regression checks (11.1)
+                                       regression checks (14.1)
   runs/46109145751/                    first run results (decrypted)
   runs/46126845542/                    second run results (decrypted)
   runs/46267025976/                    third run results (decrypted)
   runs/46335005402/                    fourth run results (decrypted)
+  runs/46343080101/                    fifth run results (decrypted)
     <persona>/results/<persona>/       NN.png, report.md, findings.json
 Rx Merchant: no app code was changed by this testers session. The fixes
-(435e170, a70c57d, 41e934a) were made in separate developer sessions.
+(435e170, a70c57d, 41e934a, b13d56b) were made in separate developer
+sessions.
 
 
-14. NEXT STEPS
+17. NEXT STEPS
 --------------
-  1. Fix 12.2 #1 (Quantity axis "0 1 1": use a whole-number step for
-     quantities).
-  2. Decide 12.2 #2 (overpayment by a non-cash mode).
-  3. Check the negative-bar path by hand (12.2 #3): a partial return, or
-     a return on another day than its sale.
-  4. Look at 12.2 #4 and #5 (two Back arrows on the tablet; Total
-     Quantity in the order summary) and the smaller issues.
+  1. Fix 15.2 #1 (invoice detail: Total Quantity line, line amount
+     size).
+  2. Fix 15.2 #2 (blank optional number field refused); check every
+     optional number field.
+  3. Decide 15.2 #3 (icon on the checkout refusal message) and the
+     smaller issues (Store Profile currency name, Data Import help
+     wording).
+  4. Check the negative-bar path by hand: a return on another day than
+     its sale.
   5. Push, then rerun the testers:
        cd /b/Development-Projects/rx-merchant-testers
        gh workflow run agent-testers.yml
      then collect:
        bash scripts/collect.sh <run id>
      Before rerunning, update AGENT_BRIEF.md "Regression checks" with
-     the new fixes, and the "Known behaviour" list with any new
-     decisions (e.g. Average Sale is gross of returns, by DSH-A5).
+     the new fixes, the "Known behaviour" list with any new decisions,
+     and fix the brief's wording: Item Group is under Stock.
   6. Optional: delete the unused SOURCE_REPO_TOKEN secret.

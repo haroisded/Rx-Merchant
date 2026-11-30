@@ -1153,7 +1153,7 @@ abstract class AppLocalizations {
   /// No description provided for @importNotes.
   ///
   /// In en, this message translates to:
-  /// **'Numbers use a dot for decimals; dates are YYYY-MM-DD; Maintain Stock and Is Sales Item are 1 or 0. Opening stock is entered through Stock Reconciliation.'**
+  /// **'In the file, numbers use a dot for decimals and dates are YYYY-MM-DD; Maintain Stock and Is Sales Item are 1 or 0. Opening stock is entered through Stock Reconciliation.'**
   String get importNotes;
 
   /// No description provided for @downloadTemplate.

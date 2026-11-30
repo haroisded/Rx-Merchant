@@ -304,6 +304,9 @@ class StoreProfilePage extends ConsumerWidget {
                   l.defaultCurrency,
                   kind: FieldKind.choice,
                   options: currencies.keys.toList()..sort(),
+                  // As the wizard shows it: "RUB · Russian Ruble".
+                  optionLabel: (c) =>
+                      '$c · ${currencies[c]?.currencyName ?? ''}',
                   lockReason: locked ? l.lockedAfterSubmit : null,
                   read: (v) => StoreProfile(v).defaultCurrency ?? '',
                 ),

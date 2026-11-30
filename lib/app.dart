@@ -14,15 +14,30 @@ abstract final class AppTheme {
   static ThemeData get light => _from(Brightness.light);
   static ThemeData get dark => _from(Brightness.dark);
 
-  static ThemeData _from(Brightness brightness) => ThemeData(
-    colorScheme: ColorScheme.fromSeed(seedColor: _seed, brightness: brightness),
-    // Form fields are outlined everywhere (section 7.1, "Form view").
-    // An error wraps instead of ending in "…" on a narrow phone.
-    inputDecorationTheme: const InputDecorationTheme(
-      border: OutlineInputBorder(),
-      errorMaxLines: 3,
-    ),
-  );
+  static ThemeData _from(Brightness brightness) {
+    final theme = ThemeData(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: _seed,
+        brightness: brightness,
+      ),
+      // Form fields are outlined everywhere (section 7.1, "Form view").
+      // An error wraps instead of ending in "…" on a narrow phone.
+      inputDecorationTheme: const InputDecorationTheme(
+        border: OutlineInputBorder(),
+        errorMaxLines: 3,
+      ),
+    );
+    // Material 3 draws a list row's trailing text (a line amount, a
+    // quantity) in labelSmall; it reads at body size, like the totals.
+    // textTheme has colours but no sizes until Theme.of merges in the
+    // typography's sizes; the same merge is done here.
+    return theme.copyWith(
+      listTileTheme: ListTileThemeData(
+        leadingAndTrailingTextStyle: theme.typography.englishLike.bodyMedium!
+            .merge(theme.textTheme.bodyMedium),
+      ),
+    );
+  }
 }
 
 class App extends ConsumerWidget {

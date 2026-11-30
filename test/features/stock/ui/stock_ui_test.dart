@@ -222,6 +222,14 @@ void main() {
     );
     await saveAndExpect('Some fields need attention.');
     expect(await tester.runAsync(() => db.select(db.item).get()), isEmpty);
+    // Bug report 5 #2: emptied, Max Discount reads as 0, with no error.
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Max Discount (%)'),
+      '',
+    );
+    await tester.pump();
+    expect(find.textContaining('Max Discount (%) must be'), findsNothing);
+    expect(find.textContaining('Not a number'), findsNothing);
 
     await tester.pageBack();
     await tester.pumpAndSettle();

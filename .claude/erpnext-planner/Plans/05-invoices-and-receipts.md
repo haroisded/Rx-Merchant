@@ -121,7 +121,7 @@ Filters: status chips, date range. Search by invoice name; scanning the barcode 
 Total, and the status chip.
 
 **INV-R2 Invoice detail.** Read-only once submitted. Sections: header (name, status, posting date
-and time, session); Items; Taxes and Charges; totals; Payments and change; Terms; links
+and time, session); Items; Taxes and Charges; totals (Total Quantity, then the INV-R18 block); Payments and change; Terms; links
 to the original ("Return Against") or to the returns made against it. Actions: Print, Create > Return
 / Credit Note, Stock Ledger, Cancel. A draft opens in the Cash Register instead.
 

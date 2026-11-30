@@ -735,7 +735,8 @@ class _LineEditorState extends ConsumerState<_LineEditor> {
           onChanged: ro ? (_) {} : _pickItem,
         ),
         NumberField(
-          label: '${l.qty} *',
+          label: l.qty,
+          mandatory: true,
           value: _qty,
           formats: formats,
           onChanged: (v) => setState(() => _qty = v),

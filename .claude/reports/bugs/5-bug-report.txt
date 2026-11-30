@@ -1,0 +1,28 @@
+Run 5 (46343080101, build b13d56b) is done: all 10 testers finished, cost about $3.86. Every b13d56b fix held and nothing was reported broken. No tester found a blocker or major issue. Average score 7.2/10 (run 4: 7.3).
+
+Brief changes (testers repo, commit edad6b6, pushed):
+- AGENT_BRIEF.md: added 11 "known behaviour, don't report" items and swapped in checks for the 5 b13d56b fixes.
+- personas.json: all 10 goals rewritten to target those fixes. Devices unchanged.
+
+Fixes confirmed by the testers:
+- Quantity axis: reads "0 1" when the top item sold 1 (kenji 23).
+- Cash plus card covering the total: refused, with Complete Order disabled and the red message. Clearing Cash completes the sale, and card alone for the exact total works (malik, felipe, grace, mehmet).
+- Tablet split views: one Back arrow in Stock, Mode of Payment and the Item Group tree (lucia).
+- Total Quantity: in the order summary (9 testers) and the return form (kenji, layla).
+- Setup list: keeps its scroll position after Back (anna, felipe, grace, olga, ravi).
+- Negative bar after a return: still not reached by any tester. Only a widget test covers it.
+
+New problems (first three checked against the screenshots):
+1. Invoice detail page: no Total Quantity line, and the line amount is in small text (layla 18).
+2. Empty Max Discount (%): blocks Save with "Not a number" (mehmet 17). It's likely the shared number field, so other optional number fields probably refuse blank too.
+3. Checkout refusal message: only colour sets it apart, no icon (felipe 20). Minor accessibility issue.
+4. Smaller issues:
+   - The Data Import help text says dot decimals and YYYY-MM-DD.
+   - Store Profile shows "RUB" without the currency name.
+   - An app bar title is cut off.
+   - The Data Import button wraps at text size 2.0.
+   - The tablet checkout payment column is narrow.
+
+One fix for the brief next time: it says the Item Group tree is under Setup, but it's under Stock.
+
+.claude/mobile-agent-summarize.txt now has sections 13 (the b13d56b fixes), 14 (tester changes) and 15 (this run); Files and Next steps are now sections 16 and 17. No app code was changed.

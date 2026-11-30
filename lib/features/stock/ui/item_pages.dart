@@ -1466,7 +1466,8 @@ class _UnitEditorState extends State<_UnitEditor> {
           ],
         ),
         NumberField(
-          label: '${l.conversionFactor} *',
+          label: l.conversionFactor,
+          mandatory: true,
           value: _factor,
           formats: widget.formats,
           onChanged: (v) => setState(() => _factor = v),

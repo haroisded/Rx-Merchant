@@ -213,6 +213,7 @@ One `ThemeData` built from `ColorScheme.fromSeed`, light and dark. Colours alway
 | Confirmation | `AlertDialog` |
 | Message | `SnackBar`; blocking validation errors in an `AlertDialog` listing each problem |
 | Mandatory field | Label ends with `*`; error text under the field |
+| Number field | Typed in the Number Format; left blank it reads as 0, as ERPNext's `flt()` does; a mandatory one left blank is refused |
 | Report | Filter bar plus `DataTable` (horizontal scroll on phones) with a CSV export action |
 
 ### 7.2 Responsive rules
