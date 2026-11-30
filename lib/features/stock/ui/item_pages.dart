@@ -11,6 +11,7 @@ import '../../../core/db/providers.dart';
 import '../../../core/numbers/formats.dart';
 import '../../../core/widgets/child_table.dart';
 import '../../../core/widgets/date_field.dart';
+import '../../../core/widgets/list_detail_pane.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../core/widgets/window_size.dart';
 import '../../../l10n/app_localizations.dart';
@@ -119,7 +120,10 @@ class _ItemListState extends ConsumerState<_ItemList> {
     void add() => context.go('${widget.path}/new');
 
     return Scaffold(
-      appBar: AppBar(title: Text(l.item)),
+      appBar: AppBar(
+        title: Text(l.item),
+        automaticallyImplyLeading: !ListDetailPane.besideDetail(context),
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: add,
         tooltip: l.add,

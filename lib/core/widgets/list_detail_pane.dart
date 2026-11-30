@@ -16,15 +16,34 @@ class ListDetailPane extends StatelessWidget {
   final Widget list;
   final Widget? detail;
 
+  /// True in a list shown beside its open record. Its AppBar leaves Back to
+  /// the record's, which pops the same route (bug report 4: two arrows).
+  static bool besideDetail(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_BesideDetail>()?.value ??
+      false;
+
   @override
   Widget build(BuildContext context) {
     if (WindowSize.of(context) != WindowSize.expanded) return detail ?? list;
     return Row(
       children: [
-        SizedBox(width: _listWidth, child: list),
+        SizedBox(
+          width: _listWidth,
+          // Always wrapped, so opening a record keeps the list's state.
+          child: _BesideDetail(value: detail != null, child: list),
+        ),
         const VerticalDivider(width: 1),
         Expanded(child: detail ?? const SizedBox.shrink()),
       ],
     );
   }
+}
+
+class _BesideDetail extends InheritedWidget {
+  const _BesideDetail({required this.value, required super.child});
+
+  final bool value;
+
+  @override
+  bool updateShouldNotify(_BesideDetail oldWidget) => value != oldWidget.value;
 }

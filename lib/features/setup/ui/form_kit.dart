@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/providers.dart';
 import '../../../core/numbers/formats.dart';
 import '../../../core/widgets/child_table.dart';
+import '../../../core/widgets/list_detail_pane.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../stock/logic/stock_documents.dart';
@@ -516,7 +517,10 @@ class _MasterListState<T> extends State<MasterList<T>> {
         if (widget.labelOf(r).toLowerCase().contains(_query.toLowerCase())) r,
     ];
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+      appBar: AppBar(
+        title: Text(widget.title),
+        automaticallyImplyLeading: !ListDetailPane.besideDetail(context),
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: widget.onAdd,
         tooltip: l.add,

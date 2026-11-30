@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/app_database.dart';
 import '../../../core/db/providers.dart';
+import '../../../core/widgets/list_detail_pane.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../setup/data/setup_queries.dart';
@@ -95,6 +96,7 @@ class _TreeListState extends State<TreeList> {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.title),
+        automaticallyImplyLeading: !ListDetailPane.besideDetail(context),
         actions: [
           IconButton(
             tooltip: _flat ? l.treeView : l.listView,

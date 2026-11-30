@@ -988,7 +988,7 @@
       }
     }
   },
-  "refusedNonCashOverpaid": "Change is given in cash only: a card or bank payment cannot be more than the amount due.",
+  "refusedNonCashOverpaid": "Change is given in cash only: card or bank payments cannot be more than the amount due, and once they cover it, clear the cash amount.",
   "refusedNotLatestClosing": "Only the latest POS Closing Entry can be cancelled, and only while no newer session exists.",
   "lineNotSalesItem": "Item is not a sales item.",
   "lineDiscountAboveMax": "Discount is above the item's Max Discount (%).",

@@ -106,25 +106,30 @@ GoRoute _workspaceRoute(
   String path,
   Widget Function(String? page, String? id, Map<String, String> query) build,
 ) {
-  Page<void> page(BuildContext context, GoRouterState state) {
+  // go_router hands every page of the stack the whole location's
+  // parameters, so each level reads only its own: else the workspace under
+  // `[path]/:page` built that page again and lost its list (bug report 4,
+  // Setup scroll position).
+  GoRouterPageBuilder level(int depth) => (context, state) {
+    final params = state.pathParameters;
     final child = build(
-      state.pathParameters['page'],
-      state.pathParameters['id'],
+      depth > 0 ? params['page'] : null,
+      depth > 1 ? params['id'] : null,
       state.uri.queryParameters,
     );
     return WindowSize.of(context) == WindowSize.expanded
         ? NoTransitionPage(key: state.pageKey, child: child)
         : MaterialPage(key: state.pageKey, child: child);
-  }
+  };
 
   return GoRoute(
     path: path,
-    pageBuilder: page,
+    pageBuilder: level(0),
     routes: [
       GoRoute(
         path: ':page',
-        pageBuilder: page,
-        routes: [GoRoute(path: ':id', pageBuilder: page)],
+        pageBuilder: level(1),
+        routes: [GoRoute(path: ':id', pageBuilder: level(2))],
       ),
     ],
   );

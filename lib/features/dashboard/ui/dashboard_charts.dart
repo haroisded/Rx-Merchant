@@ -138,10 +138,11 @@ TextStyle? _small(BuildContext context) =>
 
 /// A round value-axis step (1, 2 or 5 × 10ⁿ) giving about four intervals
 /// over [lo]..[hi]. The axis ends are set to multiples of it, so the top
-/// line is labelled and sits at or above the largest value.
+/// line is labelled and sits at or above the largest value. Never below 1:
+/// a Number Format without decimals would print a 0.5 step as "1".
 double axisStep(double lo, double hi) {
   final raw = (hi - lo) / 4;
-  if (raw <= 0) return 1;
+  if (raw <= 1) return 1;
   final mag = math.pow(10, (math.log(raw) / math.ln10).floor()).toDouble();
   return [1, 2, 5, 10].map((m) => m * mag).firstWhere((s) => s >= raw);
 }

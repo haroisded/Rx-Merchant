@@ -224,8 +224,9 @@ double roundToFraction(
 typedef Tender = ({double amount, bool cash});
 
 /// POS-R15: paid amount and change. The sale is [short] until payments
-/// cover [toPay]; change comes out of cash, so a card or bank amount above
-/// what is due is refused ([nonCashOver]).
+/// cover [toPay]; change comes out of cash, so change is refused
+/// ([nonCashOver]) once card or bank amounts alone cover what is due: the
+/// change would be card money, or all of the cash handed back.
 ({double paid, double change, bool short, bool nonCashOver}) settle(
   double toPay,
   Iterable<Tender> tenders, {
@@ -241,7 +242,7 @@ typedef Tender = ({double amount, bool cash});
     paid: paid,
     change: math.max(0, f(paid - toPay)),
     short: f(toPay - paid) > 0,
-    nonCashOver: f(nonCash - toPay) > 0,
+    nonCashOver: f(paid - toPay) > 0 && f(nonCash - toPay) >= 0,
   );
 }
 

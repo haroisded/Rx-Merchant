@@ -8,7 +8,7 @@ import 'package:rx_merchant/core/db/app_database.dart';
 import 'package:rx_merchant/core/db/providers.dart';
 import 'package:rx_merchant/core/db/singles.dart';
 import 'package:rx_merchant/features/dashboard/ui/dashboard_charts.dart'
-    show axisStep;
+    show BarsChart, axisStep;
 import 'package:rx_merchant/features/dashboard/ui/dashboard_screen.dart';
 import 'package:rx_merchant/features/dashboard/ui/sales_report_pages.dart';
 import 'package:rx_merchant/features/pos/data/pos_db.dart';
@@ -21,6 +21,8 @@ import '../../setup/data/setup_db_test.dart' show philippines;
 import '../../stock/data/stock_db_test.dart' show idOf, move, newItem;
 
 // 04-sales-dashboard section 5: the Dashboard screen.
+
+String _plain(double v) => '$v';
 
 /// The Dashboard on a store with SOAP in stock; [sell] completes one sale
 /// of 2 × 25.00 first.
@@ -128,6 +130,36 @@ void main() {
     // Returns only (a negative bar): a few steps, not 1500 of 1.
     expect(axisStep(-1500, 0), 500);
     expect(axisStep(0, 0), 1);
+    // Bug report 4: a top quantity of 1 gives 0 and 1, not 0, 0.5, 1
+    // (printed "0 1 1" in a Number Format without decimals).
+    expect(axisStep(0, 1), 1);
+    expect(axisStep(0, 3), 1);
+  });
+
+  testWidgets('a negative bar (returns outweigh sales): the axis goes below '
+      'zero in labelled round steps', (tester) async {
+    // Bug report 4 #3: no tester reached this path.
+    await pumpDashboard(
+      tester,
+      sell: false,
+      home: const Scaffold(
+        body: SizedBox(
+          height: 240,
+          child: BarsChart(
+            bars: [
+              (id: 1, label: 'SOAP', value: -1500),
+              (id: 2, label: 'TEA', value: 600),
+            ],
+            color: Colors.blue,
+            format: _plain,
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    for (final label in ['-2,000', '-1,000', '0', '1,000']) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
   });
 
   testWidgets('tablet without a target: the link above, Sales Trend below', (
