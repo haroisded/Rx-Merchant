@@ -1,0 +1,319 @@
+RX MERCHANT - SESSION REPORT
+============================
+
+Written:      2026-12-01 19:01 (+08:00)
+Branch:       main
+Based on:     37e29d5 "RX MERCHANT - SESSION REPORT" (issue 13, bug report 6)
+Committed:    nothing. Every change below is in the working tree, for you to commit.
+Covers:       the request in .claude/current-user-prompt.txt: fix only
+              .claude/reports/bugs/7-bug-report.txt (AI tester run 46588634885,
+              build 37e29d5, with .claude/mobile-agent-summarize.txt section
+              21.2), after confirming that each item is really a bug; then the
+              wrap-up the CLAUDE file asks for (Flutter and Ponytail reviews,
+              Ponytail fixes, this report, the system documentation).
+
+
+1. SUGGESTED COMMIT MESSAGE
+---------------------------
+
+Fix bug report 7: filter sheet, report width, date picker, row qty, tabs
+
+- ReportFilters.field: filters 200dp in the bar, full width in the phone
+  sheet; the sheet scrolls (SingleChildScrollView)
+- ReportTable: spare width shared by the scrolling columns
+- DateField: picker under Localizations.override, typed dates in the Date
+  Format, week starts on the First Day of the Week; parseDate in format.dart
+- validateAndSave: validateGranularly, opens the FormTab holding the first
+  error (FormTab replaces the Item form's _KeptAlive)
+- Stock Entry: Qty <= 0 refused in the row sheet; purpose as a DropdownMenu
+- Stock Reconciliation: Qty < 0 refused in the row sheet
+- Dashboard: Value / Quantity shows its check; ChartCard header OverflowBar
+- Polish: POS Opening help ("Leave 0 if the drawer starts empty."), Data
+  Import notes at body size
+- Plans 00 (6.4, 7.1 Report) and 02 (Stock Entry, Stock Reconciliation
+  forms), both copies; system documentation issue 14; graphify refreshed
+- Tests: 303 -> 311
+
+
+2. RESULT IN SHORT
+------------------
+
+5 numbered items + 8 smaller issues checked. Real bugs: #1 (partly), #3,
+#5, and two smaller issues (the "Cannot save" tab, the Value / Quantity
+toggle); all fixed. #2 and #4 were decisions: you chose to refuse the row
+quantity in the sheet and to make the purpose a dropdown. Two smaller
+issues were not bugs; you chose to polish them. The rest are not bugs and
+are unchanged.
+
+  dart format (check)           134 files, 0 changed
+  flutter analyze               No issues found
+  dart fix --dry-run            Nothing to fix
+  flutter test                  311 of 311 pass (was 303)
+  flutter build apk --release   builds, 90.8 MB
+  Phone emulator                every fix checked (Türkiye store, text
+                                1.0, 1.3 and 2.0); no Flutter errors
+  Tablet emulator               purpose dropdown, side-sheet qty refusal,
+                                inline filters, item tabs; no Flutter errors
+
+Not done, stated plainly:
+  - No real device was used.
+  - The testers' AGENT_BRIEF.md is not updated (testers repo, outside this
+    request).
+  - The phone filter sheet's scroll was only seen in the widget test: on
+    the emulator the longest sheet (Stock Ledger, six fields, text 2.0)
+    still fit on screen.
+
+
+3. TRIAGE (CONFIRMED BEFORE FIXING)
+-----------------------------------
+
+  #   Item                                  Verdict     Evidence
+  1   Gross Profit Filters sheet narrow,    BUG (part)  mehmet 44, 46 + 44.xml. The
+      no scroll, runs off the bottom, no                sheet's Wrap of 200dp fields
+      buttons                                           shrank the bottom sheet to
+                                                        ~half the phone; no scroll
+                                                        view. In code since f09bcd3,
+                                                        not a side effect of 37e29d5.
+                                                        Not bugs: Group By ends at y
+                                                        2295 of 2400 (nothing below
+                                                        it); filters apply as they
+                                                        change (ERPNext has no Apply)
+  2   Stock Entry row Qty -5 passes Done    DECISION    Submit refuses it; Opening
+                                                        Stock -5 and blank Qty are
+                                                        refused under the field.
+                                                        You chose: refuse in sheet
+  3   Report tables end at ~60% width       BUG         kenji 35; columns sized to
+                                                        their text (37e29d5 #1)
+  4   "Materi/al Receipt" at 1.3 / 2.0      DECISION    text reflow (D-94), like
+                                                        "Dashboar/d". You chose:
+                                                        dropdown (ERPNext's select)
+  5   Date picker mm/dd/yyyy, Sunday first  BUG         picker used the app's en_US
+                                                        locale, not System Settings'
+                                                        Date Format / First Day of
+                                                        the Week (ERPNext follows
+                                                        both)
+  6a  "Cannot save" doesn't say which tab   BUG         mehmet 16, 19: error on
+                                                        Sales, dialog over Details;
+                                                        ERPNext's scroll_to_field
+                                                        opens the field's tab
+  6b  Register keeps the finished sale      not a bug   each tab keeps its place;
+                                                        New Order on screen
+  6c  Back opens "Unsaved changes"          not a bug   by design (P-10)
+  6d  No hint that 0.00 is fine (opening)   not a bug   polished (your choice)
+  6e  Value / Quantity selected by colour   BUG         showSelectedIcon: false
+      only                                              (WCAG 1.4.1, like the radio
+                                                        icon fix)
+  6f  "2,000" in pt-BR                      not a bug   known (3 decimals)
+  6g  Data Import notes first line larger   not a bug   two texts, two styles;
+                                                        polished (your choice)
+  6h  Mixed-case labels, tax preview,       not a bug   ERPNext labels / known
+      unnamed dropdown arrows
+
+
+4. WHAT WAS DONE
+----------------
+
+4.1 Fixes (each in the shared place its callers go through)
+  #1  lib/core/widgets/report_table.dart
+      ReportFilters.field(context, child): SizedBox 200dp, or full width on
+      Compact. Both _FilterBar helpers (sales_report_pages.dart,
+      report_pages.dart) now call it. The sheet body is a
+      SingleChildScrollView.
+  #3  same file, table(): the width left beside the pinned column is shared
+      equally by the scrolling columns when they are narrower.
+  #2  lib/features/stock/ui/stock_entry_page.dart  Qty NumberField
+      check: v <= 0 -> "Quantity must be above zero." (lineQtyNotPositive)
+      lib/features/stock/ui/stock_reconciliation_page.dart  Quantity
+      check: v < 0, same message (the one Submit already uses there)
+  #4  stock_entry_page.dart: SegmentedButton -> DropdownMenu<StockPurpose>
+      "Purpose *", first child of the FieldGrid, same transfer reset;
+      unused spacing.dart import removed
+  #5  lib/core/widgets/date_field.dart: showDatePicker(builder:)
+      Localizations.override with _SystemDates (delegate) /
+      _SystemDateTexts (DefaultMaterialLocalizations): firstDayOfWeekIndex,
+      formatCompactDate, parseCompactDate, dateHelpText from System
+      Settings. lib/core/numbers/format.dart: parseDate (tryParseStrict)
+  #6a lib/features/setup/ui/form_kit.dart: validateAndSave uses
+      validateGranularly; the first invalid field's FormTab ancestor ->
+      DefaultTabController.animateTo. FormTab (keep-alive + index) moved
+      from item_pages.dart's _KeptAlive
+  #6e lib/features/dashboard/ui/dashboard_screen.dart: showSelectedIcon
+      line deleted. dashboard_charts.dart: ChartCard header Row ->
+      OverflowBar (at 2.0 on 360dp the old Row overflowed by 162 px; Wrap
+      was tried first and broke the tablet's IntrinsicHeight grid)
+
+4.2 Polish (your choices)
+  6d  lib/l10n/app_en.arb openingHelp: + "Leave 0 if the drawer starts
+      empty." (app_localizations*.dart regenerated)
+  6g  lib/features/setup/ui/data_pages.dart: import notes without bodySmall
+
+4.3 Tests (303 -> 311)
+  New      test/core/widgets/date_field_test.dart: Monday first; typed
+           31.12.2026 -> 2026-12-31
+  Added    report_table_test: narrow columns reach the edge; phone Filters
+           sheet full-width fields in a scroll
+           dashboard_ui_test: Value / Quantity check, no overflow at 2.0
+           stock_ui_test: Save opens the tab in error; purpose dropdown at
+           2.0; Stock Entry row refuses 0 and -5; Reconciliation row
+           refuses -1, allows 0
+  Each new test was run against the old code first and failed there.
+
+4.4 Documents
+  .claude/erpnext-planner/Plans/00-overview-and-foundation.md: 6.4 (date
+    picker), 7.1 Report (spare width, phone filter sheet)
+  .claude/erpnext-planner/Plans/02-stock.md: Stock Entry form (Purpose
+    dropdown, row qty), Stock Reconciliation form (row qty)
+  Both copied over B:\Development-Projects\erpnext-planner\Plans\
+    (identical afterwards)
+  .claude/erpnext-planner/system-documentation.md: issue 14 (section 7)
+  graphify-out/: "graphify update .": 2,677 nodes, 4,370 edges, 121
+    communities. Its backup went to graphify-out/2026-12-01/, overwriting
+    the issue 13 backup of the same date (that copy is in 37e29d5)
+
+
+5. CODE REVIEW RESULTS
+----------------------
+
+5.1 Ponytail review (ponytail-review skill, on the diff)
+  "Lean already. Ship." net -0. One possible shrink (ReportTable folds the
+  same widths twice) is worth one line at most; left.
+
+5.2 Flutter review
+  flutter analyze: no issues (after removing the unused spacing import and
+  adding the SynchronousFuture import). dart fix --dry-run: nothing.
+  dart format: 0 changed. Read of the diff: no blocking findings.
+  Found while testing, fixed before this report:
+   - ChartCard's first fix (Wrap) failed the two tablet dashboard tests
+     (IntrinsicHeight could not lay it out); now OverflowBar.
+  Left as they are, with the reason:
+   - The local box() alias in both _FilterBars (one line each).
+   - DefaultMaterialLocalizations under the picker (the app is English
+     only).
+   - Stock Reconciliation's message says "above zero" for a negative
+     count although 0 is allowed; it is the message Submit already uses.
+
+
+6. VERIFICATION EVIDENCE
+------------------------
+
+All run on 2026-12-01, after the last code change.
+
+  $ dart format lib test
+  Formatted 134 files (0 changed)
+  $ flutter analyze
+  No issues found!
+  $ dart fix --dry-run
+  Nothing to fix!
+  $ flutter test --timeout 60s
+  00:31 +311: All tests passed!
+  $ flutter build apk --release
+  Built build\app\outputs\flutter-apk\app-release.apk (90.8MB)
+
+  Emulator, phone (Medium_Phone_API_36.1, 1080x2400), cold boot, app
+  uninstalled, flutter run --no-enable-impeller:
+    - Wizard: Türkiye (TRY, dd.mm.yyyy, 1.234.567,89), "Test Store".
+    - POS Opening: "... Leave 0 if the drawer starts empty." (6d).
+    - New Item CAY: Max Discount 500 on Sales, Details tab, Save: the
+      dialog shows over the Sales tab with the error under the field (6a).
+    - Item Price > Valid From: calendar M T W T F S S (Monday first);
+      input mode shows 01.12.2026; typed 30.11.2026 accepted (#5).
+    - Text 1.3: Stock Entry Purpose "Material Receipt" on one line; menu
+      lists the three purposes (#4). Row: Qty -5 -> "Quantity must be
+      above zero." under the field, Done disabled (#2). Receipt of 20 at
+      4,50 submitted; one sale.
+    - Text 2.0: Dashboard Top Items: the toggle under the title with
+      "✓ Value" (6e).
+    - Text 1.0: Gross Profit > Filters: fields span the sheet (#1).
+      Sales Analytics: the table reaches the right edge (#3).
+    - Text 2.0: Stock Ledger > Filters: six fields, all on screen.
+    - Data Import: notes at body size (6g).
+    - Log: 0 Flutter exceptions. Text size set back to 1.0.
+  Emulator, tablet (Medium_Tablet, 2560x1600 landscape), cold boot, app
+  uninstalled:
+    - Item GAUZE (tabs). Stock Entry: Purpose in the two-column grid;
+      side-sheet row Qty -5 refused, Done keeps it open; 10 at 2.00
+      submitted; Purpose read-only after submit.
+    - Stock Ledger, Stock Balance: filters inline at 200dp; tables wider
+      than the pane scroll sideways.
+    - Log: 0 Flutter exceptions.
+  Note: two stray Back presses closed the phone app during the run; it
+  was relaunched (data kept).
+
+
+7. DECISIONS
+------------
+
+  Yours:
+    1. Stock Entry row: Qty <= 0 refused under the field (also Stock
+       Reconciliation: Qty < 0).
+    2. Stock Entry purpose: DropdownMenu, like ERPNext's Stock Entry Type.
+    3. Polish: POS Opening hint; Data Import notes size.
+  Made on your behalf:
+    1. Spare report width goes equally to the scrolling columns (not only
+       the last one).
+    2. The date picker keeps English texts (DefaultMaterialLocalizations);
+       only the format, help text and first weekday follow System Settings.
+    3. Save opens the tab of the first field in error; it does not scroll
+       to the field.
+    4. ChartCard's header stacks (OverflowBar) when title and toggle do not
+       fit, on every chart card.
+
+
+8. KNOWN PROBLEMS AND OPEN ITEMS
+--------------------------------
+
+  1. No real device has been tested.
+  2. Before rerunning the testers: add these fixes and rulings to
+     AGENT_BRIEF.md (no Apply button on filter sheets; the Register keeps
+     its summary; Back's prompt P-10; pt-BR "2,000"; ERPNext labels).
+  3. The negative-bar path is still covered by a widget test only.
+  4. Test files still hang after a failure; run with --timeout.
+  5. The time picker (Posting Date and Time) still follows the device's
+     12/24-hour setting, not the Time Format; not reported.
+
+
+9. FILES
+--------
+
+Added
+  test/core/widgets/date_field_test.dart
+  .claude/commits/2026-12-01_19-01-07.txt      this report
+  .claude/reports/fixes/7-fix-report.txt
+
+Modified - app
+  lib/core/numbers/format.dart
+  lib/core/widgets/date_field.dart
+  lib/core/widgets/report_table.dart
+  lib/features/dashboard/ui/dashboard_charts.dart
+  lib/features/dashboard/ui/dashboard_screen.dart
+  lib/features/dashboard/ui/sales_report_pages.dart
+  lib/features/setup/ui/data_pages.dart
+  lib/features/setup/ui/form_kit.dart
+  lib/features/stock/ui/item_pages.dart
+  lib/features/stock/ui/report_pages.dart
+  lib/features/stock/ui/stock_entry_page.dart
+  lib/features/stock/ui/stock_reconciliation_page.dart
+  lib/l10n/app_en.arb
+  lib/l10n/app_localizations.dart              generated
+  lib/l10n/app_localizations_en.dart           generated
+
+Modified - tests
+  test/core/widgets/report_table_test.dart
+  test/features/dashboard/ui/dashboard_ui_test.dart
+  test/features/stock/ui/stock_ui_test.dart
+
+Modified - documents and tooling
+  .claude/erpnext-planner/Plans/00-overview-and-foundation.md
+  .claude/erpnext-planner/Plans/02-stock.md
+  .claude/erpnext-planner/system-documentation.md
+  graphify-out/                                rebuilt; backup in
+                                               graphify-out/2026-12-01/
+
+Outside the repository (no git)
+  B:\Development-Projects\erpnext-planner\Plans\00-overview-and-foundation.md
+  B:\Development-Projects\erpnext-planner\Plans\02-stock.md
+
+Changed by you, not by me
+  .claude/current-user-prompt.txt, .claude/mobile-agent-summarize.txt,
+  .claude/reports/fixes/6-fix-report.txt, .claude/reports/bugs/7-bug-report.txt
+  (untracked)

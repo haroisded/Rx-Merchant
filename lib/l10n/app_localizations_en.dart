@@ -1599,7 +1599,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openingHelp =>
-      'Count what is in the drawer for each payment mode, then open the session to start selling.';
+      'Count what is in the drawer for each payment mode, then open the session to start selling. Leave 0 if the drawer starts empty.';
 
   @override
   String get openSession => 'Open';

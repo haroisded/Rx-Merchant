@@ -1,0 +1,38 @@
+Run 7 (46588634885, build 37e29d5) is done. All 10 testers finished, for about $4.82, with no usage-limit stops. Every fix in 37e29d5 held and nothing was reported broken. Average score is 7.05/10 (run 6: 7.0), and malik found no issues.
+
+Brief changes (testers repo, commit 53a88b8, pushed):
+- AGENT_BRIEF.md: added the rulings and decisions from fix report 6 to the do-not-report list:
+  - Back on a row sheet discards the row.
+  - A return ends on the Register summary.
+  - Report tables scroll sideways.
+  - Plus: no clear key, singular "Cent", Qty starting at 1.000, the Prefix field and the DEBUG ribbon.
+- The regression checks are now the 37e29d5 fixes.
+- personas.json: all 10 goals rewritten to target those fixes. Devices unchanged.
+
+Fixes confirmed by the testers:
+- Report columns: invoice numbers are whole and can be told apart (felipe, kenji, lucia, malik). At text size 2.0, rows hold two lines (grace 26).
+- Checkout refusal: the message and icon sit right above Complete Order with no scrolling, including at 2.0 (felipe, grace, malik).
+- Row sheet on the phone: it covers the tab bar and Done is on screen, including on the small phone and at 2.0 (anna, grace, layla, ravi, mehmet).
+- Tablet invoice detail: the Items table fills the pane and Amount lines up with the totals (lucia 18).
+- Polish: Global Defaults shows "code · name" (4 countries). The currency symbol stays with its amount. The Data Import date fits on one line. The Naming Series help is clear (olga).
+- Negative bar after a return: still not reached by any tester; only a widget test covers it.
+
+New problems (the first, third and fourth checked against the screenshots):
+1. Gross Profit > Filters sheet on the phone (major): it's narrow, runs off the bottom of the screen, doesn't scroll, and no buttons are visible (mehmet 44, 46). It's probably a side effect of the row-sheet fix, since report filters now open the same way as row sheets.
+2. Stock Entry row: Done accepts Qty -5, which is only refused at Submit (mehmet). You need to decide whether the sheet should refuse it.
+3. Report tables: they stop where their columns end, about 60% of the screen width on the phone (kenji 35), with an empty strip on the tablet (lucia). It's a side effect of the column fix and only cosmetic.
+4. "Materi/al Receipt": the word breaks in the middle at text sizes 1.3 and 2.0 (anna 18, grace 37).
+5. Date picker: typed dates must be mm/dd/yyyy and the calendar starts on Sunday, while the field shows dd.mm.yyyy (mehmet).
+6. Smaller issues:
+   - The "Cannot save" dialog doesn't say which tab has the error.
+   - The Register still shows the finished sale after switching tabs and back.
+   - There's no hint that 0.00 is fine at POS Opening.
+   - The Value/Quantity toggle's selected state is hard to see with deuteranopia.
+   - The first line of the Data Import notes is larger than the rest.
+
+Not bugs:
+- "Credit Note Issued" after a partial return: that's ERPNext's rule (plan 05).
+- Reports grouped by item.
+- App bar titles ending in "…".
+
+.claude/mobile-agent-summarize.txt: added sections 19 (the 37e29d5 fixes), 20 (tester changes) and 21 (this run). Files and next steps are now sections 22 and 23. No app code was changed.

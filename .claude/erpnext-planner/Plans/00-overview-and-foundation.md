@@ -175,6 +175,8 @@ be disabled but not deleted.
 
 - Documents carry `posting_datetime` as text, `YYYY-MM-DD HH:MM:SS`, in the device's local time.
 - Display follows the Date Format and Time Format settings. Storage never changes.
+- The date picker follows them too: a typed date is read in the Date Format, and the calendar starts
+  on the First Day of the Week (System Settings), as ERPNext's date picker does.
 
 ### 6.5 Settings ("Single" documents)
 
@@ -214,7 +216,7 @@ One `ThemeData` built from `ColorScheme.fromSeed`, light and dark. Colours alway
 | Message | `SnackBar`; blocking validation errors in an `AlertDialog` listing each problem |
 | Mandatory field | Label ends with `*`; error text under the field |
 | Number field | Typed in the Number Format; left blank it reads as 0, as ERPNext's `flt()` does; a mandatory one left blank is refused |
-| Report | Filter bar plus a table (horizontal scroll on phones, first column pinned) with a CSV export action. Each column is as wide as its widest text (first column at most 40% of the table); rows hold two lines of text at the device text size |
+| Report | Filter bar plus a table (horizontal scroll on phones, first column pinned) with a CSV export action. Each column is as wide as its widest text (first column at most 40% of the table); rows hold two lines of text at the device text size; columns narrower than the table share the room left over, so the table reaches its edge. On a phone the filters open from a Filters chip in a scrolling bottom sheet, each field the sheet's full width; filters apply as they change (no Apply button) |
 
 ### 7.2 Responsive rules
 

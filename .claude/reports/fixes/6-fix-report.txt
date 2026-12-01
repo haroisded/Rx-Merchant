@@ -37,3 +37,6 @@ I fixed bug report 6: 5 items were real bugs and are fixed. 303 of 303 tests pas
 Files are in .claude:
 - commits\2026-12-01_13-58-07.txt (session report)
 - reports\fixes\6-fix-report.txt
+
+# note
+already commited

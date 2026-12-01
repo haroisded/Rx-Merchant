@@ -1,7 +1,8 @@
 RX MERCHANT - MOBILE AGENT TESTERS: SESSION SUMMARY
 ====================================================
 
-Date:        2026-11-28 (runs 1-2), 2026-11-29 (run 3), 2026-11-30 (runs 4-6)
+Date:        2026-11-28 (runs 1-2), 2026-11-29 (run 3), 2026-11-30 (runs 4-6),
+             2026-12-01 (run 7)
 App repo:    haroisded/Rx-Merchant (public; Flutter, Android only;
              app id com.rx_merchant.rx_merchant)
 Testers:     haroisded/rx-merchant-testers (public, made from the template
@@ -13,6 +14,7 @@ Runs:        46109145751 (first run, before the fixes)
              46335005402 (fourth run, on the fixed build 41e934a)
              46343080101 (fifth run, on the fixed build b13d56b)
              46375764463 (sixth run, on the fixed build 3655bf4)
+             46588634885 (seventh run, on the fixed build 37e29d5)
 
 
 1. WHAT THE TESTERS ARE
@@ -792,49 +794,210 @@ Scores:
   keyboard close (lucia), DEBUG ribbon over Save (olga; debug build).
 
 
-19. FILES
+19. FIXES IN RX MERCHANT (done between runs 6 and 7, commit 37e29d5)
+--------------------------------------------------------------------
+From .claude/reports/fixes/6-fix-report.txt and
+.claude/commits/2026-12-01_13-58-07.txt (303 of 303 tests pass;
+analyze clean; checked on phone and tablet emulators):
+  #1  ReportTable (every report: Item-wise Sales, Sales Analytics, Gross
+      Profit, stock reports): each column as wide as its widest text
+      (first column at most 40% of the table, min 72 dp); rows hold two
+      lines of the measured text height. Whole invoice numbers.
+  #2  Checkout refusal moved out of the scrolling list into the pinned
+      footer above Complete Order (at most a third of the screen, scrolls
+      inside); Checkout heading Flexible.
+  #3  Phone row sheets (showRowEditor: row editors, report filters, scan,
+      phone POS item detail) open on the root navigator, over the tab bar;
+      Delete / Done pinned below the scrolling fields.
+  #6  Tablet invoice detail: the Items table spans the pane; Amount under
+      the totals.
+  Polish (your choices): Global Defaults "code · name"; no-break space
+  between currency symbol and amount (ESC/POS prints a space); Data
+  Import YYYY-MM-DD on one line; Naming Series help reworded.
+  Decisions (yours): row sheet Back / tap outside keeps discarding the
+  row; return confirmation kept (INV-R9).
+  Ruled not bugs: "Credit …" chart label at 2.0 (table shows full name);
+  no clear key (ERPNext's pad); singular "Cent" (money_in_words); Update
+  Series Prefix is labelled.
+
+
+20. TESTERS UPDATED FOR RUN 7
+-----------------------------
+Commit 53a88b8 in the testers repo: "Retest the fixed build (37e29d5):
+new regression checks, known behaviour, goals".
+
+20.1 AGENT_BRIEF.md
+  - Known behaviour added: row sheets drop the row on Back / tap outside
+    and cover the tab bar; return ends on the Register-style summary;
+    report tables scroll sideways, Total row pinned; refusal box at most
+    a third of the screen; "Credit …" chart label at 2.0; no clear key;
+    singular "Cent" / "Centavo"; Stock Entry Qty starts at 1.000; Update
+    Series Prefix / Current Value; DEBUG ribbon (debug build).
+  - Regression checks replaced with #1 (report columns, rows at 2.0), #2
+    (refusal above Complete Order at 2.0), #3 (phone row sheet over the
+    tab bar, Done on screen), #6 (tablet Items table), and the polish
+    (Global Defaults "code · name", symbol kept with its amount, Data
+    Import date on one line, Naming Series help). The 3655bf4 checks
+    moved into the "report only if BROKEN" line.
+
+20.2 personas.json: all 10 goals rewritten (devices unchanged):
+      anna    UK, 1.3; Stock Entry row sheet Done; "£" with its amount;
+              Global Defaults "GBP · ..."
+      malik   US, dark; two fast sales; refusal above Complete Order;
+              Item-wise Sales two whole invoice numbers
+      layla   Egypt; Stock Entry row sheet over the tab bar; sale, return;
+              Global Defaults "EGP · ..."
+      kenji   Japan; sales of 3 and 2, return 1; Item-wise Sales, Sales
+              Analytics, Gross Profit columns
+      grace   2.0; refusal readable without scrolling; Item-wise Sales
+              rows; row sheet Done at 2.0
+      lucia   Spain tablet; Items table spans the pane; "EUR · Euro";
+              Gross Profit / Item-wise Sales on the tablet
+      ravi    small phone; Stock Entry Add Row Done visible; submit; sale
+      olga    Russia; Global Defaults "RUB · ..."; Data Import date; Naming
+              Series help; Update Series prefix; every Setup page
+      felipe  Brazil; refusal above Complete Order; Gross Profit and
+              Item-wise Sales
+      mehmet  Turkey; extra-unit sheet blank Conversion Factor, tab bar
+              covered; bad Qty in Stock Entry; report filter odd dates
+
+
+21. SEVENTH RUN: 46588634885 (fixed build 37e29d5)
+-------------------------------------------------
+Build (main, 37e29d5) and all 10 jobs: success. Every agent finished;
+no usage-limit stops. Cost about $4.82 ($0.37 to $0.66 each; 40 to 74
+turns). Average score 7.05/10 (runs 1-6: 5.8, 6.4, 7.2, 7.3, 7.2, 7.0).
+malik found no issue at all; felipe and grace only cosmetic or one minor.
+
+Scores:
+  anna 6, felipe 7.5, grace 7, kenji 7, layla 6,
+  lucia 8, malik 8, mehmet 7, olga 7, ravi 7
+
+21.1 Regression checks: every 37e29d5 fix holds. Nothing BROKEN.
+  - #1 Report columns: Item-wise Sales invoice numbers whole on one line
+    and told apart (felipe 31, kenji 31 with 00001 / 00002 / RET-00001,
+    lucia 24, malik 25). At 2.0 rows hold two whole lines, amounts by
+    swiping (grace 26, 28). Sales Analytics and Gross Profit columns fit
+    their text (kenji 35-37, lucia 22, felipe 28, mehmet 43).
+  - #2 Checkout refusal with its icon right above Complete Order, no page
+    scroll: holds (felipe 18, grace 20 at 2.0 with a 5-line message,
+    malik 19 in dark mode).
+  - #3 Phone row sheet covers the tab bar, Done on screen without
+    scrolling, Done adds the row: holds (anna 20-23 at 1.3, grace 33-37
+    at 2.0, layla 17-20, ravi 15-19 on the small phone, mehmet 9, 27).
+  - #6 Tablet invoice beside the list: Items table spans the pane, Amount
+    under the totals: holds (lucia 18).
+  - Polish: Global Defaults "code · name" (anna GBP 34, layla EGP 38,
+    lucia EUR 20, olga RUB 08); symbol kept with its amount (anna "£ 6.00"
+    at 1.3, 32; felipe, kenji, layla, lucia, mehmet, olga, ravi); Data
+    Import YYYY-MM-DD on one line (olga 14); Naming Series help clear and
+    Update Series Prefix fills Current Value (olga 10-12): hold.
+  - Earlier fixes: Total Quantity (cart, summary, invoice detail, return
+    form), cash + card refused and Cash 0 / card alone complete, radio
+    icon, pad sheet, Complete Order / Print Receipt / New Order on screen,
+    formats (UK, US, Brazil, Spain, Japan, Russia, Türkiye), Store Profile
+    "code · name", Gross Profit below 100% (felipe 49,9%, kenji 40%,
+    lucia 49,9%, mehmet 54,5%), bad numbers (abc-5, 1e12, 500, -5, zero
+    Valuation Rate, blank Conversion Factor), "Unsaved changes", "Add your
+    first item": hold.
+  - Not reached: the negative-bar path (still a widget test only).
+
+21.2 New problems, ranked (checked against the screenshots)
+  1. Dashboard > Gross Profit > Filters sheet (phone): narrow (about half
+     the screen width, centred); it starts low and runs past the bottom
+     edge: From Date, To Date and Group By show, nothing below them (no
+     Apply / buttons), and it does not scroll; unchanged after 3 s. Back
+     closes it. Tester: mehmet (major). Confirmed: mehmet 44, 46.
+     Probably a side effect of #3 (report filters now go through
+     showRowEditor on the root navigator); the Stock Entry row sheets
+     were fine.
+  2. Stock Entry row sheet: Qty -5 is accepted by Done and refused only at
+     Submit. Tester: mehmet (30, 33, 35; from the report). Decide: check
+     in the row sheet, or keep ERPNext's check on Submit?
+  3. Report tables end where their columns end: Sales Analytics stops at
+     about 60% of the phone width (kenji 35); Gross Profit / Item-wise
+     Sales leave an empty strip on the tablet (lucia 22, 24). A side
+     effect of #1 (columns sized to their text). Cosmetic. Confirmed:
+     kenji 35.
+  4. Stock Entry type selector breaks "Material Receipt" mid-word
+     ("Materi / al Receipt") at 1.3 and 2.0 (the selected segment with
+     its check mark). Testers: anna, grace. Confirmed: anna 18 (grace 37).
+  5. Report filter date picker: typed input wants mm/dd/yyyy and the
+     calendar starts on Sunday, while the field shows dd.mm.yyyy (Turkey).
+     Tester: mehmet (47-49; from the report). Material date picker in
+     the app's English locale.
+  6. Smaller issues (from the reports, not checked):
+     - Item "Cannot save" dialog does not say which tab holds the error
+       (mehmet 16, 19).
+     - Register tab still shows the finished sale summary after another
+       tab and back (layla 39); New Order is on screen.
+     - Back with the keyboard already closed opens "Unsaved changes" on
+       New Item (layla 08): by design (P-10).
+     - First Register visit: POS Opening with no hint that 0.00 is fine
+       (ravi 24).
+     - Value / Quantity toggle: selected only by a subtle grey fill
+       (felipe 25, 33; deuteranopia).
+     - Items Sold "2,000" reads as two thousand in pt-BR (felipe 25, 28):
+       known (quantities show 3 decimals).
+     - Data Import notes: first line larger than the paragraph (olga 14).
+     - Toggle labels mixed case, "Try it" tax preview without currency
+       (olga 20, 21, 25); dropdown arrows flagged unnamed (olga 17, 18).
+  Ruled not bugs:
+    - "Credit Note Issued" after a partial return (layla 36): plan 05
+      status table: a sale with at least one submitted return (ERPNext).
+    - Sales Analytics and Gross Profit group by item, so no invoice
+      numbers (kenji 35-37): ERPNext's reports; Item-wise Sales lists
+      them.
+    - App bar "New …", "MAT-S…", "ACC-SINV…" (anna 18, ravi 14, 21, 31):
+      known (app bar titles end in "…").
+    - Invoices list "·" left at the end of line 1 at 1.3 (anna 32): text
+      reflow (known).
+  Re-reported known behaviour (ignore): unnamed text fields (felipe,
+  layla, lucia, mehmet), 40 dp item-search Back (layla), "Dashboar/d"
+  at 1.3 (anna 18).
+
+
+22. FILES
 ---------
 Testers repo (B:\Development-Projects\rx-merchant-testers):
   .github/workflows/agent-testers.yml  defaults (section 2.4)
   personas.json                        goals (2.5, 5.2, 8.2, 11.2, 14.2,
-                                       17.2)
+                                       17.2, 20.2)
   AGENT_BRIEF.md                       app brief, known behaviour,
-                                       regression checks (17.1)
+                                       regression checks (20.1)
   runs/46109145751/                    first run results (decrypted)
   runs/46126845542/                    second run results (decrypted)
   runs/46267025976/                    third run results (decrypted)
   runs/46335005402/                    fourth run results (decrypted)
   runs/46343080101/                    fifth run results (decrypted)
   runs/46375764463/                    sixth run results (decrypted)
+  runs/46588634885/                    seventh run results (decrypted)
     <persona>/results/<persona>/       NN.png, report.md, findings.json
 Rx Merchant: no app code was changed by this testers session. The fixes
-(435e170, a70c57d, 41e934a, b13d56b, 3655bf4) were made in separate
-developer sessions.
+(435e170, a70c57d, 41e934a, b13d56b, 3655bf4, 37e29d5) were made in
+separate developer sessions.
 
 
-20. NEXT STEPS
+23. NEXT STEPS
 --------------
-  1. Fix 18.2 #1 (Item-wise Sales table: Invoice column width, row
-     height at large text, Total row position).
-  2. Fix 18.2 #2 (at 2.0 the checkout refusal must not sit behind
-     Complete Order).
-  3. Decide 18.2 #3 (Stock Entry / unit row sheets: Done reachable on a
-     small phone; guard a filled row against Back and tab switches?).
-  4. Decide 18.2 #4 (return confirmation: Register receipt screen under
-     the Invoices tab).
-  5. Fix 18.2 #5 (Global Defaults "code · name") and #6 (tablet Items
-     table width); triage the smaller issues (Naming Series wording, the
-     Data Import date break, the no-break space after the currency
-     symbol).
-  6. Check the negative-bar path by hand: a return on another day than
+  1. Fix 21.2 #1 (Gross Profit Filters sheet on the phone: full width,
+     scrollable, its buttons on screen). Check every report's filter
+     sheet: all go through showRowEditor since 37e29d5.
+  2. Decide 21.2 #2 (Stock Entry row Qty -5: refuse in the sheet, or keep
+     the check on Submit as ERPNext does).
+  3. Decide 21.2 #3 (report tables narrower than the screen: stretch the
+     last column, or keep), #4 ("Materi/al Receipt" segment wrap at 1.3
+     and 2.0) and #5 (date picker input format / first weekday).
+  4. Triage the smaller issues in 21.2 #6.
+  5. Check the negative-bar path by hand: a return on another day than
      its sale.
-  7. Push, then rerun the testers:
+  6. Push, then rerun the testers:
        cd /b/Development-Projects/rx-merchant-testers
        gh workflow run agent-testers.yml
      then collect:
        bash scripts/collect.sh <run id>
      Before rerunning, update AGENT_BRIEF.md "Regression checks" with
-     the new fixes and the "Known behaviour" list with any new decisions
-     (e.g. the singular "Centavo" / "Cent" in words, Stock Entry Qty
-     default 1).
-  8. Optional: delete the unused SOURCE_REPO_TOKEN secret.
+     the new fixes and the "Known behaviour" list with the rulings in
+     21.2 ("Credit Note Issued" after a partial return; reports grouped
+     by item).
+  7. Optional: delete the unused SOURCE_REPO_TOKEN secret.

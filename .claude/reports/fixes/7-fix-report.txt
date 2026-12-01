@@ -1,0 +1,40 @@
+I fixed bug report 7. 5 items were real bugs and 2 were your decisions; all are done, plus the 2 polish items you chose. 311 of 311 tests pass (was 303), analyze is clean, the release APK builds (90.8 MB), and every fix was checked on the phone and tablet emulators with no Flutter errors. Nothing is committed.
+
+┌─────┬──────────────────────────────────────┬──────────────┬──────────────────────────────────────────────────────┐
+│  #  │                 Item                 │   Verdict    │                         Fix                          │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 1   │ Phone Filters sheet narrow, no       │ bug (part)   │ Fields span the sheet; the sheet scrolls. "Runs off  │
+│     │ scroll, no buttons                   │              │ the bottom" and "no Apply" are not bugs              │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 2   │ Stock Entry row accepts Qty -5       │ decision     │ Refused under the field before Done (also Stock      │
+│     │                                      │              │ Reconciliation below 0), your choice                 │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 3   │ Report tables end at ~60% width      │ bug          │ Spare width shared by the scrolling columns          │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 4   │ "Materi/al Receipt" at 1.3 / 2.0     │ decision     │ Purpose is now a dropdown (ERPNext's select), your   │
+│     │                                      │              │ choice                                               │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 5   │ Date picker mm/dd/yyyy, Sunday first │ bug          │ Typed dates use the Date Format; the week starts on  │
+│     │                                      │              │ the First Day of the Week                            │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 6   │ "Cannot save" doesn't say which tab  │ bug          │ Save opens the tab that holds the error (ERPNext)    │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 6   │ Value / Quantity shown by colour     │ bug          │ Check icon; the chart header stacks when it doesn't  │
+│     │ only                                 │              │ fit (it overflowed at 2.0)                           │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 6   │ POS Opening 0 hint; Data Import      │ not bugs     │ Polished as you chose                                │
+│     │ notes size                           │              │                                                      │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 6   │ Register keeps summary, Back prompt, │ not bugs     │ Unchanged (tabs keep place; P-10; known; ERPNext)    │
+│     │ pt-BR "2,000", labels                │              │                                                      │
+└─────┴──────────────────────────────────────┴──────────────┴──────────────────────────────────────────────────────┘
+
+- #1 wasn't caused by the row-sheet fix: the filter fields were always 200dp in a Wrap, which shrank the sheet. The UI dump shows nothing was cut off at the bottom.
+- The dashboard fix took two tries: a Wrap header broke the tablet's chart grid, so it uses OverflowBar.
+- Reviews: Ponytail found nothing to cut. The Flutter review's only issue was that Wrap header.
+- Docs: system documentation is at issue 14, plans 00 and 02 are updated in both copies, and graphify is refreshed.
+- Still open: no real device tested. Before the next tester run, add these fixes and rulings to AGENT_BRIEF.md.
+
+Files are in .claude:
+- commits\2026-12-01_19-01-07.txt (session report)
+- reports\fixes\7-fix-report.txt

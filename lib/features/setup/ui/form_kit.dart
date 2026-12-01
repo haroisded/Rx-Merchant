@@ -242,9 +242,15 @@ mixin DiscardGuard<T extends StatefulWidget> on State<T> {
   }
 
   /// Saves through [save] once every field is valid; a field that is not
-  /// (such as "Not a number.") stops it. True from [save] clears the changes.
+  /// (such as "Not a number.") stops it and, as ERPNext's scroll_to_field,
+  /// opens the [FormTab] it is on. True from [save] clears the changes.
   Future<void> validateAndSave(Future<bool> Function() save) async {
-    if (!formKey.currentState!.validate()) {
+    final invalid = formKey.currentState!.validateGranularly();
+    if (invalid.isNotEmpty) {
+      final field = invalid.first.context;
+      if (field.findAncestorWidgetOfExactType<FormTab>() case final tab?) {
+        DefaultTabController.of(field).animateTo(tab.index);
+      }
       return showProblems(context, [
         AppLocalizations.of(context).formHasErrors,
       ]);
@@ -277,6 +283,30 @@ mixin DiscardGuard<T extends StatefulWidget> on State<T> {
       child: Form(key: formKey, onChanged: _changed, child: child),
     ),
   );
+}
+
+/// Tab [index] of a form in a TabBarView. It stays built while another tab
+/// shows, so Save checks its fields too, and Save opens it when one of them
+/// is in error.
+class FormTab extends StatefulWidget {
+  const FormTab({super.key, required this.index, required this.child});
+
+  final int index;
+  final Widget child;
+
+  @override
+  State<FormTab> createState() => _FormTabState();
+}
+
+class _FormTabState extends State<FormTab> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
+  }
 }
 
 /// A form view: the title, Delete and a Save FilledButton in the app bar, and

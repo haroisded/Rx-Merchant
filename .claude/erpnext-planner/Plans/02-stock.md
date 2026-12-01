@@ -762,11 +762,12 @@ Nested `ExpansionTile`s with "Add Child" on each group node and a switch to a fl
 
 ### Stock Entry form
 
-Header: Stock Entry Type as a `SegmentedButton`; posting date and time (editable after ticking Edit
+Header: Stock Entry Type (Purpose) as a `DropdownMenu`, like ERPNext's select; posting date and time (editable after ticking Edit
 Posting Date and Time); Default Source and Target Warehouse (whichever the purpose uses). A Scan
 Barcode field above the Items table adds or increments a row. Items table columns: Item, Quantity,
 UOM, Basic Rate, Amount, warehouse. The row editor adds Conversion Factor, stock quantity, Allow Zero
-Valuation Rate, and the Serial / Batch Entries table with its menu (STK-R27). Below: Additional Costs
+Valuation Rate, and the Serial / Batch Entries table with its menu (STK-R27). A quantity of zero or less
+is refused under the field, before Done, as well as on Submit (STK-R3). Below: Additional Costs
 table; totals; More Information (Is Opening, Remarks). Buttons: Save, Submit; after submit, Stock
 Ledger, Cancel; after cancel, Amend.
 
@@ -776,7 +777,7 @@ Header: Purpose, posting date and time, Default Warehouse, Scan Mode switch. Act
 Download, Upload, Scan Barcode. Items table: Item, Warehouse, Quantity, Valuation Rate, Current Qty,
 Current Valuation Rate, Quantity Difference, Amount Difference (differences coloured with
 `ColorScheme.error` when negative). Compact shows Item, Quantity and the difference; the rest is in
-the row editor.
+the row editor. A negative quantity is refused under the field, before Done, as well as on Submit.
 
 ### Batch and Serial No
 

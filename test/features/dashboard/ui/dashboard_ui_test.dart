@@ -104,6 +104,31 @@ void main() {
     expect(find.text('Sales Trend'), findsOneWidget);
   });
 
+  // Bug report 7 #6 (felipe 25, deuteranopia): Value / Quantity showed the
+  // choice by a grey fill only.
+  testWidgets('the Value / Quantity toggle marks its choice with a check; '
+      'no overflow at text size 2.0', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpDashboard(tester, width: 360);
+    await tester.scrollUntilVisible(
+      find.byType(SegmentedButton<bool>),
+      300,
+      scrollable: find.byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      ),
+    );
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(
+      find.descendant(
+        of: find.byType(SegmentedButton<bool>).first,
+        matching: find.byIcon(Icons.check),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('tablet: cards 4 per row; the goal card with its progress', (
     tester,
   ) async {

@@ -180,6 +180,13 @@ class _ReportTableState extends State<ReportTable> {
         for (var c = 1; c < columns.length; c++)
           _fit(context, c, header, tableWidth - first - 1),
       ];
+      // Room left over is shared by the scrolling columns, so the table
+      // reaches the edge (bug report 7 #3).
+      final spare =
+          tableWidth - first - 1 - widths.skip(1).fold(0.0, (s, w) => s + w);
+      for (var c = 1; spare > 0 && c < columns.length; c++) {
+        widths[c] += spare / (columns.length - 1);
+      }
       final restWidth = widths.skip(1).fold(0.0, (s, w) => s + w);
 
       Widget cellBox(int column, String text, {TextStyle? style}) => Container(
@@ -284,6 +291,13 @@ class ReportFilters extends StatelessWidget {
 
   final Widget Function(VoidCallback changed) fields;
 
+  /// One filter field: 200dp in the filter bar, the sheet's full width on a
+  /// phone (bug report 7 #1).
+  static Widget field(BuildContext context, Widget child) => SizedBox(
+    width: WindowSize.of(context) == WindowSize.compact ? double.infinity : 200,
+    child: child,
+  );
+
   @override
   Widget build(BuildContext context) {
     if (WindowSize.of(context) != WindowSize.compact) return fields(() {});
@@ -294,7 +308,7 @@ class ReportFilters extends StatelessWidget {
         label: Text(AppLocalizations.of(context).filters),
         onPressed: () => showRowEditor<void>(
           context,
-          (_) => Padding(
+          (_) => SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.md),
             child: StatefulBuilder(
               builder: (context, setSheet) => fields(() => setSheet(() {})),

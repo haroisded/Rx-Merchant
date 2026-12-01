@@ -98,19 +98,17 @@ class ChartCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          // The action goes under the title when both do not fit (text size
+          // 2.0 on a phone, bug report 7 #6).
+          OverflowBar(
+            alignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
-                    onPressed: () => _table(context),
-                    icon: const Icon(Icons.table_rows_outlined),
-                    label: Text(
-                      title,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ),
+              TextButton.icon(
+                onPressed: () => _table(context),
+                icon: const Icon(Icons.table_rows_outlined),
+                label: Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
               ?action,

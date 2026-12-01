@@ -656,6 +656,8 @@ class _RowEditorState extends ConsumerState<_RowEditor> {
           label: l.quantity,
           value: _qty,
           formats: formats,
+          // STK-R42 in the row, as at Submit (bug report 7 #2).
+          check: (v) => v < 0 ? l.lineQtyNotPositive : null,
           onChanged: (v) => setState(() => _qty = v),
         ),
         NumberField(
