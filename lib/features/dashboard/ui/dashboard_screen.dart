@@ -197,7 +197,6 @@ class _BodyState extends ConsumerState<_Body> {
     final items = _itemsQty ? d.itemsByQty : d.itemsByValue;
     Widget valueOrQty(bool qty, ValueChanged<bool> set) =>
         SegmentedButton<bool>(
-          showSelectedIcon: false,
           segments: [
             ButtonSegment(value: false, label: Text(l.value)),
             ButtonSegment(value: true, label: Text(l.quantity)),

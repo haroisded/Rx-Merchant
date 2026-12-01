@@ -12,7 +12,6 @@ import '../../../core/numbers/formats.dart';
 import '../../../core/widgets/child_table.dart';
 import '../../../core/widgets/date_field.dart';
 import '../../../core/widgets/link_field.dart';
-import '../../../core/widgets/spacing.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../setup/ui/form_kit.dart';
@@ -399,26 +398,27 @@ class _StockEntryFormState extends ConsumerState<_StockEntryForm> {
           ),
       ],
       children: [
-        SegmentedButton<StockPurpose>(
-          segments: [
-            for (final p in StockPurpose.values)
-              ButtonSegment(value: p, label: Text(purposeText(l, p))),
-          ],
-          selected: {_purpose},
-          onSelectionChanged: _draft
-              ? (s) => setState(() {
-                  _purpose = s.first;
-                  // A transfer needs two warehouses: the target is chosen.
-                  if (_purpose == StockPurpose.materialTransfer &&
-                      _to == _from) {
-                    _to = null;
-                  }
-                })
-              : null,
-        ),
-        const SizedBox(height: AppSpacing.md),
         FieldGrid(
           children: [
+            // ERPNext's Stock Entry Type select; three segments broke
+            // "Material" mid-word at large text (bug report 7 #4).
+            DropdownMenu<StockPurpose>(
+              label: Text('${l.purpose} *'),
+              initialSelection: _purpose,
+              enabled: _draft,
+              expandedInsets: EdgeInsets.zero,
+              onSelected: (p) => setState(() {
+                _purpose = p!;
+                // A transfer needs two warehouses: the target is chosen.
+                if (_purpose == StockPurpose.materialTransfer && _to == _from) {
+                  _to = null;
+                }
+              }),
+              dropdownMenuEntries: [
+                for (final p in StockPurpose.values)
+                  DropdownMenuEntry(value: p, label: purposeText(l, p)),
+              ],
+            ),
             SwitchListTile(
               title: Text(l.editPostingDateTime),
               value: _editPosting,
@@ -739,6 +739,8 @@ class _LineEditorState extends ConsumerState<_LineEditor> {
           mandatory: true,
           value: _qty,
           formats: formats,
+          // STK-R3 in the row, as at Submit (bug report 7 #2).
+          check: (v) => v <= 0 ? l.lineQtyNotPositive : null,
           onChanged: (v) => setState(() => _qty = v),
         ),
         DropdownMenu<int>(

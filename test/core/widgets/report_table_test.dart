@@ -164,5 +164,48 @@ void main() {
         expect(tester.getSize(cell).height, greaterThanOrEqualTo(2 * line));
       }
     });
+
+    // Bug report 7 #3 (kenji 35): columns sized to their text left the table
+    // ending at 60% of the phone, an empty strip beside it.
+    testWidgets('narrow columns stretch to the edge of the window', (
+      tester,
+    ) async {
+      await pumpInApp(tester, report());
+      final last = find
+          .ancestor(of: find.text('Qty'), matching: find.byType(Container))
+          .first;
+      expect(tester.getTopRight(last).dx, 400);
+    });
+  });
+
+  // Bug report 7 #1 (mehmet 44, 46): the phone's Filters sheet was 200dp
+  // wide, centred, with no scroll.
+  testWidgets('a phone Filters sheet: full-width fields in a scroll', (
+    tester,
+  ) async {
+    await pumpInApp(
+      tester,
+      ReportFilters(
+        fields: (_) => Builder(
+          builder: (context) => Wrap(
+            children: [
+              for (final label in ['From Date', 'To Date', 'Group By'])
+                ReportFilters.field(
+                  context,
+                  TextField(decoration: InputDecoration(labelText: label)),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Filters'));
+    await tester.pumpAndSettle();
+    final from = find.widgetWithText(TextField, 'From Date');
+    expect(tester.getSize(from).width, 400 - 2 * 16);
+    expect(
+      find.ancestor(of: from, matching: find.byType(SingleChildScrollView)),
+      findsOneWidget,
+    );
   });
 }

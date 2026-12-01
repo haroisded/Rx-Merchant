@@ -602,8 +602,9 @@ class _ItemFormState extends ConsumerState<_ItemForm> with DiscardGuard {
               Expanded(
                 child: TabBarView(
                   children: [
-                    for (final (_, children) in tabs)
-                      _KeptAlive(
+                    for (final (i, (_, children)) in tabs.indexed)
+                      FormTab(
+                        index: i,
                         child: ListView(
                           padding: const EdgeInsets.all(AppSpacing.md),
                           children: children,
@@ -1634,28 +1635,5 @@ class _AttributeEditorState extends State<_AttributeEditor> {
         ),
       ],
     );
-  }
-}
-
-/// Keeps an Item form tab built while another one shows, so Save checks its
-/// fields too (a "Not a number." left on another tab still stops Save).
-class _KeptAlive extends StatefulWidget {
-  const _KeptAlive({required this.child});
-
-  final Widget child;
-
-  @override
-  State<_KeptAlive> createState() => _KeptAliveState();
-}
-
-class _KeptAliveState extends State<_KeptAlive>
-    with AutomaticKeepAliveClientMixin {
-  @override
-  bool get wantKeepAlive => true;
-
-  @override
-  Widget build(BuildContext context) {
-    super.build(context);
-    return widget.child;
   }
 }

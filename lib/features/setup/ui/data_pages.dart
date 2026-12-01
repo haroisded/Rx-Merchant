@@ -207,7 +207,7 @@ class _DataImportPageState extends ConsumerState<DataImportPage> {
         ),
         const SizedBox(height: AppSpacing.md),
         Text(l.mandatoryColumns(mandatory.join(', '))),
-        Text(l.importNotes, style: Theme.of(context).textTheme.bodySmall),
+        Text(l.importNotes),
         const SizedBox(height: AppSpacing.md),
         Wrap(
           spacing: AppSpacing.sm,

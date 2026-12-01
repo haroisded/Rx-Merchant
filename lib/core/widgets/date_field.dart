@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:material_ui/material_ui.dart';
 
+import '../db/singles.dart';
 import '../numbers/format.dart';
 import '../numbers/formats.dart';
 
@@ -33,6 +35,13 @@ class DateField extends StatelessWidget {
       initialDate: current,
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
+      // Typed dates and the week follow System Settings, as ERPNext's date
+      // picker does, not the app's English (US) locale (bug report 7 #5).
+      builder: (context, child) => Localizations.override(
+        context: context,
+        delegates: [_SystemDates(formats.system)],
+        child: child,
+      ),
     );
     if (day == null || !context.mounted) return;
     if (!withTime) return onChanged(toStorage(day).substring(0, 10));
@@ -73,4 +82,53 @@ class DateField extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The date picker's English texts with the System Settings Date Format and
+/// First Day of the Week (Monday when not a weekday name).
+class _SystemDates extends LocalizationsDelegate<MaterialLocalizations> {
+  const _SystemDates(this.system);
+
+  final SystemSettings system;
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<MaterialLocalizations> load(Locale locale) =>
+      SynchronousFuture(_SystemDateTexts(system));
+
+  @override
+  bool shouldReload(_SystemDates old) => false;
+}
+
+class _SystemDateTexts extends DefaultMaterialLocalizations {
+  const _SystemDateTexts(this.system);
+
+  final SystemSettings system;
+
+  @override
+  int get firstDayOfWeekIndex => switch (const [
+    'Sunday',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+  ].indexOf(system.firstDayOfWeek)) {
+    -1 => 1,
+    final i => i,
+  };
+
+  @override
+  String formatCompactDate(DateTime date) =>
+      formatDate(date, system.dateFormat);
+
+  @override
+  DateTime? parseCompactDate(String? input) =>
+      input == null ? null : parseDate(input, system.dateFormat);
+
+  @override
+  String get dateHelpText => system.dateFormat;
 }

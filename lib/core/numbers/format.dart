@@ -94,6 +94,13 @@ const _locale = 'en_US';
 String formatDate(DateTime d, String dateFormat) =>
     DateFormat(dateFormat.replaceAll('mm', 'MM'), _locale).format(d);
 
+/// Reads a date typed in a System Settings Date Format; null when it is not
+/// one.
+DateTime? parseDate(String text, String dateFormat) => DateFormat(
+  dateFormat.replaceAll('mm', 'MM'),
+  _locale,
+).tryParseStrict(text.trim());
+
 /// Shows the time of [d] in a System Settings Time Format: `HH:mm:ss` or
 /// `HH:mm`.
 String formatTime(DateTime d, String timeFormat) =>

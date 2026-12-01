@@ -302,7 +302,7 @@ class _FilterBar extends ConsumerWidget {
     final warehouses = ref.watch(warehousesProvider).value ?? [];
     final groups = ref.watch(itemGroupsProvider).value ?? [];
     final lists = ref.watch(priceListsProvider).value ?? [];
-    Widget box(Widget child) => SizedBox(width: 200, child: child);
+    Widget box(Widget child) => ReportFilters.field(context, child);
     DropdownMenu<int?> menu(
       String label,
       int? v,

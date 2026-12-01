@@ -875,7 +875,7 @@
   "posOpeningEntry": "POS Opening Entry",
   "posClosingEntry": "POS Closing Entry",
   "openingAmount": "Opening Amount",
-  "openingHelp": "Count what is in the drawer for each payment mode, then open the session to start selling.",
+  "openingHelp": "Count what is in the drawer for each payment mode, then open the session to start selling. Leave 0 if the drawer starts empty.",
   "openSession": "Open",
   "cancelLastClosing": "Cancel {name}",
   "@cancelLastClosing": {

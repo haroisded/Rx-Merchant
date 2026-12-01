@@ -240,6 +240,113 @@ void main() {
     expect(await tester.runAsync(() => db.select(db.item).get()), isEmpty);
   });
 
+  // Bug report 7 #6 (mehmet 16, 19): the error was on Sales, the dialog
+  // showed over Details. As ERPNext's scroll_to_field, Save opens its tab.
+  testWidgets('Save opens the tab that holds the field in error', (
+    tester,
+  ) async {
+    await pumpStock(tester);
+    await tester.tap(find.text('Item'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add Item'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Item Code *'),
+      'SOAP',
+    );
+    await tester.ensureVisible(find.text('Sales'));
+    await tester.tap(find.text('Sales'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Max Discount (%)'),
+      '500',
+    );
+    await tester.ensureVisible(find.text('Details'));
+    await tester.tap(find.text('Details'));
+    await tester.pumpAndSettle();
+    int tab() =>
+        DefaultTabController.of(tester.element(find.byType(TabBarView))).index;
+    expect(tab(), 0);
+
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(tab(), 3);
+    expect(
+      find.text('Max Discount (%) must be between 0 and 100.').hitTestable(),
+      findsOneWidget,
+    );
+  });
+
+  // Bug report 7 #4 (anna 18): three segments broke "Materi/al Receipt" at
+  // text size 1.3; a dropdown, like ERPNext's Stock Entry Type.
+  testWidgets('Stock Entry: the purpose is a dropdown', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpStock(tester, width: 360);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
+    await settle(tester);
+    await tester.tap(find.text('Stock Entry'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Add'));
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(find.byType(SegmentedButton<StockPurpose>), findsNothing);
+    expect(find.text('Default Target Warehouse'), findsOneWidget);
+    expect(find.text('Default Source Warehouse'), findsNothing);
+
+    await tester.tap(find.byType(DropdownMenu<StockPurpose>));
+    await settle(tester);
+    await tester.tap(find.text('Material Issue').last);
+    await settle(tester);
+    expect(find.text('Default Source Warehouse'), findsOneWidget);
+    expect(find.text('Default Target Warehouse'), findsNothing);
+  });
+
+  // Bug report 7 #2 (mehmet 30-35): Qty -5 passed Done and was refused only
+  // at Submit. Now under the field, as Opening Stock -5 (D-88).
+  Future<void> newRow(WidgetTester tester, String document) async {
+    await pumpStock(tester);
+    await tester.tap(find.text(document));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Add'));
+    await settle(tester);
+    await tester.ensureVisible(find.text('Add Row').first);
+    await tester.tap(find.text('Add Row').first);
+    await settle(tester);
+  }
+
+  testWidgets('a Stock Entry row refuses a quantity of zero or less', (
+    tester,
+  ) async {
+    await newRow(tester, 'Stock Entry');
+    final qty = find.widgetWithText(TextFormField, 'Qty *');
+    await tester.enterText(qty, '-5');
+    await tester.pump();
+    expect(find.text('Quantity must be above zero.'), findsOneWidget);
+    await tester.enterText(qty, '0');
+    await tester.pump();
+    expect(find.text('Quantity must be above zero.'), findsOneWidget);
+    await tester.enterText(qty, '2');
+    await tester.pump();
+    expect(find.text('Quantity must be above zero.'), findsNothing);
+  });
+
+  testWidgets('a Stock Reconciliation row refuses a negative quantity', (
+    tester,
+  ) async {
+    await newRow(tester, 'Stock Reconciliation');
+    final qty = find.widgetWithText(TextFormField, 'Quantity');
+    await tester.enterText(qty, '-1');
+    await tester.pump();
+    expect(find.text('Quantity must be above zero.'), findsOneWidget);
+    // A count of zero is allowed (STK-R42).
+    await tester.enterText(qty, '0');
+    await tester.pump();
+    expect(find.text('Quantity must be above zero.'), findsNothing);
+  });
+
   testWidgets('a settings page that stays after Save leaves without asking', (
     tester,
   ) async {

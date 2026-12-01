@@ -455,7 +455,7 @@ class _FilterBar extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final formats = ref.watch(formatsProvider);
     final f = value;
-    Widget box(Widget child) => SizedBox(width: 200, child: child);
+    Widget box(Widget child) => ReportFilters.field(context, child);
     void set(void Function() change) {
       change();
       onChanged();
