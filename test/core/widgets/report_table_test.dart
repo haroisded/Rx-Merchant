@@ -123,5 +123,46 @@ void main() {
       await tester.tap(find.text('Paracetamol'));
       expect(tapped, ['Paracetamol', 2, 'hidden']);
     });
+
+    // Bug report 6 #1: the Item-wise Sales Invoice column cut
+    // "ACC-SINV-2026-000…", so two sales looked the same.
+    testWidgets('a column is as wide as its text: an invoice is not cut', (
+      tester,
+    ) async {
+      // The test font's letters are about twice as wide as Roboto's.
+      await pumpInApp(
+        tester,
+        width: 800,
+        ReportTable(
+          columns: const ['Date', 'Invoice', 'Qty'],
+          rows: const [
+            ['2026-11-30', 'ACC-SINV-2026-00001', 1],
+            ['2026-11-30', 'ACC-SINV-2026-00002', 2],
+          ],
+          exportName: 'x',
+        ),
+      );
+      final oneLine = tester.getSize(find.text('2026-11-30').first).height;
+      for (final name in ['ACC-SINV-2026-00001', 'ACC-SINV-2026-00002']) {
+        expect(tester.getSize(find.text(name)).height, oneLine);
+      }
+    });
+
+    // Bug report 6 #1: at text size 2.0 a fixed 48dp row cut the text in
+    // half.
+    testWidgets('rows grow with the text size', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpInApp(tester, report());
+
+      // Room for two lines: a cell wraps to two.
+      final line = tester.getSize(find.text('Item')).height;
+      for (final text in ['Item', 'Paracetamol', '10.5']) {
+        final cell = find
+            .ancestor(of: find.text(text), matching: find.byType(Container))
+            .first;
+        expect(tester.getSize(cell).height, greaterThanOrEqualTo(2 * line));
+      }
+    });
   });
 }

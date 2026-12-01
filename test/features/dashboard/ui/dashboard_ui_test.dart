@@ -92,7 +92,7 @@ void main() {
     tester,
   ) async {
     await pumpDashboard(tester);
-    expect(find.text('₱ 50.00'), findsWidgets);
+    expect(find.text('₱\u00a050.00'), findsWidgets);
     final net = tester.getTopLeft(find.text('Net Sales'));
     final invoices = tester.getTopLeft(find.text('Invoices'));
     final average = tester.getTopLeft(find.text('Average Sale'));
@@ -176,13 +176,13 @@ void main() {
 
   testWidgets('DSH-R12 a new sale shows without a refresh', (tester) async {
     final db = await pumpDashboard(tester);
-    expect(find.text('₱ 100.00'), findsNothing);
+    expect(find.text('₱\u00a0100.00'), findsNothing);
     await tester.runAsync(() async {
       final soap = (await db.select(db.item).getSingle()).id;
       await db.submitSale(await paid(db, await cart(db, [(soap, 2, 25)])));
     });
     await settle(tester);
-    expect(find.text('₱ 100.00'), findsWidgets);
+    expect(find.text('₱\u00a0100.00'), findsWidgets);
   });
 
   testWidgets('DSH-R7 on a phone Sales Analytics shows the Total first; '
@@ -191,16 +191,17 @@ void main() {
       tester,
       home: salesReportPage('sales-analytics', const {})!,
     );
-    // The header's Total is the second column (the first is 160 wide).
+    // The header's Total is the second column.
     final item = tester.getTopLeft(find.text('Item'));
-    final total = find
-        .text('Total')
-        .evaluate()
-        .map((e) => tester.getTopLeft(find.byWidget(e.widget)))
-        .firstWhere((o) => o.dy == item.dy);
-    expect(total.dx, inInclusiveRange(item.dx + 160, item.dx + 160 + 128));
+    final header = [
+      for (final e in find.byType(Text).evaluate())
+        if (tester.getTopLeft(find.byWidget(e.widget)) case final at
+            when at.dy == item.dy)
+          (at.dx, (e.widget as Text).data),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
+    expect(header.take(2).map((h) => h.$2), ['Item', 'Total']);
     expect(find.text('● SOAP'), findsOneWidget);
-    expect(find.text('₱ 50.00'), findsWidgets);
+    expect(find.text('₱\u00a050.00'), findsWidgets);
 
     await pumpDashboard(
       tester,

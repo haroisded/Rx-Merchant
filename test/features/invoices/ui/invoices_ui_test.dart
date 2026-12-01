@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rx_merchant/core/db/app_database.dart';
 import 'package:rx_merchant/features/pos/data/pos_db.dart';
+import 'package:rx_merchant/features/pos/ui/pos_widgets.dart' show TotalRow;
 
 import '../../pos/data/pos_db_test.dart' show cart, paid;
 import '../../pos/ui/pos_ui_test.dart' show pumpPos, settle;
@@ -47,7 +48,7 @@ void main() {
     await tester.tap(find.text(name));
     await settle(tester);
     expect(find.text('Net Total'), findsOneWidget);
-    expect(find.text('₱ 75.00'), findsWidgets);
+    expect(find.text('₱\u00a075.00'), findsWidgets);
     expect(find.byTooltip('Print'), findsOneWidget);
     // Bug report 5 #1: Total Quantity, and the line amount at the totals'
     // size (Material 3's ListTile default is labelSmall, 11).
@@ -56,7 +57,7 @@ void main() {
     final amount = tester.element(
       find.descendant(
         of: find.byType(ListTile),
-        matching: find.text('₱ 75.00'),
+        matching: find.text('₱\u00a075.00'),
       ),
     );
     final style = DefaultTextStyle.of(amount).style;
@@ -74,6 +75,19 @@ void main() {
     // The list stays on the left; the detail's item table on the right.
     expect(find.byType(SearchBar), findsOneWidget);
     expect(find.byType(DataTable), findsOneWidget);
+    // Bug report 6 #6: the table spans the pane, its Amount column under
+    // the totals' amounts.
+    final netTotal = find.descendant(
+      of: find.ancestor(
+        of: find.text('Net Total'),
+        matching: find.byType(TotalRow),
+      ),
+      matching: find.text('₱\u00a075.00'),
+    );
+    expect(
+      tester.getTopRight(find.text('Amount')).dx,
+      tester.getTopRight(netTotal).dx,
+    );
   });
 
   testWidgets('INV-R5 to R8 a partial return from the invoice', (tester) async {
@@ -91,7 +105,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.remove));
     await settle(tester);
     // Two come back: 50.00 refunded in Cash, the default mode.
-    expect(find.text('₱ -50.00'), findsWidgets);
+    expect(find.text('₱\u00a0-50.00'), findsWidgets);
     await tester.tap(find.text('Submit'));
     await settle(tester);
     await tester.tap(find.text('Submit').last);

@@ -542,7 +542,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get namingSeriesHelp =>
-      'The first series is the default. .YYYY. .YY. .MM. .DD. become the posting date; ##### is the counter (five digits when left out).';
+      'The first series is the default. In a series, \".YYYY.\", \".YY.\", \".MM.\" and \".DD.\" become the posting date\'s year, two-digit year, month and day. \"#####\" is the counter, one digit per \"#\"; with no \"#\", it has 5 digits.';
 
   @override
   String get namingSeriesNeedsOne => 'A document needs at least one series.';
@@ -580,7 +580,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importNotes =>
-      'In the file, numbers use a dot for decimals and dates are YYYY-MM-DD; Maintain Stock and Is Sales Item are 1 or 0. Opening stock is entered through Stock Reconciliation.';
+      'In the file, numbers use a dot for decimals and dates are YYYY‑MM‑DD; Maintain Stock and Is Sales Item are 1 or 0. Opening stock is entered through Stock Reconciliation.';
 
   @override
   String get downloadTemplate => 'Download Template';

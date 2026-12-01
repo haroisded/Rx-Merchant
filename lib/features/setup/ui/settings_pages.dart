@@ -482,41 +482,49 @@ class GlobalDefaultsPage extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final store = ref.watch(singleProvider(StoreProfile.doctype));
     return _when(store, (store) {
-      return SinglesForm(
-        doctype: GlobalDefaults.doctype,
-        title: l.globalDefaults,
-        sections: [
-          (
-            l.sectionDefaults,
-            [
-              SingleField(
-                'default_currency',
-                l.defaultCurrency,
-                kind: FieldKind.info,
-                read: (_) => StoreProfile(store).defaultCurrency ?? '',
-              ),
-              SingleField(
-                'hide_currency_symbol',
-                l.hideCurrencySymbol,
-                kind: FieldKind.check,
-                read: (v) => _flag(GlobalDefaults(v).hideCurrencySymbol),
-              ),
-              SingleField(
-                'disable_rounded_total',
-                l.disableRoundedTotal,
-                kind: FieldKind.check,
-                read: (v) => _flag(GlobalDefaults(v).disableRoundedTotal),
-              ),
-              SingleField(
-                'disable_in_words',
-                l.disableInWords,
-                kind: FieldKind.check,
-                read: (v) => _flag(GlobalDefaults(v).disableInWords),
-              ),
-            ],
-          ),
-        ],
-      );
+      return _when(ref.watch(countryInfoProvider), (countries) {
+        final code = StoreProfile(store).defaultCurrency ?? '';
+        final name = countries
+            .where((c) => c.currency == code)
+            .firstOrNull
+            ?.currencyName;
+        return SinglesForm(
+          doctype: GlobalDefaults.doctype,
+          title: l.globalDefaults,
+          sections: [
+            (
+              l.sectionDefaults,
+              [
+                SingleField(
+                  'default_currency',
+                  l.defaultCurrency,
+                  kind: FieldKind.info,
+                  // As Store Profile shows it: "RUB · Russian Ruble".
+                  read: (_) => name == null ? code : '$code · $name',
+                ),
+                SingleField(
+                  'hide_currency_symbol',
+                  l.hideCurrencySymbol,
+                  kind: FieldKind.check,
+                  read: (v) => _flag(GlobalDefaults(v).hideCurrencySymbol),
+                ),
+                SingleField(
+                  'disable_rounded_total',
+                  l.disableRoundedTotal,
+                  kind: FieldKind.check,
+                  read: (v) => _flag(GlobalDefaults(v).disableRoundedTotal),
+                ),
+                SingleField(
+                  'disable_in_words',
+                  l.disableInWords,
+                  kind: FieldKind.check,
+                  read: (v) => _flag(GlobalDefaults(v).disableInWords),
+                ),
+              ],
+            ),
+          ],
+        );
+      });
     });
   }
 }

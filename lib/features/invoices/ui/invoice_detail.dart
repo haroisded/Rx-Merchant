@@ -186,12 +186,21 @@ class _Detail extends ConsumerWidget {
     );
   }
 
-  Widget _itemTable(AppLocalizations l, Formats formats) =>
-      SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
+  /// As wide as the pane, its Amount column under the totals' amounts (bug
+  /// report 6 #6): the Item column takes the room left; a wider table
+  /// scrolls sideways.
+  Widget _itemTable(AppLocalizations l, Formats formats) => LayoutBuilder(
+    builder: (context, box) => SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minWidth: box.maxWidth),
         child: DataTable(
+          horizontalMargin: 0,
           columns: [
-            DataColumn(label: Text(l.item)),
+            DataColumn(
+              label: Text(l.item),
+              columnWidth: const IntrinsicColumnWidth(flex: 1),
+            ),
             DataColumn(label: Text(l.qty), numeric: true),
             DataColumn(label: Text(l.uom)),
             DataColumn(label: Text(l.rate), numeric: true),
@@ -218,7 +227,9 @@ class _Detail extends ConsumerWidget {
               ),
           ],
         ),
-      );
+      ),
+    ),
+  );
 
   Widget _link(BuildContext context, InvoiceRef r) => ListTile(
     contentPadding: EdgeInsets.zero,

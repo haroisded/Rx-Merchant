@@ -345,9 +345,10 @@ class _FormPageState extends State<FormPage> with DiscardGuard {
   }
 }
 
-/// The body of a row editor: fields, then Delete and Done. Done checks the
-/// fields, then pops the sheet with true after [onDone]; a null [onDone]
-/// disables it.
+/// The body of a row editor: fields, then Delete and Done, which stay below
+/// the scrolling fields so Done is always on screen (bug report 6 #3). Done
+/// checks the fields, then pops the sheet with true after [onDone]; a null
+/// [onDone] disables it.
 class RowEditorBody extends StatelessWidget {
   const RowEditorBody({
     super.key,
@@ -368,43 +369,61 @@ class RowEditorBody extends StatelessWidget {
     final onDone = this.onDone;
     return Form(
       child: Builder(
-        builder: (context) => ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.all(AppSpacing.md),
+        builder: (context) => Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            if (title case final t?)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                child: Text(t, style: Theme.of(context).textTheme.titleLarge),
-              ),
-            for (final c in children)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                child: c,
-              ),
-            Row(
-              children: [
-                if (onDelete case final delete?)
-                  TextButton.icon(
-                    onPressed: () {
-                      delete();
-                      Navigator.pop(context, true);
-                    },
-                    icon: const Icon(Icons.delete_outline),
-                    label: Text(l.delete),
-                  ),
-                const Spacer(),
-                FilledButton(
-                  onPressed: onDone == null
-                      ? null
-                      : () {
-                          if (!Form.of(context).validate()) return;
-                          onDone();
-                          Navigator.pop(context, true);
-                        },
-                  child: Text(l.done),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  0,
                 ),
-              ],
+                children: [
+                  if (title case final t?)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      child: Text(
+                        t,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ),
+                  for (final c in children)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      child: c,
+                    ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Row(
+                children: [
+                  if (onDelete case final delete?)
+                    TextButton.icon(
+                      onPressed: () {
+                        delete();
+                        Navigator.pop(context, true);
+                      },
+                      icon: const Icon(Icons.delete_outline),
+                      label: Text(l.delete),
+                    ),
+                  const Spacer(),
+                  FilledButton(
+                    onPressed: onDone == null
+                        ? null
+                        : () {
+                            if (!Form.of(context).validate()) return;
+                            onDone();
+                            Navigator.pop(context, true);
+                          },
+                    child: Text(l.done),
+                  ),
+                ],
+              ),
             ),
           ],
         ),

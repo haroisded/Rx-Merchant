@@ -21,15 +21,20 @@ Future<R?> showRowEditor<R>(
   if (WindowSize.of(context) == WindowSize.compact) {
     return showModalBottomSheet<R>(
       context: context,
+      // Over the tab bar, as the side sheet is over the rail: the sheet gets
+      // the whole height, and a tab cannot be tapped while it is open (bug
+      // report 6 #3).
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      // Keeps the editor's fields above the on-screen keyboard.
+      // Keeps the editor's fields above the on-screen keyboard, and its
+      // buttons above the system navigation bar.
       builder: (context) => Padding(
         padding: EdgeInsets.only(
           bottom: MediaQuery.viewInsetsOf(context).bottom,
         ),
-        child: builder(context),
+        child: SafeArea(top: false, child: builder(context)),
       ),
     );
   }

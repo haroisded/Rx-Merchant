@@ -3,14 +3,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rx_merchant/app.dart';
 import 'package:rx_merchant/l10n/app_localizations.dart';
 
-/// Pumps [child] with the app's theme and localisation in a window [width] dp
-/// wide.
+/// Pumps [child] with the app's theme and localisation in a window [width] by
+/// [height] dp.
 Future<void> pumpInApp(
   WidgetTester tester,
   Widget child, {
   double width = 400,
+  double height = 900,
 }) async {
-  tester.view.physicalSize = Size(width, 900);
+  tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(

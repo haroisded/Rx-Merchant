@@ -83,7 +83,8 @@ String formatCurrency(
 }) {
   final number = formatNumber(value, numberFormat, precision);
   if (hideSymbol || symbol == null || symbol.isEmpty) return number;
-  return symbolOnRight ? '$number $symbol' : '$symbol $number';
+  // A no-break space keeps the symbol on the line of its number.
+  return symbolOnRight ? '$number\u00a0$symbol' : '$symbol\u00a0$number';
 }
 
 // The locale is pinned so digits are always ASCII, whatever the app language.

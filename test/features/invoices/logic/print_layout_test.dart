@@ -146,6 +146,8 @@ void main() {
   test('INV-A8 a currency symbol the printer cannot print', () {
     expect(printable('₱ 12.00', symbol: '₱', code: 'PHP'), 'PHP 12.00');
     expect(printable('Café', symbol: '\$', code: 'USD'), 'Caf?');
+    // The no-break space that holds a symbol to its amount prints as a space.
+    expect(printable('₱\u00a012.00', symbol: '₱', code: 'PHP'), 'PHP 12.00');
     final lines = receiptLines(
       _layout(_invoice()),
       32,
