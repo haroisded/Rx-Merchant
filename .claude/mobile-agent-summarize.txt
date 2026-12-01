@@ -2,7 +2,7 @@ RX MERCHANT - MOBILE AGENT TESTERS: SESSION SUMMARY
 ====================================================
 
 Date:        2026-11-28 (runs 1-2), 2026-11-29 (run 3), 2026-11-30 (runs 4-6),
-             2026-12-01 (run 7)
+             2026-12-01 (runs 7-8)
 App repo:    haroisded/Rx-Merchant (public; Flutter, Android only;
              app id com.rx_merchant.rx_merchant)
 Testers:     haroisded/rx-merchant-testers (public, made from the template
@@ -15,6 +15,7 @@ Runs:        46109145751 (first run, before the fixes)
              46343080101 (fifth run, on the fixed build b13d56b)
              46375764463 (sixth run, on the fixed build 3655bf4)
              46588634885 (seventh run, on the fixed build 37e29d5)
+             46634634502 (eighth run, on the fixed build 8a294c0)
 
 
 1. WHAT THE TESTERS ARE
@@ -957,14 +958,194 @@ Scores:
   at 1.3 (anna 18).
 
 
-22. FILES
+22. FIXES IN RX MERCHANT (done between runs 7 and 8, commit 8a294c0)
+--------------------------------------------------------------------
+From .claude/reports/fixes/7-fix-report.txt and
+.claude/commits/2026-12-01_19-01-07.txt (311 of 311 tests pass;
+analyze clean; checked on phone and tablet emulators):
+  #1  Report filters (ReportFilters.field): full width in the phone
+      sheet; the sheet scrolls. The narrow sheet came from 200 dp fields
+      in a Wrap (since f09bcd3), not from 37e29d5. Ruled not bugs: it
+      does not run off the bottom; no Apply (filters apply as they
+      change, ERPNext).
+  #2  Stock Entry row: Qty <= 0 refused under the field before Done;
+      Stock Reconciliation row: Qty < 0 refused (your choice).
+  #3  ReportTable: spare width shared by the scrolling columns, so
+      tables reach the edge.
+  #4  Stock Entry Purpose is a dropdown, as in ERPNext (your choice).
+  #5  Date picker: typed dates in the Date Format; the week starts on
+      the First Day of the Week (System Settings). English texts kept.
+  6a  Item "Cannot save": Save opens the tab holding the error.
+  6e  Dashboard Value / Quantity shows a check; the chart header stacks
+      (OverflowBar) when it does not fit (it overflowed at 2.0).
+  Polish (your choices): POS Opening help "Leave 0 if the drawer starts
+  empty."; Data Import notes at one text size.
+  Ruled not bugs: the Register keeps the sale summary (tabs keep their
+  place); Back's "Unsaved changes" with the keyboard closed (P-10);
+  pt-BR "2,000" (3 decimals); mixed-case labels, tax preview, unnamed
+  dropdown arrows (ERPNext labels / Flutter).
+  Open (not reported): the time picker follows the device's 12/24-hour
+  setting, not the Time Format.
+
+
+23. TESTERS UPDATED FOR RUN 8
+-----------------------------
+Commit 99f487f in the testers repo: "Retest the fixed build (8a294c0):
+new regression checks, known behaviour, goals".
+
+23.1 AGENT_BRIEF.md
+  - Known behaviour added: the Register keeps the sale summary; filter
+    sheets have no Apply; "Unsaved changes" with the keyboard closed;
+    quantities with 3 decimals ("Items Sold 2,000"); "Credit Note
+    Issued" after a partial return; Sales Analytics and Gross Profit
+    grouped by item; mixed-case toggles, "Try it" without a currency,
+    unnamed dropdown arrows; date picker in English, Monday first by
+    default; time picker 12/24 h from the device; Reconciliation Qty 0
+    allowed.
+  - Regression checks replaced with #1 (phone filter sheet full width,
+    scrolls), #3 (tables reach the edge, phone and tablet), #4 (Purpose
+    dropdown, one line at 1.3 / 2.0), #2 (row Qty 0 / -5 refused before
+    Done; Reconciliation -1 / 0), #5 (typed dates in the store's format,
+    first weekday follows the setting), 6a (Save opens the tab in
+    error), 6e (check mark; toggle under the title at 2.0), and the
+    polish. The 37e29d5 checks moved into the "report only if BROKEN"
+    line.
+
+23.2 personas.json: all 10 goals rewritten (devices unchanged):
+      anna    UK, 1.3; POS Opening hint; Purpose on one line; row Qty -5
+              refused, then 5; sell two
+      malik   US, dark; two fast sales; Top Items check mark; Sales
+              Analytics and Item-wise Sales reach the edge
+      layla   Egypt; Max Discount 500 saved from Details -> Sales tab
+              opens; sell two, return one
+      kenji   Japan; sales of 3 and 2, return 1; three report tables;
+              filter date typed yyyy-mm-dd
+      grace   2.0; Purpose dropdown; Top Items toggle under the title;
+              Gross Profit Filters full width, scrolls
+      lucia   Spain tablet; Gross Profit / Item-wise Sales fill the pane;
+              Purpose dropdown; side-sheet Qty -5 refused
+      ravi    small phone; POS Opening hint; row Qty 0 refused; submit;
+              sale; Filters sheet
+      olga    Russia; Valid From typed dd.mm.yyyy; Monday first, then
+              Sunday from System Settings; Data Import notes; Setup pages
+      felipe  Brazil, deuteranopia; check mark without colour; tables
+              reach the edge; Gross Profit below 100%
+      mehmet  Turkey; Max Discount 500 -> Sales tab; row Qty abc-5 / 0 /
+              -5; Reconciliation -1 / 0; Filters with odd dates
+
+
+24. EIGHTH RUN: 46634634502 (fixed build 8a294c0)
+-------------------------------------------------
+Build (main, 8a294c0) and all 10 jobs: success. Every agent finished;
+no usage-limit stops. Cost about $4.77 ($0.37 to $0.64 each; 40 to 73
+turns). Average score 7.05/10 (runs 1-7: 5.8, 6.4, 7.2, 7.3, 7.2, 7.0,
+7.05). kenji found no issue at all; malik only one cosmetic one. No
+blocker and no major issue.
+
+Scores:
+  anna 6.5, felipe 7, grace 8, kenji 8, layla 6,
+  lucia 8, malik 8, mehmet 6, olga 7, ravi 6
+
+24.1 Regression checks: every 8a294c0 fix holds, except that Done is
+     not greyed for an invalid row Qty (24.2 #1: the brief's wording,
+     not a regression).
+  - #1 Phone filter sheet, fields full width: holds (malik 27, kenji 38,
+    grace 30-31 at 2.0, ravi 41-42 on the small phone, felipe 28-29).
+    Every sheet opened fit on screen (3 fields at most), so its scroll
+    was not needed.
+  - #3 Tables reach the edge: Sales Analytics on the phone (malik 24,
+    kenji 40); Gross Profit (kenji 41, ravi 40, grace 29, felipe 25);
+    Item-wise Sales (kenji 32-33, felipe 31-32); tablet Gross Profit and
+    Item-wise Sales with no empty strip (lucia 22, 24).
+  - #4 Purpose dropdown, "Material Receipt" on one line: holds (anna
+    19-20 at 1.3, grace 14-15 at 2.0, ravi 23-24, lucia 28-29 on the
+    tablet, mehmet 14).
+  - #2 Row Qty refused under the field: -5 (anna 24, grace 17, lucia 33
+    on the tablet), 0 (ravi 28, mehmet 19), abc-5 "Not a number ... Use
+    "," for decimals." (mehmet 17). Done refuses on tap (mehmet 18, 20;
+    ravi 30). Stock Reconciliation -1 refused (mehmet 26), 0 allowed
+    (mehmet 27).
+  - #5 Date picker: typed 2026-11-15 in Japan (kenji 35-38), 15/11/2026
+    in Spain (lucia 37-40), 15.12.2026 in Russia (olga 11-13); Monday
+    first (kenji, lucia, olga 10); First Day of the Week = Sunday moves
+    the first column (olga 22).
+  - 6a Max Discount 500, Save from Details: the Sales tab opens with the
+    error under the field (layla 10, mehmet 9-10).
+  - 6e Check mark on the selected Value / Quantity (malik 21-22, kenji
+    29, lucia 21, felipe 22-23); at 2.0 under the title, no overflow
+    (grace 26).
+  - Polish: POS Opening "Leave 0 if the drawer starts empty." (anna 06,
+    malik 11, layla 13, kenji 11, grace 19, lucia 15, ravi 09, felipe
+    11; it told ravi what to do); Data Import notes one size (olga 27).
+  - Earlier fixes: Item-wise Sales invoice numbers whole, RET included
+    (malik 26, kenji 32-33); row sheet covers the tab bar, Done on
+    screen (grace 16-17, anna, ravi, lucia side sheet); Total Quantity
+    (cart, summary, invoice, return form); radio icon; Complete Order /
+    Print Receipt / New Order on screen; symbol with its amount (E£, ¥,
+    ₹, R$, €, £); formats (UK, US, Egypt, Japan, Spain, Brazil, Russia,
+    Türkiye, India); Max Discount error under the field; "Add your first
+    item"; returns and stock; Gross Profit below 100% (malik 60%, grace
+    60%, kenji 50%, lucia 50%, felipe 44,9%, ravi 37.5%): hold.
+  - Not reached: a phone filter sheet taller than the screen (scroll
+    seen in the widget test only); odd typed dates in a report filter
+    (mehmet ran out of budget); the negative-bar path.
+
+24.2 New problems, ranked (checked against the screenshots)
+  1. Row sheet Done keeps its active (filled) style while Qty is
+     invalid; the tap is refused with nothing new shown, so it feels
+     like a dead button. Testers: anna, ravi, mehmet. Confirmed: anna 24
+     (Item filled, Qty -5, Done active) vs anna 22 (Item empty, Done
+     grey). Cause: RowEditorBody (form_kit.dart:445) enables Done when
+     the required pickers are filled and validates on tap; every row
+     editor works this way. grace 17 and lucia 33 said "holds", but
+     grace's Item was empty and lucia's Done was under the keyboard.
+     The brief's "Done stays disabled" came from the fix report's
+     emulator note. Decide: grey Done while a field is invalid, or keep
+     the check on tap (like Save) and fix the brief. ravi also says his
+     first tap on Done only closed the keyboard (ravi 29; report only).
+  2. Dashboard Value / Quantity: the toggle sits beside the title while
+     Value is selected and drops under it when Quantity is selected
+     ("✓ Quantity" is wider), so the chart jumps on each tap. Testers:
+     felipe (1.15), malik (segments change width). Confirmed: felipe 22
+     vs 23. A side effect of 6e (check icon + OverflowBar header).
+  3. Setup > Backups: "Number of Backups" dropdown about 60% wide; other
+     dropdowns span the page. Tester: olga. Confirmed: olga 30. Cosmetic.
+  4. Smaller issues (from the reports, not checked):
+     - Data Import: no gap between the two notes (olga 27).
+     - Chart axis label "10" touches the right edge at 2.0 (grace 26, 27).
+     - Stock Entry list at 2.0: "MAT-STE-2026-0000 / 1", a lone digit
+       (grace 13, 18): text reflow, like invoice numbers.
+     - "Qty as per Stock UOM: -5,000" still shown under a refused Qty
+       (lucia 33, anna 24).
+     - System Settings > First Day of the Week: Sunday below the menu's
+       fold; the menu scrolls (olga 16).
+     - The wizard's first item has no price or stock, and the Register
+       tile shows 0,00 / 0,000 with no hint (mehmet 29, 31).
+     - Date picker header in English ("Tue, Dec 1") (olga; known).
+  Ruled not bugs:
+    - "Item-wise Sales Group By dropdown with no label" (lucia 24, 37):
+      it is the empty Item filter (LinkField "Item"), whose label sits
+      inside while empty. Group By exists on Gross Profit only.
+    - Wizard Next disabled with no hint (ravi 04, 05): required fields
+      are marked * (run 1 ruling).
+    - "New …" / "New Stock E…" app bar titles (anna 19, grace 14, ravi,
+      mehmet 14): known.
+  Re-reported known behaviour (ignore): "Dashboar/d" at 1.3 (anna),
+  unnamed text fields (malik, layla, kenji, grace, lucia, olga, felipe,
+  mehmet), English only / no RTL (layla, ravi, felipe, olga), 40 dp
+  item-search Back (ravi, mehmet), Stock tab reopens the item (layla),
+  Paid Amount near Complete Order (anna), tables scroll sideways (grace,
+  felipe), tab bar targets (olga), non-ASCII typing (mehmet).
+
+
+25. FILES
 ---------
 Testers repo (B:\Development-Projects\rx-merchant-testers):
   .github/workflows/agent-testers.yml  defaults (section 2.4)
   personas.json                        goals (2.5, 5.2, 8.2, 11.2, 14.2,
-                                       17.2, 20.2)
+                                       17.2, 20.2, 23.2)
   AGENT_BRIEF.md                       app brief, known behaviour,
-                                       regression checks (20.1)
+                                       regression checks (23.1)
   runs/46109145751/                    first run results (decrypted)
   runs/46126845542/                    second run results (decrypted)
   runs/46267025976/                    third run results (decrypted)
@@ -972,32 +1153,32 @@ Testers repo (B:\Development-Projects\rx-merchant-testers):
   runs/46343080101/                    fifth run results (decrypted)
   runs/46375764463/                    sixth run results (decrypted)
   runs/46588634885/                    seventh run results (decrypted)
+  runs/46634634502/                    eighth run results (decrypted)
     <persona>/results/<persona>/       NN.png, report.md, findings.json
 Rx Merchant: no app code was changed by this testers session. The fixes
-(435e170, a70c57d, 41e934a, b13d56b, 3655bf4, 37e29d5) were made in
-separate developer sessions.
+(435e170, a70c57d, 41e934a, b13d56b, 3655bf4, 37e29d5, 8a294c0) were
+made in separate developer sessions.
 
 
-23. NEXT STEPS
+26. NEXT STEPS
 --------------
-  1. Fix 21.2 #1 (Gross Profit Filters sheet on the phone: full width,
-     scrollable, its buttons on screen). Check every report's filter
-     sheet: all go through showRowEditor since 37e29d5.
-  2. Decide 21.2 #2 (Stock Entry row Qty -5: refuse in the sheet, or keep
-     the check on Submit as ERPNext does).
-  3. Decide 21.2 #3 (report tables narrower than the screen: stretch the
-     last column, or keep), #4 ("Materi/al Receipt" segment wrap at 1.3
-     and 2.0) and #5 (date picker input format / first weekday).
-  4. Triage the smaller issues in 21.2 #6.
-  5. Check the negative-bar path by hand: a return on another day than
-     its sale.
-  6. Push, then rerun the testers:
+  1. Decide 24.2 #1 (row sheet Done active while Qty is invalid): grey
+     Done while a field is invalid (every row editor, RowEditorBody), or
+     keep the check on tap and change the brief's "Done stays disabled"
+     to "Done refuses the row".
+  2. Fix 24.2 #2 (Value / Quantity toggle moves when Quantity is
+     selected): one place for both states.
+  3. Decide 24.2 #3 (Backups dropdown width) and triage 24.2 #4.
+  4. Check by hand what the testers did not reach: a phone filter sheet
+     taller than the screen (Stock Ledger, six fields, text 2.0); odd
+     typed dates in a report filter (31.02.2026); the negative-bar path
+     (a return on another day than its sale).
+  5. Push, then rerun the testers:
        cd /b/Development-Projects/rx-merchant-testers
        gh workflow run agent-testers.yml
      then collect:
        bash scripts/collect.sh <run id>
      Before rerunning, update AGENT_BRIEF.md "Regression checks" with
      the new fixes and the "Known behaviour" list with the rulings in
-     21.2 ("Credit Note Issued" after a partial return; reports grouped
-     by item).
-  7. Optional: delete the unused SOURCE_REPO_TOKEN secret.
+     24.2 (Item-wise Sales' empty Item filter; wizard Next).
+  6. Optional: delete the unused SOURCE_REPO_TOKEN secret.

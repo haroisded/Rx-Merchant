@@ -207,7 +207,7 @@ One `ThemeData` built from `ColorScheme.fromSeed`, light and dark. Colours alway
 | List view with filters | `SearchBar`, `FilterChip`s, `ListView` of `ListTile`; `DataTable` in the wide layout |
 | Form view | Scrolling form of sections; `TextFormField` (outlined), `DropdownMenu`, `SwitchListTile`, `CheckboxListTile`, `SegmentedButton`, `showDatePicker`, `showTimePicker` |
 | Link field (pick a master) | `SearchAnchor` with a list of matches and a "Create new" entry |
-| Child table | A list of rows inside the form; tapping a row opens the row editor (bottom sheet on phones, side sheet on tablets), as the pencil icon does in ERPNext. Delete and Done stay below the fields, always on screen; the phone sheet covers the tab bar. Back or a tap outside closes it without keeping the row |
+| Child table | A list of rows inside the form; tapping a row opens the row editor (bottom sheet on phones, side sheet on tablets), as the pencil icon does in ERPNext. Delete and Done stay below the fields, always on screen; the phone sheet covers the tab bar. Done is enabled once the row's required pickers are set and checks the fields when tapped: a field in error stops it as it stops Save (the field is scrolled into view and the "Cannot save" dialog shows), as ERPNext's "Missing Fields" message does. Back or a tap outside closes it without keeping the row |
 | Tree view | Nested `ExpansionTile`s |
 | Status indicator | `Chip`: Draft `secondaryContainer`, Submitted / Paid `primaryContainer`, Return / Credit Note Issued `surfaceContainerHighest`, Cancelled `errorContainer` |
 | Primary action (Save, Submit) | `FilledButton` in the app bar or a bottom bar |

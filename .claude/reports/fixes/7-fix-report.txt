@@ -38,3 +38,6 @@ I fixed bug report 7. 5 items were real bugs and 2 were your decisions; all are 
 Files are in .claude:
 - commits\2026-12-01_19-01-07.txt (session report)
 - reports\fixes\7-fix-report.txt
+
+# note 
+already commited

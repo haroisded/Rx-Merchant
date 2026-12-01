@@ -1,0 +1,29 @@
+I fixed bug report 8. 3 items were real (one of them a UX gap your decision settled), plus 3 polish items you chose; all are done. 313 of 313 tests pass (was 311), analyze is clean, the release APK builds (90.7 MB), and every fix was checked on the phone and tablet emulators with no Flutter errors. Nothing is committed.
+
+┌─────┬──────────────────────────────────────┬──────────────┬──────────────────────────────────────────────────────┐
+│  #  │                 Item                 │   Verdict    │                         Fix                          │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 1   │ Row Done looks active while Qty is   │ real (UX)    │ Done stays enabled; a refused tap scrolls to the     │
+│     │ invalid; tap does nothing visible    │              │ field and shows "Cannot save", as Save (your choice) │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 2   │ Value / Quantity toggle jumps        │ bug          │ Both segments have an icon; the check replaces it,   │
+│     │                                      │              │ so the width never changes                           │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 3   │ Backups dropdown ~60% wide           │ bug          │ Spans the page, like every other dropdown            │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 4   │ Data Import gap; axis "10" at 2.0;   │ polish       │ Gap added; end labels kept inside the chart (seen on │
+│     │ Stock Qty under a refused Qty        │              │ the emulator first); Stock Qty hidden (your choice)  │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 4   │ MAT-STE wrap at 2.0, Sunday below    │ not bugs     │ Unchanged (text reflow; menu scrolls; no price was   │
+│     │ fold, first item 0, English header   │              │ entered; English only)                               │
+└─────┴──────────────────────────────────────┴──────────────┴──────────────────────────────────────────────────────┘
+
+- #1: fix report 7's "Done disabled" was wrong. Done was always enabled and refused on tap. The fix is in RowEditorBody, so all 11 row editors get it.
+- #2 was a side effect of the 7 #6e check icon. The first version of its test passed on the old code at text 2.0 (both segments were capped at half width), so it now runs at 1.0, where it fails on the old code.
+- Reviews: Ponytail and the Flutter review found nothing to cut or fix.
+- Docs: system documentation is at issue 15, plans 00 and 02 are updated in both copies, and graphify is refreshed (its 2026-12-01 backup overwrote issue 14's; that copy is in 8a294c0).
+- Still open: no real device tested; the tablet Dashboard toggle was checked by widget tests only. Before the next tester run, fix AGENT_BRIEF.md: Done stays enabled and a refused tap shows "Cannot save".
+
+Files are in .claude:
+- commits\2026-12-01_23-55-48.txt (session report)
+- reports\fixes\8-fix-report.txt

@@ -129,6 +129,29 @@ void main() {
     );
   });
 
+  // Bug report 8 #2 (felipe 22, 23): "✓ Quantity" was wider than "✓ Value",
+  // so the toggle dropped under the title and the chart jumped.
+  testWidgets('the Value / Quantity toggle keeps its size and place', (
+    tester,
+  ) async {
+    await pumpDashboard(tester, width: 360);
+    final toggle = find.byType(SegmentedButton<bool>).first;
+    await tester.scrollUntilVisible(
+      toggle,
+      300,
+      scrollable: find.byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      ),
+    );
+    await settle(tester);
+    final before = tester.getRect(toggle);
+    await tester.tap(
+      find.descendant(of: toggle, matching: find.text('Quantity')),
+    );
+    await settle(tester);
+    expect(tester.getRect(toggle), before);
+  });
+
   testWidgets('tablet: cards 4 per row; the goal card with its progress', (
     tester,
   ) async {

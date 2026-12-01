@@ -767,7 +767,8 @@ Posting Date and Time); Default Source and Target Warehouse (whichever the purpo
 Barcode field above the Items table adds or increments a row. Items table columns: Item, Quantity,
 UOM, Basic Rate, Amount, warehouse. The row editor adds Conversion Factor, stock quantity, Allow Zero
 Valuation Rate, and the Serial / Batch Entries table with its menu (STK-R27). A quantity of zero or less
-is refused under the field, before Done, as well as on Submit (STK-R3). Below: Additional Costs
+is refused under the field, before Done, as well as on Submit (STK-R3); the stock quantity is not
+shown for it. Below: Additional Costs
 table; totals; More Information (Is Opening, Remarks). Buttons: Save, Submit; after submit, Stock
 Ledger, Cancel; after cancel, Amend.
 

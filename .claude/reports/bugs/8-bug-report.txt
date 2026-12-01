@@ -1,0 +1,30 @@
+Run 8 (46634634502, build 8a294c0) is done: all 10 testers finished, cost about $4.77, average score 7.05/10. There were no blockers and no major issues. Every 8a294c0 fix holds, except that Done in a row sheet isn't greyed out when the quantity is invalid (see problem 1).
+
+Brief update (testers repo, commit 99f487f, pushed):
+- Do-not-report list: added the rulings from fix report 7: no Apply button on filter sheets, the Register keeps the finished sale's summary, "Credit Note Issued" after a partial return, reports grouped by item, the date picker's texts stay English (Monday first by default), and Stock Reconciliation allows Qty 0.
+- Regression checks: now the 8a294c0 fixes. The 37e29d5 checks moved to the "report only if broken" line.
+- personas.json: all 10 goals rewritten to target those fixes; devices unchanged.
+
+Fixes the testers confirmed:
+- Filter sheet on the phone: fields span the full width, including on the small phone and at text size 2.0.
+- Report tables: they reach the right edge on the phone and the tablet.
+- Stock Entry Purpose dropdown: "Material Receipt" fits on one line at 1.3 and 2.0.
+- Row quantity: 0, -5 and abc-5 are refused under the field. Stock Reconciliation refuses -1 and allows 0.
+- Date picker: typed dates are accepted in the store's format for Japan, Spain and Russia. Changing First Day of the Week to Sunday moves the calendar.
+- Max Discount 500: Save opens the Sales tab with the error.
+- Value/Quantity toggle: shows a check mark.
+- POS Opening: the "Leave 0" hint is there.
+
+New problems, checked against the screenshots:
+1. Row sheet Done looks active while Qty is invalid. Tapping it is refused, but nothing new appears (anna 24, ravi, mehmet). Every row sheet works this way: Done turns on once Item and UOM are filled and only checks the fields on tap. grace and lucia said "holds", but grace's Item was empty and lucia's Done was under the keyboard. The brief said "Done stays disabled" because I copied that from the fix report. You need to decide: grey Done out while a field is invalid, or keep the check on tap and fix the brief's wording.
+2. Value/Quantity toggle jumps. It drops under the title only when Quantity is selected, so the chart shifts on each tap (felipe 22 vs 23). This is a side effect of the check-mark fix.
+3. Backups page: the "Number of Backups" dropdown is about 60% wide while other dropdowns span the page (olga 30). Cosmetic.
+4. Smaller issues are listed in the summary, not checked against screenshots.
+
+Not bugs:
+- lucia's "Group By dropdown with no label" on Item-wise Sales is the empty Item filter, which shows its label inside the box while empty.
+- Wizard Next disabled with no hint: required fields are marked *, as ruled in run 1.
+
+Not reached by any tester: a filter sheet taller than the screen, odd typed dates in a report filter, and the negative bar after a return on another day.
+
+.claude/mobile-agent-summarize.txt has new sections 22 (the 8a294c0 fixes), 23 (tester changes) and 24 (this run); Files is now 25 and Next steps 26. No app code was changed, and nothing was committed in rx_merchant.

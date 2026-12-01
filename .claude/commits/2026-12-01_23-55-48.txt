@@ -1,0 +1,275 @@
+RX MERCHANT - SESSION REPORT
+============================
+
+Written:      2026-12-01 23:55 (+08:00)
+Branch:       main
+Based on:     8a294c0 "RX MERCHANT - SESSION REPORT" (issue 14, bug report 7)
+Committed:    nothing. Every change below is in the working tree, for you to commit.
+Covers:       the request in .claude/current-user-prompt.txt: fix only
+              .claude/reports/bugs/8-bug-report.txt (AI tester run 46634634502,
+              build 8a294c0, with .claude/mobile-agent-summarize.txt section
+              24.2), after confirming that each item is really a bug; then the
+              wrap-up the CLAUDE file asks for (Flutter and Ponytail reviews,
+              Ponytail fixes, this report, the system documentation).
+
+
+1. SUGGESTED COMMIT MESSAGE
+---------------------------
+
+Fix bug report 8: row Done feedback, toggle width, backups dropdown
+
+- RowEditorBody: a refused Done scrolls to the first field in error and
+  shows the "Cannot save" dialog, as Save does (validateGranularly,
+  Scrollable.ensureVisible, showProblems)
+- Dashboard Value / Quantity: both segments carry an icon, so the check
+  no longer changes the toggle's width
+- Backups: Number of Backups dropdown spans the page (expandedInsets)
+- Polish: gap between Data Import's notes; chart axis end labels kept
+  inside the chart (fl_chart fitInside); Stock Entry row hides the stock
+  quantity of a refused Qty
+- Plans 00 (7.1 Child table) and 02 (Stock Entry form), both copies;
+  system documentation issue 15; graphify refreshed
+- Tests: 311 -> 313
+
+
+2. RESULT IN SHORT
+------------------
+
+3 numbered items + 7 smaller issues checked. Real: #1 (a UX gap, and
+fix report 7's "Done disabled" line was wrong), #2, #3; all fixed. You
+chose: #1 keep the check on tap and add feedback; polish three smaller
+issues (all done; the axis one was confirmed on the emulator first).
+The other four smaller issues are not bugs and are unchanged.
+
+  dart format (check)           134 files, 0 changed
+  flutter analyze               No issues found
+  dart fix --dry-run            Nothing to fix
+  flutter test                  313 of 313 pass (was 311)
+  flutter build apk --release   builds, 90.7 MB
+  Phone emulator                every fix checked (text 1.0, 1.15, 2.0);
+                                no Flutter errors
+  Tablet emulator               side-sheet Done refusal, Backups width;
+                                no Flutter errors
+
+Not done, stated plainly:
+  - No real device was used.
+  - The testers' AGENT_BRIEF.md still says "Done stays disabled" (testers
+    repo, outside this request). It should say: Done stays enabled; a
+    refused tap shows "Cannot save" and keeps the sheet.
+  - The tablet Dashboard toggle was not opened on the emulator (no sale
+    on the tablet store); the tablet dashboard widget tests pass.
+
+
+3. TRIAGE (CONFIRMED BEFORE FIXING)
+-----------------------------------
+
+  #   Item                                  Verdict     Evidence
+  1   Row sheet Done looks active while     REAL (UX)   form_kit.dart RowEditorBody:
+      Qty is invalid; the tap does                      Done enabled once the caller's
+      nothing visible                                   pickers are set, validate() on
+                                                        tap. NumberField uses
+                                                        onUserInteraction, so the
+                                                        error is already shown and a
+                                                        refused tap adds nothing.
+                                                        Fix report 7 / session report
+                                                        2026-12-01_19-01-07 wrongly
+                                                        said "Done disabled".
+                                                        You chose: check on tap + the
+                                                        Save dialog
+  2   Value / Quantity toggle jumps         BUG         material_ui SegmentedButton:
+                                                        only the selected segment has
+                                                        an icon (the check); segments
+                                                        share the widest width, so
+                                                        "✓ Quantity" made it wider
+                                                        and ChartCard's OverflowBar
+                                                        wrapped for Quantity only.
+                                                        Side effect of 7 #6e
+  3   Backups dropdown ~60% wide            BUG         the only DropdownMenu in lib/
+                                                        without expandedInsets
+  4a  Data Import: no gap between notes     polish      two Texts, no spacer (side
+                                                        effect of 7 #6g); your choice
+  4b  Axis "10" touches the edge at 2.0     BUG (conf.) emulator: "10" ran past the
+                                                        chart onto the card's edge;
+                                                        your choice to fix
+  4c  "Qty as per Stock UOM: -5,000"        polish      ERPNext shows it; your choice
+      under a refused Qty
+  4d  "MAT-STE-2026-0000 / 1" at 2.0        not a bug   text reflow (D-94)
+  4e  First Day of the Week: Sunday below   not a bug   the menu scrolls
+      the fold
+  4f  Wizard's first item 0,00 / 0,000      not a bug   no price or stock entered
+  4g  Date picker header in English         not a bug   7 decision 2 (English only)
+  -   ravi: first Done tap only closed      not repro.  an Android touch outside a
+      the keyboard                                      field does not unfocus it
+
+
+4. WHAT WAS DONE
+----------------
+
+4.1 Fixes (each in the shared place its callers go through)
+  #1  lib/features/setup/ui/form_kit.dart  RowEditorBody Done:
+      validateGranularly(); if a field is in error,
+      Scrollable.ensureVisible(first) and showProblems(context,
+      [formHasErrors]) (the dialog Save shows; it also closes the
+      keyboard). Every row editor (11 callers) gets it.
+  #2  lib/features/dashboard/ui/dashboard_screen.dart  valueOrQty: icons
+      payments_outlined (Value) and numbers (Quantity); the selected one
+      shows the check instead, so the width never changes.
+  #3  lib/features/setup/ui/data_pages.dart  Number of Backups:
+      expandedInsets: EdgeInsets.zero.
+
+4.2 Polish (your choices)
+  4a  data_pages.dart: SizedBox(height: AppSpacing.sm) between the notes.
+  4b  lib/features/dashboard/ui/dashboard_charts.dart _axisLabel:
+      fitInside: SideTitleFitInsideData.fromTitleMeta(meta,
+      distanceFromEdge: 0) (fl_chart 1.3.1); works with the bar chart's
+      rotationQuarterTurns.
+  4c  lib/features/stock/ui/stock_entry_page.dart: "· Qty as per Stock
+      UOM: …" only while _qty > 0 (ponytail: a typed non-number keeps the
+      last good value's line).
+
+4.3 Tests (311 -> 313)
+  New      test/features/setup/ui/number_field_test.dart: a refused Done
+           shows "Cannot save" and does not call onDone
+           test/features/dashboard/ui/dashboard_ui_test.dart: the toggle
+           keeps its size and place at 360dp
+  Extended test/features/stock/ui/stock_ui_test.dart: no stock quantity
+           at -5, shown at 2
+  Each was run against the old code first and failed there. The toggle
+  test first ran at text 2.0, where both segments hit the half-width cap
+  and the old code passed; it now runs at 1.0.
+
+4.4 Documents
+  .claude/erpnext-planner/Plans/00-overview-and-foundation.md: 7.1 Child
+    table (Done checks on tap; a refusal shows the Save dialog)
+  .claude/erpnext-planner/Plans/02-stock.md: Stock Entry form (no stock
+    quantity for a refused Qty)
+  Both copied over B:\Development-Projects\erpnext-planner\Plans\
+    (identical afterwards)
+  .claude/erpnext-planner/system-documentation.md: issue 15 (section 7)
+  graphify-out/: "graphify update .": 2,677 nodes, 4,371 edges, 125
+    communities. Its backup went to graphify-out/2026-12-01/, overwriting
+    the issue 14 backup of the same date (that copy is in 8a294c0)
+
+
+5. CODE REVIEW RESULTS
+----------------------
+
+5.1 Ponytail review (ponytail-review skill, on the diff)
+  "Lean already. Ship." net -0.
+
+5.2 Flutter review
+  flutter analyze: no issues. dart fix --dry-run: nothing. dart format:
+  0 changed. Read of the diff: no findings.
+  Left as they are, with the reason:
+   - Scrollable.ensureVisible in Done: one line; reaches a field scrolled
+     away in a long sheet at large text.
+   - Save does not get ensureVisible: its tab switch animates at the same
+     time, and ensureVisible would also drive the TabBarView.
+   - The Stock Qty line uses _qty > 0 (ponytail comment names the ceiling).
+
+
+6. VERIFICATION EVIDENCE
+------------------------
+
+All run on 2026-12-01, after the last code change.
+
+  $ dart format --output=none --set-exit-if-changed lib test
+  Formatted 134 files (0 changed)
+  $ flutter analyze
+  No issues found!
+  $ dart fix --dry-run
+  Nothing to fix!
+  $ flutter test --timeout 60s
+  00:52 +313: All tests passed!
+  $ flutter build apk --release
+  Built build\app\outputs\flutter-apk\app-release.apk (90.7MB)
+
+  Emulator, phone (Medium_Phone_API_36.1, 1080x2400), cold boot, app
+  uninstalled, flutter run --no-enable-impeller:
+    - Wizard: United States, "TestStore". Item "4" (typed into the wrong
+      field by adb; harmless).
+    - Stock Entry > Add Row, item picked, Qty -5: "Quantity must be above
+      zero." under the field; the line reads "Conversion Factor: 1.000"
+      only (4c). Done: "Cannot save" dialog, keyboard closed, sheet kept
+      (#1). OK, Qty 20, rate 4, Done: row added; submitted.
+    - Sale of 10 at 0.00. Dashboard: Value / Quantity beside "Sales
+      Trend" for both choices at 1.0 and 1.15 (same bounds), under it for
+      both at 2.0 (#2).
+    - Text 2.0, Top Items by Quantity: "10" ran past the chart to the
+      card's edge; after the fix (hot reload) it ends inside (4b).
+    - Text 1.0: Backups dropdown spans the page (#3); Data Import notes
+      with a gap (4a).
+    - Run log: 0 Flutter exceptions; runtime errors: none.
+  Emulator, tablet (Medium_Tablet, 2560x1600 landscape), cold boot, app
+  uninstalled:
+    - Item GAUZE. Stock Entry side-sheet row, Qty -5, Done: "Cannot save",
+      sheet kept (#1).
+    - Backups dropdown spans the pane (#3).
+    - Run log: 0 Flutter exceptions.
+  Note: ESC on the phone closed the row sheet (Back discards a row, the
+  run 6 ruling); the check was redone with the keyboard open.
+
+
+7. DECISIONS
+------------
+
+  Yours:
+    1. Row Done stays enabled; a refused tap scrolls to the field and
+       shows the Save dialog (not greyed out).
+    2. Polish: Data Import gap, axis label (after confirming), Stock Qty
+       hidden for a refused Qty.
+  Made on your behalf:
+    1. Value / Quantity icons: payments_outlined and numbers.
+    2. Axis labels use distanceFromEdge 0, so the end labels sit flush
+       with the chart's edge (the 0 label also moved in slightly).
+    3. The Stock Qty line hides only for Qty <= 0, not for a typed
+       non-number.
+
+
+8. KNOWN PROBLEMS AND OPEN ITEMS
+--------------------------------
+
+  1. No real device has been tested.
+  2. Before rerunning the testers, update AGENT_BRIEF.md: Done stays
+     enabled and a refused tap shows "Cannot save"; the toggle keeps its
+     place; add 4d-4g and ravi's keyboard tap to do-not-report.
+  3. The negative-bar path is still covered by a widget test only.
+  4. Test files still hang after a failure; run with --timeout.
+  5. Unchanged from issue 14: the time picker follows the device's 12/24
+     hour setting, not the Time Format.
+
+
+9. FILES
+--------
+
+Added
+  .claude/commits/2026-12-01_23-55-48.txt      this report
+  .claude/reports/fixes/8-fix-report.txt
+
+Modified - app
+  lib/features/dashboard/ui/dashboard_charts.dart
+  lib/features/dashboard/ui/dashboard_screen.dart
+  lib/features/setup/ui/data_pages.dart
+  lib/features/setup/ui/form_kit.dart
+  lib/features/stock/ui/stock_entry_page.dart
+
+Modified - tests
+  test/features/dashboard/ui/dashboard_ui_test.dart
+  test/features/setup/ui/number_field_test.dart
+  test/features/stock/ui/stock_ui_test.dart
+
+Modified - documents and tooling
+  .claude/erpnext-planner/Plans/00-overview-and-foundation.md
+  .claude/erpnext-planner/Plans/02-stock.md
+  .claude/erpnext-planner/system-documentation.md
+  graphify-out/                                rebuilt; backup in
+                                               graphify-out/2026-12-01/
+
+Outside the repository (no git)
+  B:\Development-Projects\erpnext-planner\Plans\00-overview-and-foundation.md
+  B:\Development-Projects\erpnext-planner\Plans\02-stock.md
+
+Changed by you, not by me
+  .claude/current-user-prompt.txt, .claude/mobile-agent-summarize.txt,
+  .claude/reports/fixes/7-fix-report.txt, .claude/reports/bugs/8-bug-report.txt
+  (untracked)

@@ -195,11 +195,21 @@ class _BodyState extends ConsumerState<_Body> {
     ];
     final trend = _trendQty ? d.trendQty : d.trendValue;
     final items = _itemsQty ? d.itemsByQty : d.itemsByValue;
+    // Both segments have an icon, which the check replaces when selected, so
+    // the toggle keeps its width (bug report 8 #2).
     Widget valueOrQty(bool qty, ValueChanged<bool> set) =>
         SegmentedButton<bool>(
           segments: [
-            ButtonSegment(value: false, label: Text(l.value)),
-            ButtonSegment(value: true, label: Text(l.quantity)),
+            ButtonSegment(
+              value: false,
+              icon: const Icon(Icons.payments_outlined),
+              label: Text(l.value),
+            ),
+            ButtonSegment(
+              value: true,
+              icon: const Icon(Icons.numbers),
+              label: Text(l.quantity),
+            ),
           ],
           selected: {qty},
           onSelectionChanged: (s) => setState(() => set(s.single)),
