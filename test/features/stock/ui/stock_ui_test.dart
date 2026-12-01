@@ -92,7 +92,7 @@ void main() {
     await tester.tap(find.text('Item'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('₱ 10.00'), findsOneWidget);
+    expect(find.text('₱\u00a010.00'), findsOneWidget);
     expect(find.textContaining('8.000'), findsOneWidget);
   });
 

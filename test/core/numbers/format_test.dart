@@ -42,17 +42,20 @@ void main() {
   });
 
   group('formatCurrency', () {
-    test('symbol on the left by default', () {
-      expect(
-        formatCurrency(
-          12345.67,
-          numberFormat: '#,###.##',
-          precision: 2,
-          symbol: r'$',
-        ),
-        r'$ 12,345.67',
-      );
-    });
+    test(
+      'symbol on the left by default, held to the number by a no-break space',
+      () {
+        expect(
+          formatCurrency(
+            12345.67,
+            numberFormat: '#,###.##',
+            precision: 2,
+            symbol: r'$',
+          ),
+          '\$\u00a012,345.67',
+        );
+      },
+    );
 
     test('symbol on the right', () {
       expect(
@@ -63,7 +66,7 @@ void main() {
           symbol: r'$',
           symbolOnRight: true,
         ),
-        r'12,345.67 $',
+        '12,345.67\u00a0\$',
       );
     });
 
@@ -92,7 +95,7 @@ void main() {
           precision: 2,
           symbol: r'$',
         ),
-        r'$ -5.00',
+        '\$\u00a0-5.00',
       );
     });
   });

@@ -1,37 +1,38 @@
-Of the 3 numbered items and 5 smaller issues, 3 were real bugs (one of them in every number field), and all 3 are fixed. Two smaller issues weren't bugs but got the polish you picked; the other 3 aren't bugs. 299 of 299 tests pass (was 298), analyze is clean, and the release APK builds (90.6 MB). I checked every fix on the phone emulator (also at text size 2.0) and on the tablet, with no Flutter errors in the logs. Nothing is committed.
+I fixed bug report 5: all 3 numbered items were real bugs and are fixed. 299 of 299 tests pass (was 298), analyze is clean, the release APK builds (90.6 MB), and I checked every fix on the phone and tablet emulators with no Flutter errors. Nothing is committed.
 
-Real bugs, fixed
+┌───────┬──────────────────────────────────┬──────────────┬──────────────────────────────────────────────────────┐
+│   #   │               Item               │   Verdict    │                         Fix                          │
+├───────┼──────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│       │ Invoice detail: no Total         │              │ Total Quantity row added. List amounts now use the   │
+│ 1     │ Quantity, line amount in small   │ bug          │ totals' size, set once in the theme (your choice),   │
+│       │ text                             │              │ so every list changed                                │
+├───────┼──────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│       │ Emptied Max Discount: "Not a     │ bug, in      │ A blank field now reads as 0, as ERPNext does.       │
+│ 2     │ number"                          │ every number │ Required fields (Rate, Qty, Conversion Factor) say   │
+│       │                                  │  field       │ "This field is mandatory." instead of saving 0       │
+├───────┼──────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 3     │ Checkout refusal shown by colour │ bug          │ Error icon added beside the message                  │
+│       │  only                            │              │                                                      │
+├───────┼──────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 4a,   │ Data Import text; Store Profile  │ not bugs     │ Polished as you chose: "In the file, …" and "RUB ·   │
+│ 4b    │ shows "RUB"                      │              │ Russian Ruble"                                       │
+├───────┼──────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│       │ App bar title cut off; Data      │              │                                                      │
+│ 4c–4e │ Import button wraps at 2.0;      │ not bugs     │ Unchanged                                            │
+│       │ tablet checkout column narrow    │              │                                                      │
+└───────┴──────────────────────────────────┴──────────────┴──────────────────────────────────────────────────────┘
 
-┌─────┬──────────────────────────────────────────┬────────────────────────────────────────────────────────────────┐
-│  #  │                   Item                   │                              Fix                               │
-├─────┼──────────────────────────────────────────┼────────────────────────────────────────────────────────────────┤
-│ 1   │ Invoice detail: no Total Quantity, line  │ Total Quantity row added. Line amounts on every list now use   │
-│     │ amount in small text                     │ the totals' text size, set once in the theme (your choice)     │
-├─────┼──────────────────────────────────────────┼────────────────────────────────────────────────────────────────┤
-│ 2   │ Emptied Max Discount: "Not a number"     │ A blank number field reads as 0, as ERPNext does. Applies to   │
-│     │                                          │ every number field. Required ones (Rate, Qty, Conversion       │
-│     │                                          │ Factor) say "This field is mandatory." instead                 │
-├─────┼──────────────────────────────────────────┼────────────────────────────────────────────────────────────────┤
-│ 3   │ Checkout refusal shown by colour only    │ Error icon beside the message                                  │
-└─────┴──────────────────────────────────────────┴────────────────────────────────────────────────────────────────┘
+- Theme fix took three tries: the first version had no text size (the new test caught it). The second had no colour, so line amounts were nearly invisible on the emulator. The final version is checked on the emulator, and the test now checks the colour too.
+- Text size 2.0: I checked the invoice detail, the Dashboard Top Items table and Quick Stock Balance; they fit. The other lists with larger amount text (about a dozen) weren't opened at 2.0.
+- Hung test run: a failing test in invoices_ui_test.dart makes the later tests in that file hang instead of fail, which caused the stuck run you killed. That's still the case; running with --timeout avoids it.
+- graphify: the refresh overwrote its dated backup folder graphify-out/2026-11-30/. The older copy is in commit b13d56b; git checkout -- graphify-out/2026-11-30 restores it.
+- Reviews: Ponytail found nothing to cut. The Flutter review's only findings were the two theme problems above.
+- Docs: system documentation is at issue 12, plans 00 and 05 are updated in both copies, and graphify is refreshed.
+- Still open: no real device tested. Before the next tester run, add these fixes and "not a bug" rulings to AGENT_BRIEF.md, and correct its wording: Item Group is under Stock.
 
-Polish (not bugs, applied as you chose)
-- Store Profile shows "RUB · Russian Ruble", as the wizard does.
-- Data Import's note now starts "In the file, numbers use a dot...".
+Files are in .claude:
+- commits\2026-11-30_15-11-29.txt (session report)
+- reports\fixes\5-fix-report.txt
 
-Not bugs, unchanged
-- App bar title cut with "…": Material's standard app bar.
-- Data Import's button wraps at text size 2.0: nothing is cut off.
-- Tablet checkout's narrow payment column: its width is capped on purpose.
-
-Reviews: the Ponytail review found nothing to cut. The Flutter review (analyze, dart fix, a read of the diff, the tests and the emulator) found two problems in my own theme fix, both fixed before finishing: the first version had no text size (the new test caught it), and the second had no colour, so the amount drew almost invisible on the emulator. The test now checks the colour too.
-
-Still open:
-- No real device has been tested.
-- Before rerunning the testers, add these fixes and the "not a bug" decisions to AGENT_BRIEF.md (and fix its wording: Item Group is under Stock).
-- graphify overwrote its backup folder graphify-out/2026-11-30/ with today's pre-fix graph. The older copy is in commit b13d56b.
-
-The system documentation is updated to issue 12, plans 00 and 05 are updated in both copies, and graphify is refreshed.
-
-Files are in .claude\commits:
-- 2026-11-30_15-11-29.txt (session report)
+# note
+already commmited

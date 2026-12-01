@@ -1,7 +1,7 @@
 RX MERCHANT - MOBILE AGENT TESTERS: SESSION SUMMARY
 ====================================================
 
-Date:        2026-11-28 (runs 1-2), 2026-11-29 (run 3), 2026-11-30 (runs 4-5)
+Date:        2026-11-28 (runs 1-2), 2026-11-29 (run 3), 2026-11-30 (runs 4-6)
 App repo:    haroisded/Rx-Merchant (public; Flutter, Android only;
              app id com.rx_merchant.rx_merchant)
 Testers:     haroisded/rx-merchant-testers (public, made from the template
@@ -12,6 +12,7 @@ Runs:        46109145751 (first run, before the fixes)
              46267025976 (third run, on the fixed build a70c57d)
              46335005402 (fourth run, on the fixed build 41e934a)
              46343080101 (fifth run, on the fixed build b13d56b)
+             46375764463 (sixth run, on the fixed build 3655bf4)
 
 
 1. WHAT THE TESTERS ARE
@@ -635,41 +636,205 @@ Scores:
   0,00 after -50 (mehmet).
 
 
-16. FILES
+16. FIXES IN RX MERCHANT (done between runs 5 and 6, commit 3655bf4)
+--------------------------------------------------------------------
+From .claude/reports/fixes/5-fix-report.txt and
+.claude/commits/2026-11-30_15-11-29.txt (299 of 299 tests pass;
+analyze clean; checked on phone and tablet emulators):
+  #1a Invoice detail shows Total Quantity above the totals (screen only;
+      the printed receipt is unchanged, INV-R18).
+  #1b Theme: list trailing text (line amounts) at bodyMedium on every
+      list, in the theme's text colour (your choice: theme-wide).
+  #2  Formats.parse reads a blank field as 0 (ERPNext flt), so an emptied
+      optional number field (Max Discount, POS dialogs) is no longer
+      refused. NumberField(mandatory): Conversion Factor, Stock Entry Qty
+      and Item Price Rate refuse a blank ("This field is mandatory.").
+  #3  Checkout refusal message has an error icon.
+  4a  Data Import notes: "In the file, numbers use a dot ..." (polish).
+  4b  Store Profile Default Currency reads "RUB · Russian Ruble" (polish).
+  Ruled not bugs: app bar title truncation (Material 3, D-94); Data
+  Import button wraps at 2.0; tablet checkout column capped at 560 dp
+  (D-81).
+
+
+17. TESTERS UPDATED FOR RUN 6
+-----------------------------
+Commit 167fe10 in the testers repo: "Retest the fixed build (3655bf4):
+new regression checks, known behaviour, goals".
+
+17.1 AGENT_BRIEF.md
+  - Known behaviour added: app bar titles end in "…" at any size; Data
+    Import buttons wrap at large text; tablet checkout column 560 dp;
+    Data Import file format fixed; blank optional number = 0 (POS
+    dialogs apply 0 while retyping); no Total Quantity on the printed
+    receipt; selected cart line amount takes the selection colour; Item
+    Group is under Stock (brief wording fixed); Welcome Language lists
+    English only.
+  - Regression checks replaced with #1a, #1b (every list at 2.0), #2
+    (blank optional = 0; mandatory Rate / Qty / Conversion Factor), #3,
+    4b, 4a. The b13d56b checks moved into the "report only if BROKEN"
+    line.
+
+17.2 personas.json: all 10 goals rewritten (devices unchanged):
+      anna    UK, 1.3; invoice detail Total Quantity and line size;
+              Store Profile "GBP · ..."
+      malik   US, dark; refusal icon; Cash 0 -> sale; invoice detail
+      layla   Egypt; invoice detail (E£ line size); return form
+      kenji   Japan; sales of 3 and 2, return 1; detail of the invoice and
+              the return; Dashboard
+      grace   2.0; every list with amounts; refusal icon readable
+      lucia   Spain tablet; refusal icon; invoice beside the list; "EUR ·
+              Euro"; Stock > Item Group one Back
+      ravi    small phone; Stock Entry Qty blank -> mandatory; sale;
+              invoice detail
+      olga    Russia; "RUB · Russian Ruble"; Data Import "In the file";
+              every Setup page
+      felipe  Brazil, deuteranopia; refusal icon; invoice detail; GP
+      mehmet  Turkey; blank Max Discount = 0; blank Rate / Conversion
+              Factor mandatory; blank opening Cash = 0; bad numbers
+
+
+18. SIXTH RUN: 46375764463 (fixed build 3655bf4)
+------------------------------------------------
+Build (checked out 3655bf4) and all 10 jobs: success. Every agent
+finished; no usage-limit stops. Cost about $4.60 ($0.33 to $0.57 each;
+longer runs, 37 to 64 turns). Average score 7.0/10 (runs 1-5: 5.8, 6.4,
+7.2, 7.3, 7.2). felipe, layla and malik found no new bug.
+
+Scores:
+  anna 7, felipe 8, grace 6, kenji 7, layla 7,
+  lucia 7.5, malik 8, mehmet 7, olga 7, ravi 6
+
+18.1 Regression checks: every 3655bf4 fix holds. Nothing BROKEN.
+  - #1a Total Quantity above the totals on the invoice detail: holds
+    (anna 20-21, felipe 20, grace 26, kenji 22, layla 20, lucia 25 on the
+    tablet, malik 26, ravi 34). The return invoice reads -1 (kenji 28);
+    the return form -3, then -1 (kenji 24, 25).
+  - #1b Line amounts at body size: cart, order summary and invoice
+    detail (every tester who sold); Stock > Item list and Item Price at
+    2.0 (grace 29, 30); Stock list (lucia 28, ravi 27). Dashboard tables
+    at 2.0 "not confirmable" (grace 35, 36): the Item-wise Sales table
+    itself is cut off (18.2 #1), not the theme fix.
+  - #2 Blank Max Discount: no error, saves, reads 0 (mehmet 17-19).
+    Mandatory when blank: Item Price Rate (mehmet 29, 30), Conversion
+    Factor (mehmet 23, 24), Stock Entry Qty (ravi 17). A cleared opening
+    Cash stays blank on screen (mehmet 33): known, it applies 0.
+  - #3 Error icon on the checkout refusal: holds (felipe 15 with
+    deuteranopia, grace 20, lucia 20, malik 20 in dark mode).
+  - 4b Store Profile "code · name": GBP · Pound Sterling (anna 23, 24),
+    JPY · Yen (kenji 36), EGP · Egyptian Pound (layla 25), EUR · Euro
+    (lucia 27), RUB · Russian Ruble (olga 08). Not on Global Defaults
+    (18.2 #5).
+  - 4a Data Import "In the file, numbers use a dot ...": holds (olga 31).
+  - Earlier fixes: Quantity axis "0 1 2 3 4", no repeated label (kenji
+    32); cash + card refused and Cash 0 completes (felipe 15-18, grace
+    20-25, lucia 20-23, malik 20-24); one Back arrow on Stock > Item Group
+    (lucia 31); Total Quantity in the cart, order summary and return form;
+    Setup keeps its place (olga 18, 30); bad numbers abc-5, 1e12, 500, -5,
+    zero Valuation Rate (mehmet 08-16); Unsaved changes (mehmet 31);
+    formats (UK, US, Brazil, Spain, Japan, Russia); pad sheet; Complete
+    Order / Print Receipt / New Order on screen; radio icon; Gross Profit
+    below 100% (felipe 49,9%, lucia 65,0%, malik 50.0%, layla); "Add your
+    first item": hold.
+  - Not reached: the negative-bar path (still a widget test only).
+
+18.2 New problems, ranked (checked against the screenshots)
+  1. Dashboard > Item-wise Sales table: the Invoice column is too narrow.
+     At 1.0 numbers end in "ACC-SINV-2026-000…", so two sales look the
+     same (kenji 34). At 2.0 the row height is fixed, so the wrapped
+     invoice number and the headers are cut in half, the amounts are off
+     screen and the Total row sits at the bottom of the page (grace 35,
+     36). Testers: kenji, grace. Confirmed: kenji 34, grace 35.
+  2. The checkout refusal at text 2.0 runs behind the pinned Complete
+     Order; it is complete only after scrolling (grace 20, 21). The icon
+     holds. Tester: grace. Confirmed: grace 20.
+  3. Stock Entry row sheet on a small phone: Done is below the fold (the
+     sheet ends under the tab bar); Back closes the sheet and drops the
+     filled row with no prompt; scrim and "Dismiss" taps do not close it.
+     Tester: ravi. Confirmed: ravi 18 (no Done), 22 (row gone). Related:
+     an open, invalid extra-unit sheet is dropped silently when another
+     tab is tapped (mehmet 25, 26). Decide: should row sheets get the
+     "Unsaved changes" guard?
+  4. Return confirmation (Invoices > an invoice > Return > Submit) is the
+     Register's receipt screen, with Print Receipt and New Order, while
+     the Invoices tab stays selected. Tester: kenji. Confirmed: kenji 28.
+  5. Setup > Global Defaults > Default Currency still shows the bare
+     code "RUB", and the read-only field looks like an input; 4b reached
+     Store Profile only. Tester: olga. Confirmed: olga 11.
+  6. Tablet invoice detail: the Items table ends at about 75% of the
+     pane, so its Amount column does not line up with the totals. Tester:
+     lucia. Confirmed: lucia 25.
+  7. Smaller issues (from the reports, not checked):
+     - Naming Series help text: the dotted tokens (.YYYY. ...) run into
+       the sentence dots, and "five digits when left out" is unclear. The
+       Update Series block has a "Prefix" dropdown with no label and an
+       empty Current Value (olga 34).
+     - Data Import notes break "YYYY-" / "MM-DD" over two lines (olga 31).
+     - Invoices list at 1.3: "£" and "3.00" on different lines (anna 19).
+       The invoice number wraps to leave a lone "1" (anna 20, grace 26):
+       text reflow (known), but a no-break space would keep the symbol
+       with its amount.
+     - Tax template "Try it" heading not explained (olga 21).
+     - Mixed capitalisation: "Hide images" beside "Hide unavailable Items"
+       (olga 13, 15, 29). Probably ERPNext labels (C-11).
+     - Dashboard at 2.0: the Payment Modes label "Credit …" (grace 34);
+       the Sales Trend title wraps (grace 33; known).
+     - No clear key on the number pad (malik 16-19).
+     - Amount in words: "Centavo" / "Cent" in the singular (felipe 20,
+       lucia 25). ERPNext's money_in_words does the same, so it is
+       probably by design.
+     - Stock Entry row Qty starts at 1.000 (ravi 15). ERPNext default.
+     - Wizard: Store Name is required (malik); "Sales Taxes and Charges
+       Template" is jargon (ravi). By design (mandatory field; C-11).
+  Re-reported known behaviour (ignore): "Dashboard" wrap at 1.3 (anna:
+  now about the mid-word break), unnamed text fields (anna, kenji, layla,
+  lucia, mehmet, olga), English only / no RTL (layla), form shift on
+  keyboard close (lucia), DEBUG ribbon over Save (olga; debug build).
+
+
+19. FILES
 ---------
 Testers repo (B:\Development-Projects\rx-merchant-testers):
   .github/workflows/agent-testers.yml  defaults (section 2.4)
-  personas.json                        goals (2.5, 5.2, 8.2, 11.2, 14.2)
+  personas.json                        goals (2.5, 5.2, 8.2, 11.2, 14.2,
+                                       17.2)
   AGENT_BRIEF.md                       app brief, known behaviour,
-                                       regression checks (14.1)
+                                       regression checks (17.1)
   runs/46109145751/                    first run results (decrypted)
   runs/46126845542/                    second run results (decrypted)
   runs/46267025976/                    third run results (decrypted)
   runs/46335005402/                    fourth run results (decrypted)
   runs/46343080101/                    fifth run results (decrypted)
+  runs/46375764463/                    sixth run results (decrypted)
     <persona>/results/<persona>/       NN.png, report.md, findings.json
 Rx Merchant: no app code was changed by this testers session. The fixes
-(435e170, a70c57d, 41e934a, b13d56b) were made in separate developer
-sessions.
+(435e170, a70c57d, 41e934a, b13d56b, 3655bf4) were made in separate
+developer sessions.
 
 
-17. NEXT STEPS
+20. NEXT STEPS
 --------------
-  1. Fix 15.2 #1 (invoice detail: Total Quantity line, line amount
-     size).
-  2. Fix 15.2 #2 (blank optional number field refused); check every
-     optional number field.
-  3. Decide 15.2 #3 (icon on the checkout refusal message) and the
-     smaller issues (Store Profile currency name, Data Import help
-     wording).
-  4. Check the negative-bar path by hand: a return on another day than
+  1. Fix 18.2 #1 (Item-wise Sales table: Invoice column width, row
+     height at large text, Total row position).
+  2. Fix 18.2 #2 (at 2.0 the checkout refusal must not sit behind
+     Complete Order).
+  3. Decide 18.2 #3 (Stock Entry / unit row sheets: Done reachable on a
+     small phone; guard a filled row against Back and tab switches?).
+  4. Decide 18.2 #4 (return confirmation: Register receipt screen under
+     the Invoices tab).
+  5. Fix 18.2 #5 (Global Defaults "code · name") and #6 (tablet Items
+     table width); triage the smaller issues (Naming Series wording, the
+     Data Import date break, the no-break space after the currency
+     symbol).
+  6. Check the negative-bar path by hand: a return on another day than
      its sale.
-  5. Push, then rerun the testers:
+  7. Push, then rerun the testers:
        cd /b/Development-Projects/rx-merchant-testers
        gh workflow run agent-testers.yml
      then collect:
        bash scripts/collect.sh <run id>
      Before rerunning, update AGENT_BRIEF.md "Regression checks" with
-     the new fixes, the "Known behaviour" list with any new decisions,
-     and fix the brief's wording: Item Group is under Stock.
-  6. Optional: delete the unused SOURCE_REPO_TOKEN secret.
+     the new fixes and the "Known behaviour" list with any new decisions
+     (e.g. the singular "Centavo" / "Cent" in words, Stock Entry Qty
+     default 1).
+  8. Optional: delete the unused SOURCE_REPO_TOKEN secret.

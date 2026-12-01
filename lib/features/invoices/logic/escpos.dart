@@ -18,10 +18,10 @@ List<int> _align(bool center) => [0x1B, 0x61, center ? 1 : 0];
 List<int> _bold(bool on) => [0x1B, 0x45, on ? 1 : 0];
 
 /// D-68: what the printer's basic character set can print. The currency
-/// [symbol] becomes the currency [code], `×` becomes `x`; any other
-/// character outside printable ASCII becomes `?`.
+/// [symbol] becomes the currency [code], `×` becomes `x`, a no-break space a
+/// space; any other character outside printable ASCII becomes `?`.
 String printable(String text, {String? symbol, String? code}) {
-  var s = text.replaceAll('×', 'x');
+  var s = text.replaceAll('×', 'x').replaceAll('\u00a0', ' ');
   if (symbol != null && symbol.isNotEmpty && code != null && !_ascii(symbol)) {
     s = s.replaceAll(symbol, code);
   }

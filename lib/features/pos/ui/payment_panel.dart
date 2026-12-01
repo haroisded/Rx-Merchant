@@ -163,9 +163,11 @@ class _PaymentPanelState extends ConsumerState<PaymentPanel> {
                           onPressed: widget.onBack,
                           icon: const Icon(Icons.arrow_back),
                         ),
-                      Text(
-                        l.checkout,
-                        style: Theme.of(context).textTheme.titleLarge,
+                      Flexible(
+                        child: Text(
+                          l.checkout,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
                       ),
                     ],
                   ),
@@ -211,24 +213,6 @@ class _PaymentPanelState extends ConsumerState<PaymentPanel> {
                     )
                   else
                     TotalRow(l.toBePaid, formats.money(due > 0 ? due : 0)),
-                  // An icon, not only the colour, marks the refusal.
-                  if (paid.nonCashOver)
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.sm),
-                      child: Row(
-                        spacing: AppSpacing.sm,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(Icons.error_outline, color: scheme.error),
-                          Expanded(
-                            child: Text(
-                              l.refusedNonCashOverpaid,
-                              style: TextStyle(color: scheme.error),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                 ],
               ),
             ),
@@ -239,22 +223,51 @@ class _PaymentPanelState extends ConsumerState<PaymentPanel> {
                 AppSpacing.md,
                 AppSpacing.md,
               ),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: paid.short || paid.nonCashOver
-                      ? null
-                      : () async {
-                          Submitted? done;
-                          final ok = await attempt(context, () async {
-                            done = await ref
-                                .read(cartProvider.notifier)
-                                .submit();
-                          });
-                          if (ok && done != null) widget.onDone(done!);
-                        },
-                  child: Text(l.completeOrder),
-                ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Beside the button it disables, so it is never scrolled
+                  // away (bug report 6 #2), in at most a third of the screen (a
+                  // longer one scrolls); an icon, not only the colour,
+                  // marks it.
+                  if (paid.nonCashOver)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: MediaQuery.sizeOf(context).height / 3,
+                      ),
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                        child: Row(
+                          spacing: AppSpacing.sm,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(Icons.error_outline, color: scheme.error),
+                            Expanded(
+                              child: Text(
+                                l.refusedNonCashOverpaid,
+                                style: TextStyle(color: scheme.error),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  FilledButton(
+                    onPressed: paid.short || paid.nonCashOver
+                        ? null
+                        : () async {
+                            Submitted? done;
+                            final ok = await attempt(context, () async {
+                              done = await ref
+                                  .read(cartProvider.notifier)
+                                  .submit();
+                            });
+                            if (ok && done != null) widget.onDone(done!);
+                          },
+                    child: Text(l.completeOrder),
+                  ),
+                ],
               ),
             ),
           ],

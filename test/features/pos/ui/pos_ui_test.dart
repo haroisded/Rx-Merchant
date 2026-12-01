@@ -81,7 +81,7 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await settle(tester);
     expect(find.text('Total Quantity: 1.000'), findsOneWidget);
-    expect(find.text('Grand Total: ₱ 25.00'), findsOneWidget);
+    expect(find.text('Grand Total: ₱\u00a025.00'), findsOneWidget);
 
     await tester.tap(find.text('Total Quantity: 1.000'));
     await settle(tester);
@@ -143,12 +143,59 @@ void main() {
     }
 
     await type('5');
-    expect(find.text('₱ 5.00'), findsOneWidget);
+    expect(find.text('₱\u00a05.00'), findsOneWidget);
     await type('25');
     await tester.tap(find.text('Complete Order'));
     await settle(tester);
     expect(find.text('Print Receipt').hitTestable(), findsOneWidget);
     expect(find.text('New Order').hitTestable(), findsOneWidget);
+  });
+
+  // Bug report 6 #2: at text size 2.0 the refusal ran behind the pinned
+  // Complete Order and could be read only after scrolling.
+  testWidgets('at text size 2.0 the cash and card refusal sits above '
+      'Complete Order, on screen', (tester) async {
+    // Tall: the test font's letters are about twice as wide as Roboto's.
+    await pumpPos(tester, height: 1800);
+    await tester.ensureVisible(find.text('Open'));
+    await settle(tester);
+    await tester.tap(find.text('Open'));
+    await settle(tester);
+    await tester.enterText(find.byType(SearchBar), '4800');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await settle(tester);
+    await tester.tap(find.text('Total Quantity: 1.000'));
+    await settle(tester);
+    await tester.tap(find.text('Checkout'));
+    await settle(tester);
+    // Cash starts at 25.00; Credit Card 25.00 as well covers the sale twice.
+    await tester.tap(find.text('Credit Card'));
+    await settle(tester);
+    for (final k in ['2', '5']) {
+      await tester.tap(find.text(k).hitTestable());
+    }
+    await tester.tap(find.text('OK'));
+    await settle(tester);
+
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await settle(tester);
+    final refusal = find.textContaining('Change is given in cash only');
+    final complete = find.widgetWithText(FilledButton, 'Complete Order');
+    expect(refusal.hitTestable(), findsOneWidget);
+    expect(tester.widget<FilledButton>(complete).onPressed, isNull);
+    expect(tester.getTopLeft(refusal).dy, greaterThanOrEqualTo(0));
+    expect(
+      tester.getBottomLeft(refusal).dy,
+      lessThanOrEqualTo(tester.getTopLeft(complete).dy),
+    );
+
+    // A small phone: no overflow; the message starts on screen and scrolls
+    // in at most half the panel.
+    tester.view.physicalSize = const Size(360, 640);
+    await settle(tester);
+    expect(find.byIcon(Icons.error_outline).hitTestable(), findsOneWidget);
+    expect(complete.hitTestable(), findsOneWidget);
   });
 
   testWidgets('a tablet shows selector, cart and number pad side by side', (
@@ -164,7 +211,7 @@ void main() {
 
     await tester.tap(find.text('SOAP'));
     await settle(tester);
-    expect(find.text('₱ 25.00'), findsWidgets);
+    expect(find.text('₱\u00a025.00'), findsWidgets);
     expect(find.text('Total Quantity'), findsOneWidget);
   });
 
@@ -176,7 +223,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('SOAP'));
     await settle(tester);
-    final cartLine = find.text('1.000 × ₱ 25.00');
+    final cartLine = find.text('1.000 × ₱\u00a025.00');
     final cartLeft = tester.getTopLeft(cartLine).dx;
     await tester.tap(cartLine);
     await settle(tester);

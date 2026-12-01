@@ -205,7 +205,7 @@ One `ThemeData` built from `ColorScheme.fromSeed`, light and dark. Colours alway
 | List view with filters | `SearchBar`, `FilterChip`s, `ListView` of `ListTile`; `DataTable` in the wide layout |
 | Form view | Scrolling form of sections; `TextFormField` (outlined), `DropdownMenu`, `SwitchListTile`, `CheckboxListTile`, `SegmentedButton`, `showDatePicker`, `showTimePicker` |
 | Link field (pick a master) | `SearchAnchor` with a list of matches and a "Create new" entry |
-| Child table | A list of rows inside the form; tapping a row opens the row editor (bottom sheet on phones, side sheet on tablets), as the pencil icon does in ERPNext |
+| Child table | A list of rows inside the form; tapping a row opens the row editor (bottom sheet on phones, side sheet on tablets), as the pencil icon does in ERPNext. Delete and Done stay below the fields, always on screen; the phone sheet covers the tab bar. Back or a tap outside closes it without keeping the row |
 | Tree view | Nested `ExpansionTile`s |
 | Status indicator | `Chip`: Draft `secondaryContainer`, Submitted / Paid `primaryContainer`, Return / Credit Note Issued `surfaceContainerHighest`, Cancelled `errorContainer` |
 | Primary action (Save, Submit) | `FilledButton` in the app bar or a bottom bar |
@@ -214,7 +214,7 @@ One `ThemeData` built from `ColorScheme.fromSeed`, light and dark. Colours alway
 | Message | `SnackBar`; blocking validation errors in an `AlertDialog` listing each problem |
 | Mandatory field | Label ends with `*`; error text under the field |
 | Number field | Typed in the Number Format; left blank it reads as 0, as ERPNext's `flt()` does; a mandatory one left blank is refused |
-| Report | Filter bar plus `DataTable` (horizontal scroll on phones) with a CSV export action |
+| Report | Filter bar plus a table (horizontal scroll on phones, first column pinned) with a CSV export action. Each column is as wide as its widest text (first column at most 40% of the table); rows hold two lines of text at the device text size |
 
 ### 7.2 Responsive rules
 

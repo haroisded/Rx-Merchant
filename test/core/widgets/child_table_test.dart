@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rx_merchant/core/widgets/child_table.dart';
+import 'package:rx_merchant/features/setup/ui/form_kit.dart';
 
 import 'pump.dart';
 
@@ -56,6 +57,53 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('EDITING NEW'), findsOneWidget);
+  });
+
+  // Bug report 6 #3: on a small phone the sheet ended at the tab bar, Done
+  // was below the fold, and a tab tap dropped the open sheet.
+  testWidgets('compact: the sheet covers the tab bar and Done needs no '
+      'scrolling', (tester) async {
+    await pumpInApp(
+      tester,
+      width: 360,
+      height: 640,
+      Scaffold(
+        // The destination's own navigator, as in the app's shell.
+        body: Navigator(
+          onGenerateRoute: (_) => MaterialPageRoute(
+            builder: (_) => Scaffold(
+              body: ChildTable<String>(
+                rows: const ['Row A'],
+                rowBuilder: (context, row) => ListTile(title: Text(row)),
+                editorBuilder: (context, row) => RowEditorBody(
+                  title: 'Row 1',
+                  onDone: () {},
+                  children: [
+                    for (var i = 0; i < 12; i++)
+                      TextField(
+                        decoration: InputDecoration(labelText: 'Field $i'),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        bottomNavigationBar: NavigationBar(
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.home), label: 'One'),
+            NavigationDestination(icon: Icon(Icons.settings), label: 'Two'),
+          ],
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Row A'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Done').hitTestable(), findsOneWidget);
+    expect(find.text('Field 11').hitTestable(), findsNothing);
+    expect(find.text('Two').hitTestable(), findsNothing);
   });
 
   testWidgets('read-only hides Add Row but rows still open', (tester) async {

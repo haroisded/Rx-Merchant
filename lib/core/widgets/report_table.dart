@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:csv/csv.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,8 +20,7 @@ String toCsv(
 ]) => csv.encode([...preamble, columns, ...rows]);
 
 const double _rowHeight = 48;
-const double _firstWidth = 160;
-const double _width = 128;
+const double _minWidth = 72;
 
 /// A report (00-overview, section 7.1): a filter bar, a table, a totals row
 /// and a CSV export action.
@@ -28,10 +28,11 @@ const double _width = 128;
 /// Each row holds one value per column; values beyond the last column are
 /// carried for [onRowTap] and are neither shown nor exported. Rows are built
 /// as they scroll into view, so thousands stay smooth. The first column stays
-/// put while the others scroll sideways. Columns whose values are all
-/// numbers are right-aligned. [cell] gives the text shown for a value (the
-/// export keeps the raw value). Needs a bounded height, e.g. the body of a
-/// Scaffold.
+/// put while the others scroll sideways. Each column is as wide as its
+/// widest text and rows grow with the text size (bug report 6 #1). Columns
+/// whose values are all numbers are right-aligned. [cell] gives the text
+/// shown for a value (the export keeps the raw value). Needs a bounded
+/// height, e.g. the body of a Scaffold.
 class ReportTable extends StatefulWidget {
   const ReportTable({
     super.key,
@@ -117,64 +118,134 @@ class _ReportTableState extends State<ReportTable> {
   String _text(int column, Object? value) =>
       widget.cell?.call(column, value) ?? value?.toString() ?? '';
 
+  /// [text] laid out on one line in the cells' style merged with [style], at
+  /// the device text size; the caller disposes it.
+  TextPainter _painter(BuildContext context, String text, TextStyle? style) =>
+      TextPainter(
+        text: TextSpan(
+          text: text,
+          style: DefaultTextStyle.of(context).style.merge(style),
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+
+  /// The width that shows [column] on one line (header, cells and totals,
+  /// at the device text size), at least [_minWidth] and at most [cap].
+  // ponytail: measures the longest text by characters, on every build; cache
+  // per rows if a large report rebuilds often.
+  double _fit(BuildContext context, int column, TextStyle? header, double cap) {
+    double width(String text, TextStyle? style) {
+      final painter = _painter(context, text, style);
+      final w = painter.width;
+      painter.dispose();
+      return w;
+    }
+
+    final longest = widget.rows
+        .map((r) => _text(column, r[column]))
+        .fold('', (a, b) => b.length > a.length ? b : a);
+    final totals = widget.totals;
+    final w = [
+      width(widget.columns[column], header),
+      width(longest, null),
+      if (totals != null) width(_text(column, totals[column]), header),
+    ].reduce(math.max);
+    return (w + 2 * AppSpacing.sm + 1).clamp(
+      _minWidth,
+      math.max(_minWidth, cap),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final columns = widget.columns;
     final numeric = [for (var i = 0; i < columns.length; i++) _isNumeric(i)];
-    final restWidth = _width * (columns.length - 1);
     final header = theme.textTheme.titleSmall;
+    // Room for the two lines a cell wraps to, at the device text size. Not a
+    // scaled 48: Android grows large sizes less than small ones.
+    final line = _painter(context, 'X', header);
+    final rowHeight = math.max(_rowHeight, 2 * line.height + AppSpacing.sm);
+    line.dispose();
     final divider = BorderSide(color: theme.colorScheme.outlineVariant);
 
-    Widget cellBox(int column, String text, {TextStyle? style}) => Container(
-      width: column == 0 ? _firstWidth : _width,
-      height: _rowHeight,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-      alignment: numeric[column]
-          ? AlignmentDirectional.centerEnd
-          : AlignmentDirectional.centerStart,
-      decoration: BoxDecoration(border: Border(bottom: divider)),
-      child: Text(
-        text,
-        style: style,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-      ),
-    );
+    // The pinned first column takes at most 40% of the table, any other
+    // column at most what is left beside it.
+    Widget table(double tableWidth) {
+      final first = _fit(context, 0, header, tableWidth * 0.4);
+      final widths = [
+        first,
+        for (var c = 1; c < columns.length; c++)
+          _fit(context, c, header, tableWidth - first - 1),
+      ];
+      final restWidth = widths.skip(1).fold(0.0, (s, w) => s + w);
 
-    Widget line(List<Object?> row, {required bool first, TextStyle? style}) =>
-        Row(
-          children: [
-            for (var c = first ? 0 : 1; c < (first ? 1 : columns.length); c++)
-              cellBox(c, _text(c, row[c]), style: style),
-          ],
-        );
-
-    Widget rows({required bool first}) => ListView.builder(
-      controller: first ? _pinned : _body,
-      itemExtent: _rowHeight,
-      itemCount: widget.rows.length,
-      itemBuilder: (context, i) => InkWell(
-        onTap: widget.onRowTap == null
-            ? null
-            : () => widget.onRowTap!(widget.rows[i]),
-        child: line(widget.rows[i], first: first),
-      ),
-    );
-
-    Widget part({required bool first}) => Column(
-      children: [
-        Row(
-          children: [
-            for (var c = first ? 0 : 1; c < (first ? 1 : columns.length); c++)
-              cellBox(c, columns[c], style: header),
-          ],
+      Widget cellBox(int column, String text, {TextStyle? style}) => Container(
+        width: widths[column],
+        height: rowHeight,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        alignment: numeric[column]
+            ? AlignmentDirectional.centerEnd
+            : AlignmentDirectional.centerStart,
+        decoration: BoxDecoration(border: Border(bottom: divider)),
+        child: Text(
+          text,
+          style: style,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
         ),
-        Expanded(child: rows(first: first)),
-        if (widget.totals case final totals?)
-          line(totals, first: first, style: header),
-      ],
-    );
+      );
+
+      Widget line(List<Object?> row, {required bool first, TextStyle? style}) =>
+          Row(
+            children: [
+              for (var c = first ? 0 : 1; c < (first ? 1 : columns.length); c++)
+                cellBox(c, _text(c, row[c]), style: style),
+            ],
+          );
+
+      Widget rows({required bool first}) => ListView.builder(
+        controller: first ? _pinned : _body,
+        itemExtent: rowHeight,
+        itemCount: widget.rows.length,
+        itemBuilder: (context, i) => InkWell(
+          onTap: widget.onRowTap == null
+              ? null
+              : () => widget.onRowTap!(widget.rows[i]),
+          child: line(widget.rows[i], first: first),
+        ),
+      );
+
+      Widget part({required bool first}) => Column(
+        children: [
+          Row(
+            children: [
+              for (var c = first ? 0 : 1; c < (first ? 1 : columns.length); c++)
+                cellBox(c, columns[c], style: header),
+            ],
+          ),
+          Expanded(child: rows(first: first)),
+          if (widget.totals case final totals?)
+            line(totals, first: first, style: header),
+        ],
+      );
+
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(width: first, child: part(first: true)),
+          VerticalDivider(width: 1, color: theme.colorScheme.outlineVariant),
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(width: restWidth, child: part(first: false)),
+            ),
+          ),
+        ],
+      );
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -198,25 +269,7 @@ class _ReportTableState extends State<ReportTable> {
         Expanded(
           child: widget.rows.isEmpty && widget.emptyText != null
               ? Center(child: Text(widget.emptyText!))
-              : Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(width: _firstWidth, child: part(first: true)),
-                    VerticalDivider(
-                      width: 1,
-                      color: theme.colorScheme.outlineVariant,
-                    ),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: SizedBox(
-                          width: restWidth,
-                          child: part(first: false),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+              : LayoutBuilder(builder: (_, box) => table(box.maxWidth)),
         ),
       ],
     );

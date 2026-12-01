@@ -1,0 +1,339 @@
+RX MERCHANT - SESSION REPORT
+============================
+
+Written:      2026-12-01 13:58 (+08:00)
+Branch:       main
+Based on:     3655bf4 "RX MERCHANT - SESSION REPORT" (issue 12, bug report 5)
+Committed:    nothing. Every change below is in the working tree, for you to commit.
+Covers:       the request in .claude/current-user-prompt.txt: fix only
+              .claude/reports/bugs/6-bug-report.txt (AI tester run 46375764463,
+              build 3655bf4, with .claude/mobile-agent-summarize.txt section
+              18.2), after confirming that each item is really a bug; then the
+              wrap-up the CLAUDE file asks for (Flutter and Ponytail reviews,
+              Ponytail fixes, this report, the system documentation).
+              The session was interrupted once while a test was running and
+              resumed on 2026-12-01.
+
+
+1. SUGGESTED COMMIT MESSAGE
+---------------------------
+
+Fix bug report 6: report columns, checkout refusal, row sheets, tablet items
+
+- ReportTable: each column as wide as its widest text (device text size;
+  first column at most 40% of the table), rows hold two lines of scaled
+  text; Item-wise Sales shows whole invoice numbers
+- Checkout refusal moved beside Complete Order (at most a third of the
+  screen); Checkout heading Flexible
+- showRowEditor: phone bottom sheet on the root navigator (over the tab
+  bar) with a bottom SafeArea; RowEditorBody pins Delete and Done below
+  the scrolling fields
+- Tablet invoice detail: the item table spans the pane, Amount under the
+  totals
+- Polish: Global Defaults "code · name"; no-break space between currency
+  symbol and amount (printable maps it to a space); Data Import date with
+  non-breaking hyphens; Naming Series help reworded
+- Plan 00 §7.1 (Child table, Report), both copies; system documentation
+  issue 13; graphify refreshed
+- Tests: 299 -> 303
+
+
+2. RESULT IN SHORT
+------------------
+
+6 numbered items + 6 smaller issues checked. 5 real bugs (#1, #2, #3a,
+#3b, #6), all fixed. #3c and #4 were decisions; you chose to keep both as
+they are. #5 and 3 smaller issues were not bugs but were polished, as you
+chose. The other 4 smaller issues are not bugs and are unchanged.
+
+  dart format (check)           133 files, 0 changed
+  flutter analyze               No issues found
+  dart fix --dry-run            Nothing to fix
+  flutter test                  303 of 303 pass (was 299)
+  flutter build apk --release   builds, 90.6 MB
+  Phone emulator                every phone fix checked, at 1.0, 1.3 and
+                                2.0 where it matters; no Flutter errors
+  Tablet emulator               item table width, side sheet; no Flutter
+                                errors
+
+Not done, stated plainly:
+  - No real device was used.
+  - The testers' AGENT_BRIEF.md is not updated (that is the testers repo,
+    outside this request).
+  - Only Item-wise Sales was opened on the emulator among the reports that
+    use ReportTable; the other reports (Sales Analytics, Gross Profit, the
+    stock reports) get the same change and pass their widget tests.
+
+
+3. TRIAGE (CONFIRMED BEFORE FIXING)
+-----------------------------------
+
+  #   Item                                   Verdict    Evidence
+  1   Item-wise Sales: invoice cut at 1.0;   BUG        kenji 34, grace 35;
+      rows cut at 2.0                                   ReportTable had fixed 160/128dp
+                                                        columns and fixed 48dp rows.
+                                                        Amounts off screen and the
+                                                        pinned Total row: by design
+                                                        (sideways scroll, totals row)
+  2   Checkout refusal behind Complete       BUG        grace 20; the message was the
+      Order at 2.0                                      last item of the scrolling list
+  3a  Row sheet ends at the tab bar; a tab   BUG        ravi 18, mehmet 25-26; the phone
+      tap drops an open sheet                           sheet opened on the branch
+                                                        navigator (the tablet side sheet
+                                                        already used the root one)
+  3b  Done below the fold                    BUG        ravi 18; Done scrolled with the
+                                                        fields
+  3c  Back drops a filled row; scrim tap     decision / Material's dismiss = cancel.
+      does nothing                           not a bug  You chose: keep. The sheet fills
+                                                        the screen, so no scrim shows
+  4   Return ends on the Register-style      not a bug  INV-R9 and ERPNext's POS.
+      summary under Invoices                            You chose: keep
+  5   Global Defaults shows "RUB"            not a bug  ERPNext shows the code; polished
+                                                        like 4b (your choice)
+  6   Tablet item table narrower than the    BUG        lucia 25; DataTable sized to its
+      pane                                              content in a sideways scroll
+  7a  Naming Series help text; Prefix        not a bug  Prefix is labelled; Current Value
+      field                                             fills once a prefix is chosen.
+                                                        Help reworded (your choice)
+  7b  Data Import "YYYY-" / "MM-DD" break    not a bug  text reflow (D-94); polished
+  7c  "£" and "3.00" on two lines at 1.3     not a bug  text reflow (D-94); polished
+  7d  Payment Modes label "Credit …" at 2.0  not a bug  chart label; its table shows the
+                                                        full name
+  7e  No clear key on the number pad         not a bug  ERPNext's pad: digits, point,
+                                                        backspace
+  7f  "Centavo" / "Cent" in the singular     not a bug  ERPNext's money_in_words
+
+
+4. WHAT WAS DONE
+----------------
+
+4.1 Fixes (each in the shared place every caller goes through)
+  #1  lib/core/widgets/report_table.dart
+      _painter / _fit: each column's widest text (header, cells, totals;
+      the longest by characters, one TextPainter per column) at the
+      device text size, clamped to [72dp, cap]. LayoutBuilder gives the
+      table width: the first column at most 40% of it, the others at most
+      what is left. Row height = two lines of the scaled header text plus
+      8, at least 48. Every report (Sales Analytics, Item-wise Sales,
+      Gross Profit, the stock reports) gets it.
+      First version used textScaler.scale(48): on the emulator rows were
+      still cut at 2.0, because Android's nonlinear text scaling grows 48
+      to about 54. Replaced by the measured line height.
+  #2  lib/features/pos/ui/payment_panel.dart
+      The refusal (icon + text) moved out of the ListView into the pinned
+      footer above Complete Order, in a ConstrainedBox of at most a third
+      of the screen's height with its own scroll. The Checkout heading is
+      Flexible (it overflowed at 2.0 with the test font).
+  #3  lib/core/widgets/child_table.dart
+      showRowEditor's bottom sheet: useRootNavigator: true, builder in
+      SafeArea(top: false) inside the keyboard padding. Covers every row
+      editor, the report filter sheet, the scan sheet and the phone POS
+      item detail.
+      lib/features/setup/ui/form_kit.dart
+      RowEditorBody: Column(min) of Flexible(ListView(fields)) and the
+      Delete / Done row below it. Back and a tap outside still close the
+      sheet without keeping the row (your choice).
+  #6  lib/features/invoices/ui/invoice_detail.dart
+      _itemTable: LayoutBuilder -> sideways scroll -> ConstrainedBox(
+      minWidth: pane) -> DataTable(horizontalMargin: 0), Item column
+      IntrinsicColumnWidth(flex: 1).
+
+4.2 Polish (your choices)
+  #5  lib/features/setup/ui/settings_pages.dart  GlobalDefaultsPage reads
+      the country data and shows "GBP · Pound Sterling".
+  7c  lib/core/numbers/format.dart  formatCurrency joins symbol and number
+      with U+00A0. lib/features/invoices/logic/escpos.dart  printable()
+      turns U+00A0 into a space (else the printer would print "?").
+  7b  lib/l10n/app_en.arb importNotes: YYYY‑MM‑DD with U+2011.
+  7a  lib/l10n/app_en.arb namingSeriesHelp: 'The first series is the
+      default. In a series, ".YYYY.", ".YY.", ".MM." and ".DD." become the
+      posting date's year, two-digit year, month and day. "#####" is the
+      counter, one digit per "#"; with no "#", it has 5 digits.'
+      (regenerated app_localizations*.dart)
+
+4.3 Tests (299 -> 303)
+  Added    report_table_test: an invoice number on one line; rows hold two
+           lines at text size 2.0
+           pos_ui_test: at 2.0 the cash and card refusal is on screen above
+           a disabled Complete Order; no overflow on a 360x640 phone
+           child_table_test: the phone sheet covers the tab bar and Done is
+           on screen without scrolling
+  Extended invoices_ui_test (tablet): Amount header right edge = Net Total
+           value right edge
+           print_layout_test: printable maps a no-break space to a space
+  Changed  money literals in dashboard, invoices, pos and stock UI tests
+           and format_test use the no-break space; the Sales Analytics
+           header test reads the column order instead of the old fixed
+           160/128 widths; pump.dart takes a height
+  Each new test was run against the old code and failed there (invoice
+  40 vs 20 high; row 48 vs 96; refusal not on screen; Done not on screen;
+  Amount at 1125 vs 1264).
+
+4.4 Documents
+  .claude/erpnext-planner/Plans/00-overview-and-foundation.md §7.1: rows
+    "Child table" and "Report"; copied over
+    B:\Development-Projects\erpnext-planner\Plans\ (identical afterwards)
+  .claude/erpnext-planner/system-documentation.md: issue 13 (section 7)
+  graphify-out/: "graphify update .": 2,656 nodes, 4,342 edges, 117
+    communities; backup in graphify-out/2026-12-01/
+
+
+5. CODE REVIEW RESULTS
+----------------------
+
+5.1 Ponytail review (ponytail-review skill, on the diff)
+  One finding, applied: payment_panel.dart wrapped the whole panel in a
+  LayoutBuilder only to read its height for the refusal's cap; now
+  MediaQuery.sizeOf(context).height / 3. net -2 lines.
+  Kept: ReportTable's LayoutBuilder (a tablet pane is narrower than the
+  window, so the window width is the wrong cap).
+
+5.2 Flutter review
+  flutter analyze: no issues. dart fix --dry-run: nothing. dart format:
+  0 changed. Read of the diff, plus the tests and emulator, found:
+   - ReportTable rows still cut at 2.0 on the emulator (see 4.1 #1);
+     fixed before this report.
+   - The Checkout heading overflowed at 2.0 in the new widget test;
+     Flexible now.
+   - The first ponytail-applied cap (a third of the screen) is smaller
+     than the test font's message at 400x1400; the test surface is now
+     1800 tall. On the emulator the message is ~210dp against a ~305dp
+     cap at 2.0.
+  Left as they are, with the reason:
+   - ReportTable measures on every build (marked ponytail:).
+   - A third of a small screen can go to the refusal at 2.0; the list
+     above still scrolls.
+
+5.3 Incident
+  The run with the first payment-panel test overflowed and the test file
+  hung (the known behaviour after a failure); the session was then
+  interrupted. On resume the orphaned dart / flutter_tester processes from
+  the stopped run were ended before testing again.
+
+
+6. VERIFICATION EVIDENCE
+------------------------
+
+All run on 2026-12-01, after the last code change.
+
+  $ dart format --output=none --set-exit-if-changed lib test
+  Formatted 133 files (0 changed)
+  $ flutter analyze
+  No issues found!
+  $ dart fix --dry-run
+  Nothing to fix!
+  $ flutter test --timeout 60s
+  00:18 +303: All tests passed!
+  $ flutter build apk --release
+  Built build\app\outputs\flutter-apk\app-release.apk (90.6MB)
+
+  Emulator, phone (Medium_Phone_API_36.1, 1080x2400), cold boot, app
+  uninstalled, flutter run --no-enable-impeller:
+    - Wizard (United Kingdom, GBP), store "Test Store"; item TEA1, 20 in
+      stock, sells at £ 3.00.
+    - Stock Entry > Add Row: the sheet covers the tab bar, Done on screen
+      above the system bar; a tap on the scrim above it closes it. At text
+      2.0 Done is still on screen; Back closes it.
+    - Sale 1 (cash). Sale 2: Cash £ 3.00 + Credit Card £ 3.00 at text 2.0:
+      the whole refusal above the disabled Complete Order (#2); Cash 0 ->
+      sale completed.
+    - Return of sale 1 (ACC-SINV-RET-2026-00001).
+    - Dashboard > Item-wise Sales at 1.0: ACC-SINV-2026-00001, -00002,
+      ACC-SINV-RET-2026-00001 whole on one line each. At 2.0: first build
+      still cut rows (scaled 48); after the fix and a hot reload, each
+      invoice number whole over two lines; Net Amount, Tax, Total
+      readable after scrolling sideways.
+    - Setup > Global Defaults: "GBP · Pound Sterling". Data Import:
+      YYYY-MM-DD on one line. Naming Series: the new help text.
+    - Invoices list at text 1.3: "£ 3.00" stays together.
+    - Runtime errors (Dart tooling): none. Log: no Flutter exceptions.
+      Text size set back to 1.0.
+  Emulator, tablet (Medium_Tablet, 2560x1600 landscape), cold boot, app
+  uninstalled:
+    - Wizard (United States); item GAUZE (price $ 8.00 via Add price);
+      Stock Entry Material Receipt of 10 through the side-sheet row
+      editor (unchanged; Done below the fields), submitted.
+    - Sale of 2; invoice beside the list: the item table spans the pane,
+      Amount $ 16.00 lines up with the totals (#6).
+    - Log: no Flutter exceptions.
+  Note: the tablet item's name is "10" and the phone item's name "1"
+  (my adb taps landed one field off); it does not affect the checks.
+
+
+7. DECISIONS
+------------
+
+  Yours:
+    1. Row sheets: Back / a tap outside keeps discarding the row (no
+       "Unsaved changes" prompt).
+    2. Return confirmation: kept as is (INV-R9).
+    3. Polish applied: Global Defaults currency name, symbol held to its
+       amount, Data Import date on one line, Naming Series help.
+  Made on your behalf:
+    1. ReportTable column caps: first column 40% of the table, the others
+       what is left; minimum 72dp.
+    2. The refusal's box: at most a third of the screen, scrolling inside
+       when longer.
+    3. Root navigator for every phone row editor (also report filters,
+       scan sheet, phone POS item detail), matching the tablet side sheet.
+    4. The no-break space applies to every formatted amount (screen, PDF);
+       ESC/POS prints a plain space.
+    5. The smaller issues ruled not bugs are left unchanged (section 3).
+
+
+8. KNOWN PROBLEMS AND OPEN ITEMS
+--------------------------------
+
+  1. No real device has been tested.
+  2. Before rerunning the testers: add these fixes and the "not a bug"
+     decisions (row sheet Back discards, return summary, Cent singular,
+     no clear key, Payment Modes label, Prefix field) to AGENT_BRIEF.md.
+  3. The negative-bar path is still covered by a widget test only.
+  4. Test files still hang after a failure instead of failing fast; run
+     with --timeout.
+
+
+9. FILES
+--------
+
+Modified - app
+  lib/core/numbers/format.dart
+  lib/core/widgets/child_table.dart
+  lib/core/widgets/report_table.dart
+  lib/features/invoices/logic/escpos.dart
+  lib/features/invoices/ui/invoice_detail.dart
+  lib/features/pos/ui/payment_panel.dart
+  lib/features/setup/ui/form_kit.dart
+  lib/features/setup/ui/settings_pages.dart
+  lib/l10n/app_en.arb
+  lib/l10n/app_localizations.dart              generated
+  lib/l10n/app_localizations_en.dart           generated
+
+Modified - tests
+  test/core/numbers/format_test.dart
+  test/core/widgets/child_table_test.dart
+  test/core/widgets/pump.dart
+  test/core/widgets/report_table_test.dart
+  test/features/dashboard/ui/dashboard_ui_test.dart
+  test/features/invoices/logic/print_layout_test.dart
+  test/features/invoices/ui/invoices_ui_test.dart
+  test/features/pos/ui/pos_ui_test.dart
+  test/features/stock/ui/stock_ui_test.dart
+
+Modified - documents and tooling
+  .claude/erpnext-planner/Plans/00-overview-and-foundation.md
+  .claude/erpnext-planner/system-documentation.md
+  graphify-out/                                rebuilt; backup in
+                                               graphify-out/2026-12-01/
+
+Added
+  .claude/commits/2026-12-01_13-58-07.txt      this report
+  .claude/reports/fixes/6-fix-report.txt
+
+Outside the repository (no git)
+  B:\Development-Projects\erpnext-planner\Plans\00-overview-and-foundation.md
+
+Changed by you, not by me
+  .claude/current-user-prompt.txt, .claude/mobile-agent-summarize.txt,
+  .claude/reports/fixes/5-fix-report.txt, .claude/reports/bugs/6-bug-report.txt
+  (untracked)

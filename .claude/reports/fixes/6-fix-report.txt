@@ -1,0 +1,39 @@
+I fixed bug report 6: 5 items were real bugs and are fixed. 303 of 303 tests pass (was 299), analyze is clean, the release APK builds (90.6 MB), and I checked every fix on the phone and tablet emulators with no Flutter errors. Nothing is committed.
+
+┌─────┬──────────────────────────────────────┬──────────────┬──────────────────────────────────────────────────────┐
+│  #  │                 Item                 │   Verdict    │                         Fix                          │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 1   │ Item-wise Sales: invoice cut, rows   │ bug          │ Every report: columns as wide as their text, rows    │
+│     │ cut at 2.0                           │              │ hold two lines at the text size                      │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 2   │ Checkout refusal behind Complete     │ bug          │ Message moved beside Complete Order                  │
+│     │ Order at 2.0                         │              │                                                      │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 3   │ Row sheet: ends at tab bar, Done     │ bug          │ Sheet covers the tab bar (no tab tap while open);    │
+│     │ hidden, tab tap drops it             │              │ Done always on screen                                │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 3   │ Back drops a filled row              │ decision     │ Kept: Back discards (your choice)                    │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 4   │ Return ends on Register summary      │ not a bug    │ Kept (INV-R9, ERPNext POS; your choice)              │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 5   │ Global Defaults shows "RUB"          │ not a bug    │ Polished: "RUB · Russian Ruble"                      │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 6   │ Tablet Items table narrower than     │ bug          │ Table spans the pane; Amount under the totals        │
+│     │ pane                                 │              │                                                      │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 7   │ Naming Series text, date break,      │ not bugs     │ Polished as you chose (help reworded, date on one    │
+│     │ "£" / "3.00" split                   │              │ line, symbol held to its amount)                     │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 7   │ "Credit …" at 2.0, no clear key,     │ not bugs     │ Unchanged (chart table shows full name; ERPNext's    │
+│     │ singular "Cent"                      │              │ pad; ERPNext's words)                                │
+└─────┴──────────────────────────────────────┴──────────────┴──────────────────────────────────────────────────────┘
+
+- #1 took two tries: scaling the 48dp row by the text size still cut rows at 2.0 on the emulator, because Android scales large sizes less. Rows now use the measured line height.
+- The phone row-sheet change applies to every bottom sheet from showRowEditor (row editors, report filters, scan, phone POS item detail). The tablet side sheet was already like this.
+- Reviews: Ponytail found one cut (a LayoutBuilder only used for a height), applied. The Flutter review's findings were the row-height bug above and a Checkout heading overflow at 2.0, both fixed.
+- Docs: system documentation is at issue 13, plan 00 is updated in both copies, and graphify is refreshed.
+- Still open: no real device tested. Before the next tester run, add these fixes and the "not a bug" rulings to AGENT_BRIEF.md.
+
+Files are in .claude:
+- commits\2026-12-01_13-58-07.txt (session report)
+- reports\fixes\6-fix-report.txt
