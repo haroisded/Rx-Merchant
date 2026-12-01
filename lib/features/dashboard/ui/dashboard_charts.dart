@@ -146,7 +146,9 @@ double axisStep(double lo, double hi) {
 }
 
 /// A value-axis label in the Number Format. fl_chart also labels the axis
-/// ends, which crowd the regular steps; only the steps are shown.
+/// ends, which crowd the regular steps; only the steps are shown. The last
+/// step stays inside the chart (bug report 8 #4: "10" reached the card's
+/// edge at text size 2.0).
 Widget _axisLabel(
   BuildContext context,
   Formats formats,
@@ -159,6 +161,7 @@ Widget _axisLabel(
   }
   return SideTitleWidget(
     meta: meta,
+    fitInside: SideTitleFitInsideData.fromTitleMeta(meta, distanceFromEdge: 0),
     child: Text(
       formats.number(v, v == v.roundToDouble() ? 0 : 1),
       style: _small(context),

@@ -325,12 +325,15 @@ void main() {
     await tester.enterText(qty, '-5');
     await tester.pump();
     expect(find.text('Quantity must be above zero.'), findsOneWidget);
+    // Bug report 8 #4 (lucia 33): no stock quantity for a refused Qty.
+    expect(find.textContaining('Qty as per Stock UOM'), findsNothing);
     await tester.enterText(qty, '0');
     await tester.pump();
     expect(find.text('Quantity must be above zero.'), findsOneWidget);
     await tester.enterText(qty, '2');
     await tester.pump();
     expect(find.text('Quantity must be above zero.'), findsNothing);
+    expect(find.textContaining('Qty as per Stock UOM'), findsOneWidget);
   });
 
   testWidgets('a Stock Reconciliation row refuses a negative quantity', (

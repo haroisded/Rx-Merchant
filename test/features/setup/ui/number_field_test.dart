@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rx_merchant/core/db/singles.dart';
 import 'package:rx_merchant/core/numbers/formats.dart';
+import 'package:rx_merchant/features/setup/ui/form_kit.dart';
 import 'package:rx_merchant/features/setup/ui/tax_template_pages.dart';
 
 import '../../../core/widgets/pump.dart';
@@ -45,5 +46,38 @@ void main() {
     expect(optional, 0);
     expect(find.textContaining('Not a number'), findsNothing);
     expect(find.text('This field is mandatory.'), findsOneWidget);
+  });
+
+  // Bug report 8 #1 (anna 24, ravi, mehmet): Done refused an invalid Qty
+  // with nothing new on screen. It now answers as Save does.
+  testWidgets('a refused Done shows the Save dialog and keeps the row', (
+    tester,
+  ) async {
+    const formats = Formats(
+      system: SystemSettings({}),
+      defaults: GlobalDefaults({}),
+    );
+    var done = false;
+    await pumpInApp(
+      tester,
+      RowEditorBody(
+        onDone: () => done = true,
+        children: [
+          NumberField(
+            label: 'Qty',
+            value: 1,
+            formats: formats,
+            check: (v) => v <= 0 ? 'Quantity must be above zero.' : null,
+            onChanged: (_) {},
+          ),
+        ],
+      ),
+    );
+    await tester.enterText(find.byType(TextFormField), '-5');
+    await tester.pump();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cannot save'), findsOneWidget);
+    expect(done, isFalse);
   });
 }

@@ -207,6 +207,7 @@ class _DataImportPageState extends ConsumerState<DataImportPage> {
         ),
         const SizedBox(height: AppSpacing.md),
         Text(l.mandatoryColumns(mandatory.join(', '))),
+        const SizedBox(height: AppSpacing.sm),
         Text(l.importNotes),
         const SizedBox(height: AppSpacing.md),
         Wrap(
@@ -451,6 +452,7 @@ class _BackupsPageState extends ConsumerState<BackupsPage> {
         const SizedBox(height: AppSpacing.md),
         DropdownMenu<int>(
           label: Text(l.numberOfBackups),
+          expandedInsets: EdgeInsets.zero,
           initialSelection: keep,
           onSelected: (n) =>
               db.writeSingle(SystemSettings.doctype, {'number_of_backups': n}),

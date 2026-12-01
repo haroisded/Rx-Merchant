@@ -761,9 +761,12 @@ class _LineEditorState extends ConsumerState<_LineEditor> {
               ),
           ],
         ),
+        // No stock quantity for a refused Qty (bug report 8 #4).
+        // ponytail: a typed non-number keeps the last good Qty's line; track
+        // the field's error if that ever confuses.
         Text(
-          '${l.conversionFactor}: ${formats.number(_factor)} · '
-          '${l.stockQty}: ${formats.number(stock)}',
+          '${l.conversionFactor}: ${formats.number(_factor)}'
+          '${_qty > 0 ? ' · ${l.stockQty}: ${formats.number(stock)}' : ''}',
         ),
         if (widget.purpose.hasSource)
           whMenu(l.sourceWarehouse, _s, (v) => setState(() => _s = v)),

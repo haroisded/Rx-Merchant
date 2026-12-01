@@ -378,7 +378,9 @@ class _FormPageState extends State<FormPage> with DiscardGuard {
 /// The body of a row editor: fields, then Delete and Done, which stay below
 /// the scrolling fields so Done is always on screen (bug report 6 #3). Done
 /// checks the fields, then pops the sheet with true after [onDone]; a null
-/// [onDone] disables it.
+/// [onDone] disables it. A field in error stops Done as it stops Save: the
+/// field is scrolled into view and the "Cannot save" dialog shows (bug
+/// report 8 #1).
 class RowEditorBody extends StatelessWidget {
   const RowEditorBody({
     super.key,
@@ -446,7 +448,13 @@ class RowEditorBody extends StatelessWidget {
                     onPressed: onDone == null
                         ? null
                         : () {
-                            if (!Form.of(context).validate()) return;
+                            final invalid = Form.of(context)
+                                .validateGranularly();
+                            if (invalid.isNotEmpty) {
+                              Scrollable.ensureVisible(invalid.first.context);
+                              showProblems(context, [l.formHasErrors]);
+                              return;
+                            }
                             onDone();
                             Navigator.pop(context, true);
                           },
