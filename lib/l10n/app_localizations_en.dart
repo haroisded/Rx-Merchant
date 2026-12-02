@@ -1812,6 +1812,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Discount is above the item\'s Max Discount (%).';
 
   @override
+  String get lineRateNegative => 'Rate cannot be negative.';
+
+  @override
   String get lineBelowValuationRate =>
       'Selling rate is below the item\'s valuation rate.';
 

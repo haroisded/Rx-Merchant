@@ -44,9 +44,11 @@ class ItemDetail extends ConsumerWidget {
         .where((w) => w.id == sale?.warehouseId)
         .firstOrNull;
     final money = formats.system.currencyPrecision;
-    // POS-R8: a discount above the item's Max Discount (%) is refused.
-    String? over(double percentage) {
+    // POS-R8: a negative rate, or a discount above the item's Max Discount
+    // (%), is refused.
+    String? refuse(double rate, double percentage) {
       final max = item?.maxDiscount ?? 0;
+      if (rate < 0 || percentage > 100) return l.lineRateNegative;
       return max > 0 && percentage > max ? l.lineDiscountAboveMax : null;
     }
 
@@ -124,7 +126,7 @@ class ItemDetail extends ConsumerWidget {
           formats: formats,
           precision: money,
           enabled: pos.allowRateChange,
-          check: (v) => over(pctOf(list - v)),
+          check: (v) => refuse(v, pctOf(list - v)),
           onChanged: (v) => cart.setPrice(line, rate: v),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -138,7 +140,7 @@ class ItemDetail extends ConsumerWidget {
               formats: formats,
               precision: 2,
               enabled: pos.allowDiscountChange,
-              check: over,
+              check: (v) => refuse(list - list * v / 100, v),
               onChanged: (v) => cart.setPrice(line, percentage: v),
             ),
             LiveNumberField(
@@ -147,7 +149,7 @@ class ItemDetail extends ConsumerWidget {
               formats: formats,
               precision: money,
               enabled: pos.allowDiscountChange,
-              check: (v) => over(pctOf(v)),
+              check: (v) => refuse(list - v, pctOf(v)),
               onChanged: (v) => cart.setPrice(line, amount: v),
             ),
           ],
@@ -159,6 +161,10 @@ class ItemDetail extends ConsumerWidget {
           formats: formats,
           precision: money,
           enabled: selling.editablePriceListRate,
+          check: (v) => refuse(
+            v - v * line.discountPercentage / 100,
+            line.discountPercentage,
+          ),
           onChanged: (v) => cart.setPrice(line, priceListRate: v),
         ),
         const SizedBox(height: AppSpacing.md),

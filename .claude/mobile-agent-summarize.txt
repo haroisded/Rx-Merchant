@@ -2,7 +2,8 @@ RX MERCHANT - MOBILE AGENT TESTERS: SESSION SUMMARY
 ====================================================
 
 Date:        2026-11-28 (runs 1-2), 2026-11-29 (run 3), 2026-11-30 (runs 4-6),
-             2026-12-01 (runs 7-8), 2026-12-02 (runs 9-11)
+             2026-12-01 (runs 7-8), 2026-12-02 (runs 9-11),
+             2026-12-03 (run 12)
 App repo:    haroisded/Rx-Merchant (public; Flutter, Android only;
              app id com.rx_merchant.rx_merchant)
 Testers:     haroisded/rx-merchant-testers (public, made from the template
@@ -19,6 +20,7 @@ Runs:        46109145751 (first run, before the fixes)
              46687564616 (ninth run, on the fixed build 39fdacc)
              46806339011 (tenth run, on the fixed build 5620f24)
              46879460843 (eleventh run, on the fixed build e85eba0)
+             46930986391 (twelfth run, on the fixed build 2508d95)
 
 
 1. WHAT THE TESTERS ARE
@@ -1710,15 +1712,205 @@ Scores:
   typing (mehmet, ravi).
 
 
-34. FILES
+34. FIXES IN RX MERCHANT (done between runs 11 and 12, commit 2508d95)
+---------------------------------------------------------------------
+From .claude/reports/fixes/11-fix-report.txt and
+.claude/commits/2026-12-02_22-47-14.txt (327 of 327 tests pass;
+analyze clean; release APK builds; #1, #3, #4 checked on the phone
+emulator, #2, #3, #4 on the tablet). Committed and pushed by you as
+2508d95.
+  #1  Sales reports (SalesReportPage: Item-wise Sales, Sales Analytics,
+      Gross Profit): the salesTickProvider listener calls setState with a
+      block body. The arrow returned a Future; Flutter's debug assert
+      threw before the rebuild (the testers' build is debug). Not
+      Riverpod: the summary's lead (33.2 #1) was wrong. The Stock Ledger
+      already used a block body.
+  #2  submittedProvider is a drift watch (watchAnySubmitted, the five
+      document tables): an open Store Profile, System Settings or Global
+      Defaults locks at once. Global Defaults shows no note until known.
+  #3  Read-only fields say why: Global Defaults Default Currency "Set on
+      Store Profile." (before the lock); Time Zone "From the device's
+      settings." (your choice).
+  #4  Cart line sheet: Discount (%) and Discount Amount in FieldGrid
+      (stacked under a 600 dp pane, side by side on wider; your choice).
+  New, not fixed: P-20, at text 2.0 the tablet's number pad mode
+  segments wrap mid-word ("Quantit y", "Discou nt (%)"). P-19 still
+  open. Stock Balance and Quick Stock Balance not rechecked by hand.
+
+
+35. TESTERS UPDATED FOR RUN 12
+------------------------------
+Commits a2a7a59 and b2b077c in the testers repo: "Retest the fixed
+build (2508d95): new regression checks, known behaviour, goals" and
+"Brief: discount fields need POS Settings > Allow User to Edit
+Discount". The first dispatch (46930766122) was cancelled during the
+build, before any agent ran: the cart line discount fields are greyed
+until Setup > POS Settings > "Allow User to Edit Discount" is on (off
+by default, ERPNext), so three goals could not type a discount.
+
+35.1 AGENT_BRIEF.md
+  - Known behaviour: the range dialog's two headings ("Select range",
+    "Date Range") and the narrow tablet calendar (Flutter); the wizard
+    form scrolls under the keyboard on a small phone; a typed filter
+    narrows the rows behind the open sheet; read-only fields with their
+    reason ("Set on Store Profile.", the lock note, "From the device's
+    settings."; Currency Precision locked after a submit; opening stock
+    submits a Stock Entry, so it locks too); cart line discount fields
+    stacked on a phone and a narrow tablet side sheet, side by side on a
+    wide pane, greyed until "Allow User to Edit Discount" is on;
+    P-20 joined to P-19 as known open bugs.
+  - Regression checks replaced with #1 (a Dashboard report left open
+    shows a later sale and a return, filters kept; also Stock Balance and
+    Quick Stock Balance), #2 (Global Defaults / Store Profile / System
+    Settings left open before any stock, then Open the POS session or a
+    Stock Entry: the lock note without reopening), #3 (the two help
+    lines), #4 (cart line at 1.3 / 2.0: "Discount Amount" whole; tablet
+    side by side; the discount changes the totals right). The e85eba0
+    checks moved into the "report only if BROKEN" line.
+
+35.2 personas.json: all 10 goals rewritten (devices unchanged):
+      anna    UK, 1.3; Global Defaults "Set on Store Profile."; cart line
+              discount fields; Item-wise Sales left open, sale shows
+      malik   US, dark; Sales Analytics (Items Sold) left open between two
+              fast sales; Time Zone note; Currency Precision locked
+      layla   Egypt, 1.15; Discount (%) 10 on a line; Item-wise Sales left
+              open, a return shows
+      kenji   Japan; Item-wise Sales left open, sales 3 and 2 and the
+              return show (his run 11 hit); Gross Profit, Sales Analytics
+      grace   2.0; cart line "Discount Amount" whole (her hit); Gross
+              Profit left open; Time Zone note
+      lucia   Spain tablet; Global Defaults left open, Open the POS
+              session, lock note; Gross Profit left open (her hit);
+              discount fields side by side
+      ravi    small phone; Global Defaults note; Stock Balance and Quick
+              Stock Balance left open, a sale shows
+      olga    Russia; Global Defaults left open, Open the POS session,
+              lock note (her hit); Time Zone note; Setup pages
+      felipe  Brazil, deuteranopia, 1.15; Gross Profit left open; Discount
+              (%) 10 right to the cent
+      mehmet  Turkey; Store Profile left open, Stock Entry submit, lock
+              note; odd discounts (150, -5, abc, amount above the line)
+
+
+36. TWELFTH RUN: 46930986391 (fixed build 2508d95)
+-------------------------------------------------
+Build (main, 2508d95; checked in the build log) and all 10 jobs:
+success. Every agent finished; no usage-limit stops. Cost about $4.79
+($0.33 to $0.62 each; 35 to 67 turns). Average score 6.9/10 (runs 1-11:
+5.8, 6.4, 7.2, 7.3, 7.2, 7.0, 7.05, 7.05, 7.15, 7.0, 6.85). No blocker.
+anna, kenji and malik found no new issue. Three "major" reports, all
+the same bug (36.2 #1); layla's 4/10 comes from it (blocked there).
+
+Scores:
+  anna 8, felipe 6, grace 8, kenji 8, layla 4,
+  lucia 8, malik 8, mehmet 6, olga 7, ravi 6
+
+36.1 Regression checks: every 2508d95 fix holds. Nothing BROKEN by
+     these fixes. The "BROKEN" for a typed discount (felipe, layla,
+     mehmet) is an older bug the new check reached first (36.2 #1).
+  - #1 Reports left open update by themselves, no reopening:
+    Item-wise Sales after a sale (anna 30 -> 34; kenji 27) and after a
+    return, the ACC-SINV-RET row (kenji 37: the run 11 hit); Sales
+    Analytics (malik 17 -> 21, kenji 46 -> 48); Gross Profit (felipe 34
+    -> 38, grace 23 -> 27, kenji 39 -> 43, lucia 26 -> 29 on the tablet:
+    the run 11 hit). Reached for the first time: Stock Balance (ravi 22,
+    9.000) and Quick Stock Balance (ravi 30, 8.000). Filters kept: not
+    tested on purpose.
+  - #2 A Setup page left open locks by itself: Global Defaults "Set on
+    Store Profile." -> Open the POS session -> "Locked: ..." without
+    reopening (olga 08 -> 11: the run 11 hit; lucia 08 -> 11 on the
+    tablet); Store Profile after a Stock Entry submit (mehmet 23);
+    Currency Precision locked (mehmet 25, malik 24, olga 13).
+  - #3 Help lines: "Set on Store Profile." before any document (anna 08,
+    lucia 08, olga 08, ravi 08); Time Zone "From the device's settings."
+    (malik 23, grace 29 at 2.0, olga 12, mehmet 24).
+  - #4 Cart line sheet: Discount (%) above Discount Amount, labels whole
+    at 1.0 (mehmet 32), 1.15 (felipe 19, layla 19), 1.3 (anna 22), 2.0
+    (grace 17: the run 11 hit); side by side on the tablet pane (lucia
+    22, 27).
+  - Earlier fixes: POS Opening "Leave 0 ..." (grace 13); Complete Order /
+    Print Receipt / New Order at 2.0 (grace 20, 21, 26) and on the
+    tablet (lucia); returns, Total and stock right (kenji 24-48);
+    formats (Russia olga 02, 13, 15; Spain lucia; Brazil felipe; Japan
+    kenji); Gross Profit below 100% (felipe 44,9%, grace 60%, lucia
+    62,5%, anna 50%, kenji 80%): hold.
+  - Not reached: the e85eba0 checks (not in the goals); the negative-bar
+    path.
+
+36.2 New problems, ranked (checked against the screenshots and code)
+  1. A line's price can never be changed in the Register: a typed
+     Discount (%) or Discount Amount is ignored and resets to 0 when the
+     field loses focus; line and Grand Total unchanged; no message.
+     Testers: felipe, layla (blocked), mehmet (all major). Confirmed:
+     felipe 21 (Discount (%) "10" typed, Discount Amount 0,00), 22 (cart
+     R$ 19,98). Reproduced in a temporary widget test (POS harness,
+     allow_discount_change on, "10" typed: amount stays 0.00) that
+     caught a CircularDependencyError; the test was deleted after.
+     Cause: CartNotifier.setPrice -> maxDiscountOf
+     (pos_providers.dart:172-177) reads registerItemsProvider, which
+     watches cartProvider (pos_providers.dart:48-50). Riverpod throws
+     before the line changes (setPrice line 158 runs it every time);
+     TextField's onChanged swallows the error. Every setPrice call fails
+     the same way: Rate, Discount (%), Discount Amount and Price List
+     Rate in the line sheet, and the number pad's Discount (%) / Rate
+     (cart_panel.dart:250; its "above Max Discount" snackbar never
+     shows). Since 861d78d (2026-11-18, the first register build), not a
+     2508d95 regression. Unseen until now: "Allow User to Edit Discount"
+     / "Allow User to Edit Rate" are off by default, and no test calls
+     setPrice through the UI.
+     Related (mehmet #2): 150 % and an amount above the line also
+     vanish silently (same cause). After the fix, check them: the only
+     guard is the item's Max Discount (over() in item_detail.dart:48,
+     setPrice line 159), and nothing in lib/features/pos refuses a
+     discount above 100 %, so the rate could go negative (code reading,
+     not run).
+  2. Greyed fields very faint with high-contrast text on: the disabled
+     Rate / discount fields and Time Zone (grace 17, 29; seen). Material
+     disabled colours; Android's high-contrast text does not reach
+     Flutter. The lock note under Time Zone is readable. Minor. Decide.
+  3. Gross Profit's last column "Check" has a header and empty cells
+     (lucia 26, 29; seen). By design: it holds "No buying or valuation
+     rate" for a flagged row (sales_report_pages.dart:198, 214-220; plan
+     04 line 129). The bare header is unexplained. Minor wording.
+  4. Smaller issues (from the reports, not checked):
+     - A bin icon beside the default Price List and the Naming Series row
+       (olga 20, 26; not tapped). The Price List delete is refused
+       (SET-R13); Naming Series not checked.
+     - The "Saved" snackbar covers the last row of a submitted Stock
+       Entry and of POS Settings for a few seconds (mehmet 22, 27; layla
+       14).
+     - Naming Series help still reads as jargon (olga 26; reworded in
+       37e29d5).
+     - Wizard does not say what the app is for; "Sales Taxes and Charges
+       Template" in the last step (ravi 01, 05; also runs 3 and 6).
+     - The cart's order-level "Add Discount" was not tested (felipe 30).
+  Ruled not bugs:
+    - "Dashboard empty before the first sale, so a report cannot be left
+      open before selling" (felipe 14, kenji 11, lucia 20, 25): the
+      empty state is by design; the goals asked for the impossible order
+      (brief wording). Each tester sold once first.
+    - New Item form shifts about 28 px when the first field takes focus
+      (lucia 15, 16): the known form shift.
+    - Invoices row at 2.0, "ACC-" / "SINV-..." and a lone "·" (grace 30):
+      text reflow (known).
+  Re-reported known behaviour (ignore): "Dashboar/d" at 1.3 (anna),
+  tables scroll sideways (anna, grace), unnamed text fields and dropdown
+  arrows (grace, kenji, layla, lucia, malik, mehmet, olga, ravi), 40 dp
+  item-search Back (mehmet, ravi), item tab row "S" and period chips at
+  2.0 (grace), item chip row (ravi), app bar "…" (olga), tab bar targets
+  (olga), English only / no RTL (layla, ravi), Register summary after a
+  return (kenji), non-ASCII typing (mehmet, ravi).
+
+
+37. FILES
 ---------
 Testers repo (B:\Development-Projects\rx-merchant-testers):
   .github/workflows/agent-testers.yml  defaults (section 2.4)
   personas.json                        goals (2.5, 5.2, 8.2, 11.2, 14.2,
                                        17.2, 20.2, 23.2, 26.2, 29.2,
-                                       32.2)
+                                       32.2, 35.2)
   AGENT_BRIEF.md                       app brief, known behaviour,
-                                       regression checks (32.1)
+                                       regression checks (35.1)
   runs/46109145751/                    first run results (decrypted)
   runs/46126845542/                    second run results (decrypted)
   runs/46267025976/                    third run results (decrypted)
@@ -1730,37 +1922,44 @@ Testers repo (B:\Development-Projects\rx-merchant-testers):
   runs/46687564616/                    ninth run results (decrypted)
   runs/46806339011/                    tenth run results (decrypted)
   runs/46879460843/                    eleventh run results (decrypted)
+  runs/46930986391/                    twelfth run results (decrypted)
     <persona>/results/<persona>/       NN.png, report.md, findings.json
-Rx Merchant: no app code was changed by this testers session. The fixes
-(435e170, a70c57d, 41e934a, b13d56b, 3655bf4, 37e29d5, 8a294c0, 39fdacc,
-5620f24, e85eba0) were made in separate developer sessions. An earlier
-testers session committed and pushed the bug report 8 work as 39fdacc
-(section 25).
+  (46930766122: cancelled during the build, no results; section 35)
+Rx Merchant: no app code was changed by this testers session. A
+temporary widget test (test/zz_tmp_discount_test.dart) was written to
+reproduce 36.2 #1 and deleted afterwards; the working tree is as it
+was. The fixes (435e170, a70c57d, 41e934a, b13d56b, 3655bf4, 37e29d5,
+8a294c0, 39fdacc, 5620f24, e85eba0, 2508d95) were made in separate
+developer sessions. An earlier testers session committed and pushed
+the bug report 8 work as 39fdacc (section 25).
 
 
-35. NEXT STEPS
+38. NEXT STEPS
 --------------
-  1. Fix 33.2 #1: the Dashboard reports (Item-wise Sales, Sales
-     Analytics, Gross Profit) left open must reload after a sale or a
-     return. First write a widget test that fails: open a report, switch
-     to another tab, write a sale, switch back. The existing ledger test
-     does not hide the tab. Then fix it in the shared place. Recheck the
-     Stock Balance and Quick Stock Balance the same way (not reached by
-     the testers).
-  2. Fix 33.2 #2: submittedProvider (settings_pages.dart:226) should
-     follow the data (e.g. watch a table tick), so Global Defaults and
-     Store Profile show the lock as soon as a document is submitted.
-  3. Decide 33.2 #3 (a reason under the greyed read-only fields) and #4
-     (Discount Amount label at 2.0); triage 33.2 #5.
-  4. Check by hand: the negative-bar path (a return on a later day).
-  5. Push, then rerun the testers:
+  1. Fix 36.2 #1: CartNotifier must not read registerItemsProvider
+     (it watches cartProvider). For example, read the item's Max
+     Discount from the database, or keep it on the line when it is
+     added. First a widget test that fails today: switch on "Allow User
+     to Edit Discount", type a Discount (%) in the line sheet, expect
+     the Discount Amount and the Grand Total to change; the same for the
+     number pad's Discount (%) and for Rate. Then decide what a discount
+     above 100 % or an amount above the line does (refuse with a message
+     or cap at 100 %).
+  2. Decide 36.2 #2 (greyed fields faint under high contrast) and #3 (a
+     help line or a clearer name for Gross Profit's "Check" column);
+     triage 36.2 #4.
+  3. Check by hand: the negative-bar path (a return on a later day).
+  4. Push, then rerun the testers:
        cd /b/Development-Projects/rx-merchant-testers
        gh workflow run agent-testers.yml
      then collect:
        bash scripts/collect.sh <run id>
      Before rerunning, update AGENT_BRIEF.md: the regression checks with
-     the new fixes (the Dashboard-report refresh again, with Sales
-     Analytics and a return); known: the range dialog's two headings and
-     narrow tablet calendar (Flutter); the wizard form scrolls under the
-     keyboard on a small phone.
-  6. Optional: delete the unused SOURCE_REPO_TOKEN secret.
+     the discount fix (line sheet and number pad, Rate too, 150 % and an
+     amount above the line); goals for felipe, layla, mehmet (switch on
+     "Allow User to Edit Discount" first; layla never reached her
+     report checks). Known: the Dashboard is empty until the first sale,
+     so a report is left open only after one sale (fix the goal wording);
+     the e85eba0 checks were not reached in run 12, so keep them in the
+     "report only if BROKEN" line.
+  5. Optional: delete the unused SOURCE_REPO_TOKEN secret.

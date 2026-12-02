@@ -4275,6 +4275,17 @@
       "source_location": null
     },
     {
+      "id": "lib_features_pos_ui_item_selector_build",
+      "label": "build",
+      "_origin": "ast",
+      "community": 115,
+      "community_name": "formatsProvider",
+      "file_type": "code",
+      "norm_label": "build",
+      "source_file": "lib/features/pos/ui/item_selector.dart",
+      "source_location": null
+    },
+    {
       "id": "lib_features_pos_ui_item_selector_itemcard",
       "label": "_ItemCard",
       "_origin": "ast",
@@ -4407,28 +4418,6 @@
       "source_location": null
     },
     {
-      "id": "lib_features_stock_ui_stock_entry_page_entriesprovider",
-      "label": "_entriesProvider",
-      "_origin": "ast",
-      "community": 115,
-      "community_name": "formatsProvider",
-      "file_type": "code",
-      "norm_label": "_entriesprovider",
-      "source_file": "lib/features/stock/ui/stock_entry_page.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_features_stock_ui_stock_entry_page_stockentrypage",
-      "label": "StockEntryPage",
-      "_origin": "ast",
-      "community": 115,
-      "community_name": "formatsProvider",
-      "file_type": "code",
-      "norm_label": "stockentrypage",
-      "source_file": "lib/features/stock/ui/stock_entry_page.dart",
-      "source_location": null
-    },
-    {
       "id": "lib_features_stock_ui_stock_masters_pages_batchstock",
       "label": "_BatchStock",
       "_origin": "ast",
@@ -4448,6 +4437,28 @@
       "file_type": "code",
       "norm_label": "itemimageprovider",
       "source_file": "lib/features/stock/ui/stock_providers.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_features_stock_ui_stock_reconciliation_page_reconciliationsprovider",
+      "label": "_reconciliationsProvider",
+      "_origin": "ast",
+      "community": 115,
+      "community_name": "formatsProvider",
+      "file_type": "code",
+      "norm_label": "_reconciliationsprovider",
+      "source_file": "lib/features/stock/ui/stock_reconciliation_page.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_features_stock_ui_stock_reconciliation_page_stockreconciliationpage",
+      "label": "StockReconciliationPage",
+      "_origin": "ast",
+      "community": 115,
+      "community_name": "formatsProvider",
+      "file_type": "code",
+      "norm_label": "stockreconciliationpage",
+      "source_file": "lib/features/stock/ui/stock_reconciliation_page.dart",
       "source_location": null
     },
     {
@@ -4823,6 +4834,171 @@
       "norm_label": "flutterengine",
       "source_file": "",
       "source_location": ""
+    },
+    {
+      "id": "lib_features_setup_ui_simple_masters_pricelistpage",
+      "label": "PriceListPage",
+      "_origin": "ast",
+      "community": 120,
+      "community_name": "_ItemPriceFormState",
+      "file_type": "code",
+      "norm_label": "pricelistpage",
+      "source_file": "lib/features/setup/ui/simple_masters.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_features_setup_ui_simple_masters_pricelistsprovider",
+      "label": "priceListsProvider",
+      "_origin": "ast",
+      "community": 120,
+      "community_name": "_ItemPriceFormState",
+      "file_type": "code",
+      "norm_label": "pricelistsprovider",
+      "source_file": "lib/features/setup/ui/simple_masters.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_features_stock_ui_report_pages_filterbar",
+      "label": "_FilterBar",
+      "_origin": "ast",
+      "community": 120,
+      "community_name": "_ItemPriceFormState",
+      "file_type": "code",
+      "norm_label": "_filterbar",
+      "source_file": "lib/features/stock/ui/report_pages.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_features_stock_ui_stock_masters_pages_itempriceform",
+      "label": "_ItemPriceForm",
+      "_origin": "ast",
+      "community": 120,
+      "community_name": "_ItemPriceFormState",
+      "file_type": "code",
+      "norm_label": "_itempriceform",
+      "source_file": "lib/features/stock/ui/stock_masters_pages.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_features_stock_ui_stock_masters_pages_itempriceformstate",
+      "label": "_ItemPriceFormState",
+      "_origin": "ast",
+      "community": 120,
+      "community_name": "_ItemPriceFormState",
+      "file_type": "code",
+      "norm_label": "_itempriceformstate",
+      "source_file": "lib/features/stock/ui/stock_masters_pages.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_features_stock_ui_stock_masters_pages_serialform",
+      "label": "_SerialForm",
+      "_origin": "ast",
+      "community": 120,
+      "community_name": "_ItemPriceFormState",
+      "file_type": "code",
+      "norm_label": "_serialform",
+      "source_file": "lib/features/stock/ui/stock_masters_pages.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_features_stock_ui_stock_masters_pages_serialformstate",
+      "label": "_SerialFormState",
+      "_origin": "ast",
+      "community": 120,
+      "community_name": "_ItemPriceFormState",
+      "file_type": "code",
+      "norm_label": "_serialformstate",
+      "source_file": "lib/features/stock/ui/stock_masters_pages.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_features_stock_ui_stock_providers_itembatchesprovider",
+      "label": "itemBatchesProvider",
+      "_origin": "ast",
+      "community": 120,
+      "community_name": "_ItemPriceFormState",
+      "file_type": "code",
+      "norm_label": "itembatchesprovider",
+      "source_file": "lib/features/stock/ui/stock_providers.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_core_db_providers_storecurrencyprovider",
+      "label": "storeCurrencyProvider",
+      "_origin": "ast",
+      "community": 121,
+      "community_name": "build",
+      "file_type": "code",
+      "norm_label": "storecurrencyprovider",
+      "source_file": "lib/core/db/providers.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_features_pos_ui_cart_panel_totalsrows",
+      "label": "totalsRows",
+      "_origin": "ast",
+      "community": 121,
+      "community_name": "build",
+      "file_type": "code",
+      "norm_label": "totalsrows",
+      "source_file": "lib/features/pos/ui/cart_panel.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_features_setup_ui_simple_masters_build",
+      "label": "build",
+      "_origin": "ast",
+      "community": 121,
+      "community_name": "build",
+      "file_type": "code",
+      "norm_label": "build",
+      "source_file": "lib/features/setup/ui/simple_masters.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_features_setup_ui_simple_masters_currencypagestate",
+      "label": "_CurrencyPageState",
+      "_origin": "ast",
+      "community": 121,
+      "community_name": "build",
+      "file_type": "code",
+      "norm_label": "_currencypagestate",
+      "source_file": "lib/features/setup/ui/simple_masters.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_features_setup_ui_simple_masters_taxesprovider",
+      "label": "taxesProvider",
+      "_origin": "ast",
+      "community": 121,
+      "community_name": "build",
+      "file_type": "code",
+      "norm_label": "taxesprovider",
+      "source_file": "lib/features/setup/ui/simple_masters.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_features_setup_ui_simple_masters_taxpage",
+      "label": "TaxPage",
+      "_origin": "ast",
+      "community": 121,
+      "community_name": "build",
+      "file_type": "code",
+      "norm_label": "taxpage",
+      "source_file": "lib/features/setup/ui/simple_masters.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_features_setup_ui_tax_template_pages_build",
+      "label": "build",
+      "_origin": "ast",
+      "community": 121,
+      "community_name": "build",
+      "file_type": "code",
+      "norm_label": "build",
+      "source_file": "lib/features/setup/ui/tax_template_pages.dart",
+      "source_location": null
     },
     {
       "id": "package_rx_merchant_core_widgets_link_field_dart",
@@ -12363,17 +12539,6 @@
       "source_location": null
     },
     {
-      "id": "lib_core_db_providers_storecurrencyprovider",
-      "label": "storeCurrencyProvider",
-      "_origin": "ast",
-      "community": 34,
-      "community_name": "ConsumerState",
-      "file_type": "code",
-      "norm_label": "storecurrencyprovider",
-      "source_file": "lib/core/db/providers.dart",
-      "source_location": null
-    },
-    {
       "id": "lib_features_invoices_ui_printing_pages_letterheadform",
       "label": "_LetterHeadForm",
       "_origin": "ast",
@@ -12415,17 +12580,6 @@
       "file_type": "code",
       "norm_label": "_termsformstate",
       "source_file": "lib/features/invoices/ui/printing_pages.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_features_pos_ui_cart_panel_totalsrows",
-      "label": "totalsRows",
-      "_origin": "ast",
-      "community": 34,
-      "community_name": "ConsumerState",
-      "file_type": "code",
-      "norm_label": "totalsrows",
-      "source_file": "lib/features/pos/ui/cart_panel.dart",
       "source_location": null
     },
     {
@@ -12492,61 +12646,6 @@
       "file_type": "code",
       "norm_label": "_singlesformstate",
       "source_file": "lib/features/setup/ui/settings_pages.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_features_setup_ui_simple_masters_build",
-      "label": "build",
-      "_origin": "ast",
-      "community": 34,
-      "community_name": "ConsumerState",
-      "file_type": "code",
-      "norm_label": "build",
-      "source_file": "lib/features/setup/ui/simple_masters.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_features_setup_ui_simple_masters_currencypagestate",
-      "label": "_CurrencyPageState",
-      "_origin": "ast",
-      "community": 34,
-      "community_name": "ConsumerState",
-      "file_type": "code",
-      "norm_label": "_currencypagestate",
-      "source_file": "lib/features/setup/ui/simple_masters.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_features_setup_ui_simple_masters_taxesprovider",
-      "label": "taxesProvider",
-      "_origin": "ast",
-      "community": 34,
-      "community_name": "ConsumerState",
-      "file_type": "code",
-      "norm_label": "taxesprovider",
-      "source_file": "lib/features/setup/ui/simple_masters.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_features_setup_ui_simple_masters_taxpage",
-      "label": "TaxPage",
-      "_origin": "ast",
-      "community": 34,
-      "community_name": "ConsumerState",
-      "file_type": "code",
-      "norm_label": "taxpage",
-      "source_file": "lib/features/setup/ui/simple_masters.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_features_setup_ui_tax_template_pages_build",
-      "label": "build",
-      "_origin": "ast",
-      "community": 34,
-      "community_name": "ConsumerState",
-      "file_type": "code",
-      "norm_label": "build",
-      "source_file": "lib/features/setup/ui/tax_template_pages.dart",
       "source_location": null
     },
     {
@@ -12700,6 +12799,17 @@
       "community_name": "ConsumerState",
       "file_type": "code",
       "norm_label": "_roweditor",
+      "source_file": "lib/features/stock/ui/stock_reconciliation_page.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_features_stock_ui_stock_reconciliation_page_roweditorstate",
+      "label": "_RowEditorState",
+      "_origin": "ast",
+      "community": 34,
+      "community_name": "ConsumerState",
+      "file_type": "code",
+      "norm_label": "_roweditorstate",
       "source_file": "lib/features/stock/ui/stock_reconciliation_page.dart",
       "source_location": null
     },
@@ -15377,6 +15487,17 @@
       "source_location": null
     },
     {
+      "id": "asyncnotifier",
+      "label": "AsyncNotifier",
+      "_origin": "ast",
+      "community": 43,
+      "community_name": "appDatabaseProvider",
+      "file_type": "code",
+      "norm_label": "asyncnotifier",
+      "source_file": null,
+      "source_location": null
+    },
+    {
       "id": "lib_core_db_providers_appdatabaseprovider",
       "label": "appDatabaseProvider",
       "_origin": "ast",
@@ -15399,25 +15520,14 @@
       "source_location": null
     },
     {
-      "id": "lib_features_setup_ui_simple_masters_pricelistpage",
-      "label": "PriceListPage",
+      "id": "lib_features_pos_ui_pos_providers_cartnotifier",
+      "label": "CartNotifier",
       "_origin": "ast",
       "community": 43,
       "community_name": "appDatabaseProvider",
       "file_type": "code",
-      "norm_label": "pricelistpage",
-      "source_file": "lib/features/setup/ui/simple_masters.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_features_setup_ui_simple_masters_pricelistsprovider",
-      "label": "priceListsProvider",
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "appDatabaseProvider",
-      "file_type": "code",
-      "norm_label": "pricelistsprovider",
-      "source_file": "lib/features/setup/ui/simple_masters.dart",
+      "norm_label": "cartnotifier",
+      "source_file": "lib/features/pos/ui/pos_providers.dart",
       "source_location": null
     },
     {
@@ -15461,17 +15571,6 @@
       "community_name": "appDatabaseProvider",
       "file_type": "code",
       "norm_label": "build",
-      "source_file": "lib/features/stock/ui/report_pages.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_features_stock_ui_report_pages_filterbar",
-      "label": "_FilterBar",
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "appDatabaseProvider",
-      "file_type": "code",
-      "norm_label": "_filterbar",
       "source_file": "lib/features/stock/ui/report_pages.dart",
       "source_location": null
     },
@@ -15520,6 +15619,17 @@
       "source_location": null
     },
     {
+      "id": "lib_features_stock_ui_stock_entry_page_entriesprovider",
+      "label": "_entriesProvider",
+      "_origin": "ast",
+      "community": 43,
+      "community_name": "appDatabaseProvider",
+      "file_type": "code",
+      "norm_label": "_entriesprovider",
+      "source_file": "lib/features/stock/ui/stock_entry_page.dart",
+      "source_location": null
+    },
+    {
       "id": "lib_features_stock_ui_stock_entry_page_lineeditorstate",
       "label": "_LineEditorState",
       "_origin": "ast",
@@ -15553,6 +15663,17 @@
       "source_location": null
     },
     {
+      "id": "lib_features_stock_ui_stock_entry_page_stockentrypage",
+      "label": "StockEntryPage",
+      "_origin": "ast",
+      "community": 43,
+      "community_name": "appDatabaseProvider",
+      "file_type": "code",
+      "norm_label": "stockentrypage",
+      "source_file": "lib/features/stock/ui/stock_entry_page.dart",
+      "source_location": null
+    },
+    {
       "id": "lib_features_stock_ui_stock_masters_pages_batchformstate",
       "label": "_BatchFormState",
       "_origin": "ast",
@@ -15561,61 +15682,6 @@
       "file_type": "code",
       "norm_label": "_batchformstate",
       "source_file": "lib/features/stock/ui/stock_masters_pages.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_features_stock_ui_stock_masters_pages_itempriceform",
-      "label": "_ItemPriceForm",
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "appDatabaseProvider",
-      "file_type": "code",
-      "norm_label": "_itempriceform",
-      "source_file": "lib/features/stock/ui/stock_masters_pages.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_features_stock_ui_stock_masters_pages_itempriceformstate",
-      "label": "_ItemPriceFormState",
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "appDatabaseProvider",
-      "file_type": "code",
-      "norm_label": "_itempriceformstate",
-      "source_file": "lib/features/stock/ui/stock_masters_pages.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_features_stock_ui_stock_masters_pages_serialform",
-      "label": "_SerialForm",
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "appDatabaseProvider",
-      "file_type": "code",
-      "norm_label": "_serialform",
-      "source_file": "lib/features/stock/ui/stock_masters_pages.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_features_stock_ui_stock_masters_pages_serialformstate",
-      "label": "_SerialFormState",
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "appDatabaseProvider",
-      "file_type": "code",
-      "norm_label": "_serialformstate",
-      "source_file": "lib/features/stock/ui/stock_masters_pages.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_features_stock_ui_stock_providers_itembatchesprovider",
-      "label": "itemBatchesProvider",
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "appDatabaseProvider",
-      "file_type": "code",
-      "norm_label": "itembatchesprovider",
-      "source_file": "lib/features/stock/ui/stock_providers.dart",
       "source_location": null
     },
     {
@@ -15681,39 +15747,6 @@
       "community_name": "appDatabaseProvider",
       "file_type": "code",
       "norm_label": "_reconciliationformstate",
-      "source_file": "lib/features/stock/ui/stock_reconciliation_page.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_features_stock_ui_stock_reconciliation_page_reconciliationsprovider",
-      "label": "_reconciliationsProvider",
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "appDatabaseProvider",
-      "file_type": "code",
-      "norm_label": "_reconciliationsprovider",
-      "source_file": "lib/features/stock/ui/stock_reconciliation_page.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_features_stock_ui_stock_reconciliation_page_roweditorstate",
-      "label": "_RowEditorState",
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "appDatabaseProvider",
-      "file_type": "code",
-      "norm_label": "_roweditorstate",
-      "source_file": "lib/features/stock/ui/stock_reconciliation_page.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_features_stock_ui_stock_reconciliation_page_stockreconciliationpage",
-      "label": "StockReconciliationPage",
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "appDatabaseProvider",
-      "file_type": "code",
-      "norm_label": "stockreconciliationpage",
       "source_file": "lib/features/stock/ui/stock_reconciliation_page.dart",
       "source_location": null
     },
@@ -29061,17 +29094,6 @@
       "source_location": null
     },
     {
-      "id": "asyncnotifier",
-      "label": "AsyncNotifier",
-      "_origin": "ast",
-      "community": 98,
-      "community_name": "posSettingsProvider",
-      "file_type": "code",
-      "norm_label": "asyncnotifier",
-      "source_file": null,
-      "source_location": null
-    },
-    {
       "id": "lib_features_invoices_ui_return_form_build",
       "label": "build",
       "_origin": "ast",
@@ -29135,17 +29157,6 @@
       "file_type": "code",
       "norm_label": "itemdetail",
       "source_file": "lib/features/pos/ui/item_detail.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_features_pos_ui_item_selector_build",
-      "label": "build",
-      "_origin": "ast",
-      "community": 98,
-      "community_name": "posSettingsProvider",
-      "file_type": "code",
-      "norm_label": "build",
-      "source_file": "lib/features/pos/ui/item_selector.dart",
       "source_location": null
     },
     {
@@ -29277,17 +29288,6 @@
       "community_name": "posSettingsProvider",
       "file_type": "code",
       "norm_label": "cancellableclosingprovider",
-      "source_file": "lib/features/pos/ui/pos_providers.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_features_pos_ui_pos_providers_cartnotifier",
-      "label": "CartNotifier",
-      "_origin": "ast",
-      "community": 98,
-      "community_name": "posSettingsProvider",
-      "file_type": "code",
-      "norm_label": "cartnotifier",
       "source_file": "lib/features/pos/ui/pos_providers.dart",
       "source_location": null
     },
@@ -31677,18 +31677,6 @@
     {
       "source": "lib_features_pos_ui_pos_providers_cartnotifier",
       "target": "lib_features_pos_ui_pos_providers_possettingsprovider",
-      "relation": "references",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "riverpod_reference",
-      "source_file": "lib/features/pos/ui/pos_providers.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_features_pos_ui_pos_providers_cartnotifier",
-      "target": "lib_features_pos_ui_pos_providers_registeritemsprovider",
       "relation": "references",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -74932,6 +74920,17 @@
     },
     {
       "source": "test_features_pos_ui_pos_ui_test",
+      "target": "package_rx_merchant_core_db_singles_dart",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "test/features/pos/ui/pos_ui_test.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "test_features_pos_ui_pos_ui_test",
       "target": "package_rx_merchant_features_setup_data_seed_dart",
       "relation": "imports",
       "_origin": "ast",
@@ -78738,5 +78737,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "e85eba00dafe783928acea0ff1dac383b7754800"
+  "built_at_commit": "2508d95bd04173f13134a6a3b66b659d265353ee"
 }

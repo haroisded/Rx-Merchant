@@ -1,0 +1,244 @@
+RX MERCHANT - SESSION REPORT
+============================
+
+Written:      2026-12-03 02:20 (+08:00)
+Branch:       main
+Based on:     2508d95 "RX MERCHANT - SESSION REPORT" (issue 18, bug report 11)
+Committed:    nothing. Every change below is in the working tree, for you to commit.
+Covers:       the request in .claude/current-user-prompt.txt: fix only
+              .claude/reports/bugs/12-bug-report.txt (AI tester run 46930986391,
+              build 2508d95), after confirming that each item is really a bug;
+              then the wrap-up the CLAUDE file asks for (Flutter and Ponytail
+              reviews, Ponytail fixes, this report, the system documentation).
+
+
+1. SUGGESTED COMMIT MESSAGE
+---------------------------
+
+Fix bug report 12: line price edits apply; no negative rate
+
+- CartNotifier.maxDiscountOf reads registerItemsProvider through
+  ref.container.read: ref.read ran Riverpod 3's debug dependency check,
+  which threw CircularDependencyError (registerItemsProvider watches the
+  cart), so every typed Rate, Discount (%), Discount Amount and Price List
+  Rate, in the line sheet and on the number pad, failed silently
+- setPrice refuses a negative rate or a discount above 100% ("Rate cannot
+  be negative."); the line sheet's four fields show it under the field,
+  the number pad as a snackbar
+- Plan 03 POS-R8 (both copies); system documentation issue 19; graphify
+  refreshed
+- Tests: 327 -> 328
+
+
+2. RESULT IN SHORT
+------------------
+
+Item 1 checked: real, fixed. Its follow-up (discount above 100%): real,
+fixed as you chose (refuse). Items 2 and 3 were not in scope (the report
+says each needs your decision).
+
+  dart format (check)           134 files, 0 changed
+  flutter analyze               No issues found
+  dart fix --dry-run            Nothing to fix
+  flutter test --timeout 60s    328 of 328 pass (was 327)
+  flutter build apk --release   builds, 90.8 MB
+  Phone emulator                line sheet: Discount (%), Discount Amount
+  Tablet emulator               number pad: Discount (%), Rate
+
+Not done, stated plainly:
+  - No real device was used.
+  - Only the line sheet's Discount (%) has a widget test; the other five
+    entry points share setPrice and were checked on the emulators.
+  - A held draft saved with a negative rate (possible before this fix,
+    only in a release build) is not re-checked on load or submit.
+
+
+3. TRIAGE (CONFIRMED BEFORE FIXING)
+-----------------------------------
+
+  #   Item                                  Verdict     Evidence
+  1   Line price edits never apply          BUG         New widget test on the old code:
+      (felipe, layla, mehmet)               (major)     "CircularDependencyError was thrown
+                                                        while calling onChanged". Source:
+                                                        riverpod-3.5.0 ref.dart:612-620,
+                                                        Ref.read calls
+                                                        _debugAssertCanDependOn (kDebugMode
+                                                        only), which walks the cart's
+                                                        dependents (ref.dart:180-193) and
+                                                        finds registerItemsProvider
+                                                        (pos_providers.dart:49 watches
+                                                        cartProvider). Testers run debug.
+  1b  Discount above 100% (report's         BUG         linePrice (totals.dart:192): 150% of
+      follow-up)                                        25 gives rate -12.50; Discount
+                                                        Amount above the Price List Rate the
+                                                        same. Nothing refused it. You chose:
+                                                        refuse.
+  2   Greyed fields faint, high contrast    not done    report: needs your decision
+  3   Gross Profit "Check" header           not done    report: by design (plan 04), name
+                                                        needs your decision
+
+
+4. WHAT WAS DONE
+----------------
+
+4.1 Fixes
+  #1  lib/features/pos/ui/pos_providers.dart  maxDiscountOf:
+      ref.read(registerItemsProvider) -> ref.container.read(...), with a
+      comment saying why. One change at the shared function: all six entry
+      points (sheet Rate, Discount (%), Discount Amount, Price List Rate;
+      pad Discount (%), Rate) go through setPrice.
+  #1b pos_providers.dart  setPrice also refuses p.rate < 0 and a discount
+      above 100% (the second catches a Price List Rate of 0, where 150%
+      gives rate 0).
+      lib/l10n/app_en.arb  lineRateNegative "Rate cannot be negative."
+      (650 messages, was 649); generated files regenerated.
+      lib/features/pos/ui/item_detail.dart  over(pct) became
+      refuse(rate, pct): a negative rate or above 100% -> lineRateNegative,
+      else the Max Discount check as before. Rate, Discount (%), Discount
+      Amount and (new) Price List Rate each pass the rate and percentage
+      they would give.
+      lib/features/pos/ui/cart_panel.dart  _LinePad: the snackbar says
+      lineRateNegative for Discount (%) above 100, else
+      lineDiscountAboveMax (the pad has no minus key).
+
+4.2 Tests (327 -> 328)
+  New  test/features/pos/ui/pos_ui_test.dart  "a typed line discount
+       applies; one that makes the rate negative is refused": POS Settings
+       allow_discount_change on; Discount (%) 10 -> Rate 22.50; 150 ->
+       "Rate cannot be negative.", Rate still 22.50. Failed on the old code
+       with the CircularDependencyError above.
+
+4.3 Documents
+  .claude/erpnext-planner/Plans/03-cash-register.md  POS-R8: a change
+    that would make the rate negative is refused, with the message.
+    Copied over B:\Development-Projects\erpnext-planner\Plans\ (identical).
+  .claude/erpnext-planner/system-documentation.md  issue 19 (section 7)
+  graphify-out/  "graphify update .": 2,687 nodes, 4,392 edges, 125
+    communities; backup in graphify-out/2026-12-03/
+
+
+5. CODE REVIEW RESULTS
+----------------------
+
+5.1 Ponytail review (ponytail-review skill, on the diff)
+  Two test cuts, applied: an assertion that checked nothing
+  ("Discount Amount" shown) removed; the Rate finder built once.
+  App code: lean already.
+
+5.2 Flutter review (analyze, dart fix, code-review skill: standards +
+    spec reviewers)
+  Standards: no hard violations.
+    Taken: the number pad chose its message by value; a Rate above 100
+      refused for Max Discount would have said "Rate cannot be
+      negative." Now by field.
+    Left, with the reason:
+      - the refusal rule is in setPrice and in ItemDetail's field checks;
+        the Max Discount rule was already split this way
+      - setPrice still returns a bool (an enum of reasons would remove the
+        pad's guess; one caller, not worth it now)
+      - ref.container.read silences the debug check; the read-back cycle
+        stays. Legal public API, no runtime change. Removing the cycle
+        means carrying maxDiscount on SaleLine (D-112).
+  Spec:
+    Taken: the Price List Rate field had no check, so a refused change
+      was silent (the bug's own symptom), now it shows the message; with a
+      Price List Rate of 0 a discount above 100% was accepted, now refused.
+    Left: one widget test for six entry points (shared setPrice);
+      sheet checks are unrounded, setPrice rounds (stricter, never silent);
+      held drafts not re-checked (out of POS-R8's wording).
+
+
+6. VERIFICATION EVIDENCE
+------------------------
+
+All run on 2026-12-03, after the last code change (the last change was
+formatting only).
+
+  $ dart format --output=none --set-exit-if-changed lib test
+  Formatted 134 files (0 changed)
+  $ flutter analyze
+  No issues found!
+  $ dart fix --dry-run
+  Nothing to fix!
+  $ flutter test --timeout 60s
+  00:44 +328: All tests passed!
+  $ flutter build apk --release
+  Built build\app\outputs\flutter-apk\app-release.apk (90.8MB)
+
+  Phone (Medium_Phone_API_36.1), CLAUDE.txt flow (cold boot, uninstall,
+  flutter run --no-enable-impeller), United States, "TestStore", item
+  APPL (50 at 2.00, sells at 25.00); POS Settings: Allow User to Edit
+  Rate and Discount on:
+    - line sheet, Discount (%) 10: Rate 22.50, Discount Amount 2.50
+    - 150: "Rate cannot be negative." under the field; the line kept
+      15% (live typing applied "15" on the way, like Max Discount)
+    - Discount Amount 5: Rate 20.00, 20%; 50: refused, same message
+    - logcat: no CircularDependencyError, no exceptions
+  Tablet (Medium_Tablet, landscape), same flow, "TabStore", item PEAR:
+    - number pad Discount (%) 10: $ 22.50 in cart and detail pane
+    - 100: rate 0.00 (allowed); 1000: snackbar "Rate cannot be
+      negative.", line stays at 100%
+    - Rate 20: Discount (%) 20.00, $ 20.00
+    - logcat: no exceptions
+
+
+7. DECISIONS
+------------
+
+  Yours:
+    1. #1b: refuse a change that makes the rate negative.
+  Made on your behalf:
+    1. #1: ref.container.read at the shared function (one token), not
+       carrying maxDiscount on SaleLine or passing it from each caller.
+    2. #1b: a discount above 100% is refused too, also when the Price
+       List Rate is 0 (spec review).
+    3. Exactly 100% is allowed (rate 0, a free item).
+    4. Held drafts are not re-checked on load or submit.
+
+
+8. KNOWN PROBLEMS AND OPEN ITEMS
+--------------------------------
+
+  1. Bug report 12 #2 (greyed fields faint with high-contrast text) and
+     #3 (Gross Profit "Check" column name) wait for your decision; logged
+     as P-21.
+  2. P-19, P-20 still open.
+  3. No real device has been tested.
+  4. Before rerunning the testers, update AGENT_BRIEF.md: regression
+     checks for line edits (sheet Rate / Discount (%) / Discount Amount /
+     Price List Rate, pad Discount (%) / Rate, with both POS Settings
+     switches on); known: a discount above 100% or an amount above the
+     Price List Rate is refused with "Rate cannot be negative."; live
+     typing applies each keystroke, so "150" leaves 15% applied.
+  5. The tablet emulator was left running.
+
+
+9. FILES
+--------
+
+Added
+  .claude/commits/2026-12-03_02-20-53.txt      this report
+  .claude/reports/fixes/12-fix-report.txt
+
+Modified - app
+  lib/features/pos/ui/cart_panel.dart
+  lib/features/pos/ui/item_detail.dart
+  lib/features/pos/ui/pos_providers.dart
+  lib/l10n/app_en.arb
+  lib/l10n/app_localizations.dart              generated
+  lib/l10n/app_localizations_en.dart           generated
+
+Modified - tests
+  test/features/pos/ui/pos_ui_test.dart
+
+Modified - documents and tooling
+  .claude/erpnext-planner/Plans/03-cash-register.md
+  .claude/erpnext-planner/system-documentation.md
+  graphify-out/                                rebuilt
+
+Outside the repository (no git)
+  B:\Development-Projects\erpnext-planner\Plans\03-cash-register.md
+
+Changed by you, not by me
+  .claude/current-user-prompt.txt, .claude/mobile-agent-summarize.txt,
+  .claude/reports/bugs/12-bug-report.txt (untracked)

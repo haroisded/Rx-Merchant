@@ -1,0 +1,32 @@
+I fixed bug report 12 item 1, which was a real bug, and its follow-up (discount above 100%), which was real too and is now refused as you chose. Items 2 and 3 need your decision, so I left them. 328 of 328 tests pass (was 327), analyze is clean and the release APK builds (90.8 MB). I checked the line sheet on the phone emulator and the number pad on the tablet. Nothing is committed.
+
+┌─────┬──────────────────────────────────────┬──────────────┬──────────────────────────────────────────────────────┐
+│  #  │                 Item                 │   Verdict    │                         Fix                          │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 1   │ Line price edits never apply         │ bug (major)  │ maxDiscountOf reads via ref.container.read; Riverpod │
+│     │                                      │              │ debug cycle check no longer throws                   │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 1b  │ Discount above 100% → negative rate  │ bug          │ Refused: "Rate cannot be negative." (field error,    │
+│     │                                      │              │ pad snackbar) (your choice)                          │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 2   │ Greyed fields faint, high contrast   │ not done     │ Needs your decision (P-21)                           │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 3   │ Gross Profit "Check" header          │ not done     │ By design; the name needs your decision (P-21)       │
+└─────┴──────────────────────────────────────┴──────────────┴──────────────────────────────────────────────────────┘
+
+- #1 cause confirmed in riverpod-3.5.0's source: in debug builds, Ref.read runs _debugAssertCanDependOn. registerItemsProvider watches cartProvider, so the cart reading it back is flagged as a cycle and throws. Release builds were never affected; the testers' build is debug.
+- #1 is one change in the shared function, so it fixes all 6 entry points (4 sheet fields, 2 pad fields).
+- #1b: a negative rate, or a discount above 100%, is refused. Exactly 100% (rate 0) is allowed.
+- The new widget test failed on the old code with the CircularDependencyError.
+- Reviews:
+  - Ponytail: 2 test cuts, applied.
+  - Standards: no violations. 1 real bug found and fixed (the pad picked its message by value, not by field).
+  - Spec: 2 fixes taken (Price List Rate field had no error check; Price List Rate 0 let 150% through).
+- Phone: Discount 10% gives 22.50; 150 is refused with the message; Discount Amount 5 gives 20.00; 50 is refused. Logcat: 0 exceptions.
+- Tablet: pad Discount 10 gives 22.50; 1000 shows the snackbar; Rate 20 gives 20%. Logcat: 0 exceptions.
+- Docs: plan 03 POS-R8 is updated in both copies, the system documentation is at issue 19, and graphify is refreshed.
+- Still open: no real device tested; held drafts are not re-checked; update AGENT_BRIEF.md before the next tester run.
+
+Files are in .claude:
+- commits\2026-12-03_02-20-53.txt (session report)
+- reports\fixes\12-fix-report.txt

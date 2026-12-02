@@ -251,9 +251,12 @@ class _LinePadState extends ConsumerState<_LinePad> {
         : cart.setPrice(line, rate: v);
     if (!ok) {
       _typed = '';
+      final l = AppLocalizations.of(context);
+      // The pad has no minus key: only a discount above 100% goes negative.
+      final negative = _field == _PadField.discount && v > 100;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppLocalizations.of(context).lineDiscountAboveMax),
+          content: Text(negative ? l.lineRateNegative : l.lineDiscountAboveMax),
         ),
       );
     }

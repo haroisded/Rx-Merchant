@@ -255,7 +255,9 @@ price_list_rate × 100`. A rate above it leaves the discount at zero.
 **POS-R8 Item discount.** Allowed only when POS Settings has Allow User to Edit Discount. Enter either
 Discount (%) or Discount Amount; the other is derived. `rate = price_list_rate − discount_amount`.
 "Item-level discounts are calculated against the Price List Rate." If the item has Max Discount (%)
-above zero, a larger percentage is refused. Example: Price List Rate 200, discount 10%, rate 180;
+above zero, a larger percentage is refused. A discount, rate or Price List Rate that would make the
+rate negative (a discount above 100%, or a Discount Amount above the Price List Rate) is refused:
+"Rate cannot be negative." Example: Price List Rate 200, discount 10%, rate 180;
 quantity 2, amount 360. (Apply Discounts; Item, 3.13.)
 
 ### The totals engine
