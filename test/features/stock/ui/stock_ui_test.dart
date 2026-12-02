@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rx_merchant/app.dart';
 import 'package:rx_merchant/core/db/app_database.dart';
@@ -435,5 +436,77 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('APPLE'), findsOneWidget);
     expect(find.text('Total'), findsOneWidget);
+  });
+
+  // Bug report 9 #1 (ravi 38-39): opened from a Stock Entry, the ledger's
+  // Voucher # applied only on Enter, so clearing it changed nothing.
+  testWidgets('a cleared Voucher # shows every entry again', (tester) async {
+    late String voucher;
+    await pumpStock(
+      tester,
+      height: 2000,
+      before: (db) async {
+        final apple = await move(
+          db,
+          StockPurpose.materialReceipt,
+          await newItem(db, 'APPLE'),
+          10,
+          rate: 2,
+          day: '2026-11-16',
+        );
+        voucher = (await (db.select(
+          db.stockEntry,
+        )..where((e) => e.id.equals(apple))).getSingle()).name!;
+        await move(
+          db,
+          StockPurpose.materialReceipt,
+          await newItem(db, 'BANANA'),
+          5,
+          rate: 2,
+          day: '2026-11-16',
+        );
+      },
+    );
+    GoRouter.of(tester.element(find.byType(Scaffold).first))
+        .go('/stock/stock-ledger?voucher=$voucher');
+    await tester.pumpAndSettle();
+    expect(find.text('APPLE'), findsOneWidget);
+    expect(find.text('BANANA'), findsNothing);
+
+    await tester.tap(find.text('Filters'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextFormField, 'Voucher #'), '');
+    await tester.pumpAndSettle();
+    expect(find.text('BANANA'), findsOneWidget);
+  });
+
+  // Bug report 9 #2 (layla 16): this sheet greyed Done on a typed value;
+  // Done now waits only for the pickers and checks the fields on tap.
+  testWidgets('an extra unit with Conversion Factor 0 is refused on Done', (
+    tester,
+  ) async {
+    await pumpStock(tester);
+    await tester.tap(find.text('Item'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add Item'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Inventory'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Add Row').first);
+    await tester.tap(find.text('Add Row').first);
+    await settle(tester);
+    await tester.tap(find.byType(DropdownMenu<int>).last);
+    await settle(tester);
+    await tester.tap(find.text('Box').last);
+    await settle(tester);
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Conversion Factor *'),
+      '0',
+    );
+    await tester.pump();
+    expect(find.text('Conversion Factor must be above zero.'), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    await settle(tester);
+    expect(find.text('Cannot save'), findsOneWidget);
   });
 }

@@ -340,6 +340,28 @@ void main() {
     );
   });
 
+  // Bug report 9 #1: the Serial No filter applies as typed, like Voucher #.
+  test('the Serial No Ledger filter matches part of a serial', () async {
+    final db = await seeded();
+    await db.writeSingle(StockSettings.doctype, {
+      'enable_serial_and_batch_no_for_item': true,
+    });
+    final laptop = await newItem(db, 'LAPTOP', serial: true);
+    for (final s in ['LAP-001', 'LAP-002']) {
+      await move(
+        db,
+        receipt,
+        laptop,
+        1,
+        rate: 10,
+        entries: [SbEntry(serialNo: s)],
+      );
+    }
+    final rows = await db.serialLedgerReport(StockFilters(serialNo: '002'));
+    expect([for (final r in rows) r[1]], ['LAP-002']);
+    expect(await db.serialLedgerReport(StockFilters()), hasLength(2));
+  });
+
   test(
     'STK-A25 an expired batch cannot be transferred, but can be issued',
     () async {

@@ -1378,24 +1378,29 @@ class _BarcodeEditorState extends State<_BarcodeEditor> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final code = _code.text.trim();
-    final valid = validBarcode(_type, code);
+    // Done checks the typed fields on tap (00-overview 7.1; bug report 9 #2).
     return RowEditorBody(
       onDelete: widget.onDelete,
-      onDone: valid
-          ? () => widget.onDone((barcode: code, type: _type, uomId: _uomId))
-          : null,
+      onDone: () => widget.onDone((
+        barcode: _code.text.trim(),
+        type: _type,
+        uomId: _uomId,
+      )),
       children: [
-        TextField(
+        TextFormField(
           controller: _code,
           decoration: InputDecoration(
             labelText: '${l.barcode} *',
-            errorText: code.isNotEmpty && !valid ? l.badBarcodeHelp : null,
             suffixIcon: ScanButton(
               onScanned: (c) => setState(() => _code.text = c),
             ),
           ),
-          onChanged: (_) => setState(() {}),
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          validator: (v) => v!.trim().isEmpty
+              ? l.mandatoryField
+              : validBarcode(_type, v.trim())
+              ? null
+              : l.badBarcodeHelp,
         ),
         DropdownMenu<String?>(
           label: Text(l.barcodeType),
@@ -1452,7 +1457,7 @@ class _UnitEditorState extends State<_UnitEditor> {
     final l = AppLocalizations.of(context);
     return RowEditorBody(
       onDelete: widget.onDelete,
-      onDone: _uomId == null || _factor <= 0
+      onDone: _uomId == null
           ? null
           : () => widget.onDone((uomId: _uomId!, factor: _factor)),
       children: [
@@ -1471,7 +1476,8 @@ class _UnitEditorState extends State<_UnitEditor> {
           mandatory: true,
           value: _factor,
           formats: widget.formats,
-          onChanged: (v) => setState(() => _factor = v),
+          check: (v) => v <= 0 ? l.conversionFactorNotPositive : null,
+          onChanged: (v) => _factor = v,
         ),
       ],
     );

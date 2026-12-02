@@ -142,6 +142,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notAWholeNumber => 'Enter a whole number.';
 
   @override
+  String invalidDate(String format) {
+    return 'Not a valid date. Use $format.';
+  }
+
+  @override
   String get deleteTitle => 'Delete?';
 
   @override
@@ -1405,6 +1410,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lineQtyNotPositive => 'Quantity must be above zero.';
+
+  @override
+  String get conversionFactorNotPositive =>
+      'Conversion Factor must be above zero.';
 
   @override
   String get lineSourceRequired => 'Source Warehouse is mandatory.';

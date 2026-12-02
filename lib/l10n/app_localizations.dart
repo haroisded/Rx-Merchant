@@ -352,6 +352,12 @@ abstract class AppLocalizations {
   /// **'Enter a whole number.'**
   String get notAWholeNumber;
 
+  /// No description provided for @invalidDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a valid date. Use {format}.'**
+  String invalidDate(String format);
+
   /// No description provided for @deleteTitle.
   ///
   /// In en, this message translates to:
@@ -2661,6 +2667,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quantity must be above zero.'**
   String get lineQtyNotPositive;
+
+  /// No description provided for @conversionFactorNotPositive.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversion Factor must be above zero.'**
+  String get conversionFactorNotPositive;
 
   /// No description provided for @lineSourceRequired.
   ///

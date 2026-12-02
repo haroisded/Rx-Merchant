@@ -107,6 +107,14 @@
     }
   },
   "notAWholeNumber": "Enter a whole number.",
+  "invalidDate": "Not a valid date. Use {format}.",
+  "@invalidDate": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
   "deleteTitle": "Delete?",
   "deleteBody": "Delete {name}? This cannot be undone.",
   "@deleteBody": {
@@ -686,6 +694,7 @@
   "shortage": "Shortage",
   "lineMissingItem": "Item is missing.",
   "lineQtyNotPositive": "Quantity must be above zero.",
+  "conversionFactorNotPositive": "Conversion Factor must be above zero.",
   "lineSourceRequired": "Source Warehouse is mandatory.",
   "lineTargetRequired": "Target Warehouse is mandatory.",
   "lineSameWarehouse": "Source and Target Warehouse cannot be the same.",

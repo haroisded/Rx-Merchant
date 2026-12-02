@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../db/singles.dart';
 import '../numbers/format.dart';
 import '../numbers/formats.dart';
@@ -35,13 +36,7 @@ class DateField extends StatelessWidget {
       initialDate: current,
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
-      // Typed dates and the week follow System Settings, as ERPNext's date
-      // picker does, not the app's English (US) locale (bug report 7 #5).
-      builder: (context, child) => Localizations.override(
-        context: context,
-        delegates: [_SystemDates(formats.system)],
-        child: child,
-      ),
+      builder: systemDates(formats),
     );
     if (day == null || !context.mounted) return;
     if (!withTime) return onChanged(toStorage(day).substring(0, 10));
@@ -84,28 +79,51 @@ class DateField extends StatelessWidget {
   }
 }
 
+/// The `builder` of every date and date range picker: typed dates, the week
+/// and the error for a date that cannot be read follow System Settings, as
+/// ERPNext's date picker does, not the app's English (US) locale (bug
+/// reports 7 #5, 9 #3).
+TransitionBuilder systemDates(Formats formats) =>
+    (context, child) => Localizations.override(
+      context: context,
+      delegates: [
+        _SystemDates(
+          formats.system,
+          AppLocalizations.of(context).invalidDate(formats.system.dateFormat),
+        ),
+      ],
+      child: child,
+    );
+
 /// The date picker's English texts with the System Settings Date Format and
 /// First Day of the Week (Monday when not a weekday name).
 class _SystemDates extends LocalizationsDelegate<MaterialLocalizations> {
-  const _SystemDates(this.system);
+  const _SystemDates(this.system, this.invalidDate);
 
   final SystemSettings system;
+  final String invalidDate;
 
   @override
   bool isSupported(Locale locale) => true;
 
   @override
   Future<MaterialLocalizations> load(Locale locale) =>
-      SynchronousFuture(_SystemDateTexts(system));
+      SynchronousFuture(_SystemDateTexts(system, invalidDate));
 
   @override
   bool shouldReload(_SystemDates old) => false;
 }
 
 class _SystemDateTexts extends DefaultMaterialLocalizations {
-  const _SystemDateTexts(this.system);
+  const _SystemDateTexts(this.system, this.invalidDate);
 
   final SystemSettings system;
+  final String invalidDate;
+
+  /// Replaces "Invalid format.", which also showed for 31.02 (bug report 9
+  /// #3): the picker cannot tell a wrong format from an impossible date.
+  @override
+  String get invalidDateFormatLabel => invalidDate;
 
   @override
   int get firstDayOfWeekIndex => switch (const [

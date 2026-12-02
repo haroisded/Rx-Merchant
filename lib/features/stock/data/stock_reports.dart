@@ -13,6 +13,7 @@ class StockFilters {
     this.itemGroupId,
     this.batchId,
     this.serialId,
+    this.serialNo,
     this.priceListId,
     this.voucherNo,
   });
@@ -24,6 +25,9 @@ class StockFilters {
   int? itemGroupId;
   int? batchId;
   int? serialId;
+
+  /// Part of a serial number, as typed in the Serial No filter.
+  String? serialNo;
   int? priceListId;
   String? voucherNo;
 }
@@ -160,14 +164,12 @@ extension StockReports on AppDatabase {
   /// Date, Serial No, Voucher Type, Voucher #, Warehouse, In or Out (1 or
   /// -1), resulting Status; then voucher type and id.
   Future<ReportRows> serialLedgerReport(StockFilters f) {
-    final args = <Object?>[];
     final where = [
       if (f.serialId != null) 's.id = ?',
       if (f.itemId != null) 's.item_id = ?',
+      if (f.serialNo != null) 's.serial_no LIKE ?',
     ];
-    args
-      ..addAll([?f.serialId])
-      ..addAll([?f.itemId]);
+    final args = [?f.serialId, ?f.itemId, if (f.serialNo case final s?) '%$s%'];
     return _rows(
       'SELECT l.posting_datetime c0, s.serial_no c1, l.voucher_type c2, '
       'l.voucher_no c3, w.name c4, CASE WHEN l.actual_qty > 0 THEN 1 ELSE -1 END c5, '

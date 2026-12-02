@@ -47,4 +47,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(picked, '2026-12-31');
   });
+
+  // Bug report 9 #3 (kenji 43-44, mehmet 24-27): an impossible date in the
+  // right format said "Invalid format.".
+  testWidgets('an impossible typed date says it is not a valid date', (
+    tester,
+  ) async {
+    await pumpInApp(
+      tester,
+      DateField(
+        label: 'From Date',
+        value: '2026-12-01',
+        formats: const Formats(
+          system: SystemSettings({'date_format': 'dd.mm.yyyy'}),
+          defaults: GlobalDefaults({}),
+        ),
+        onChanged: (_) {},
+      ),
+    );
+    await tester.tap(find.text('01.12.2026'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '31.02.2026');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('Not a valid date. Use dd.mm.yyyy.'), findsOneWidget);
+  });
 }

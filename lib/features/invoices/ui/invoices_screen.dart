@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/db/providers.dart';
 import '../../../core/numbers/format.dart';
+import '../../../core/widgets/date_field.dart' show systemDates;
 import '../../../core/widgets/list_detail_pane.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../core/widgets/status_chip.dart';
@@ -211,6 +212,7 @@ class _InvoiceListState extends ConsumerState<InvoiceList> {
                       final now = DateTime.now();
                       final picked = await showDateRangePicker(
                         context: context,
+                        builder: systemDates(formats),
                         firstDate: DateTime(2000),
                         lastDate: now,
                         initialDateRange: range,

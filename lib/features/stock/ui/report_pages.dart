@@ -380,18 +380,13 @@ class _FilterBar extends ConsumerWidget {
           ),
         if (filters.contains(_Filter.serial))
           box(
+            // Text filters apply as typed, like every other filter, so
+            // clearing one works without Enter (bug report 9 #1).
             TextFormField(
-              initialValue: '',
+              initialValue: f.serialNo,
               decoration: InputDecoration(labelText: l.serialNo),
-              onFieldSubmitted: (v) async {
-                final db = ref.read(appDatabaseProvider);
-                final s = await (db.select(
-                  db.serialNo,
-                )..where((x) => x.serialNo.equals(v.trim()))).getSingleOrNull();
-                onChanged(
-                  f..serialId = s?.id ?? (v.trim().isEmpty ? null : -1),
-                );
-              },
+              onChanged: (v) =>
+                  onChanged(f..serialNo = v.trim().isEmpty ? null : v.trim()),
             ),
           ),
         if (filters.contains(_Filter.voucher))
@@ -399,7 +394,7 @@ class _FilterBar extends ConsumerWidget {
             TextFormField(
               initialValue: f.voucherNo,
               decoration: InputDecoration(labelText: l.voucherNo),
-              onFieldSubmitted: (v) =>
+              onChanged: (v) =>
                   onChanged(f..voucherNo = v.trim().isEmpty ? null : v.trim()),
             ),
           ),
