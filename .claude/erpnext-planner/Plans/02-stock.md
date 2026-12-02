@@ -706,7 +706,8 @@ copy as a new draft. A receipt cannot be cancelled if its serial numbers have si
 
 **STK-R43.** All reports read `stock_ledger_entry` where `is_cancelled = 0`. Every filter applies as it
 changes; the typed ones (Voucher #, Serial No) match part of the number, so clearing one shows
-everything again (bug report 9 #1).
+everything again (bug report 9 #1). An open report reloads whenever the data changes, so a report
+kept open by its tab shows a sale or entry made afterwards (bug report 10 #2).
 
 | Report | Filters | Columns |
 |---|---|---|

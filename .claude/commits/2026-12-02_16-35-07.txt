@@ -1,0 +1,287 @@
+RX MERCHANT - SESSION REPORT
+============================
+
+Written:      2026-12-02 16:35 (+08:00)
+Branch:       main
+Based on:     5620f24 "RX MERCHANT - SESSION REPORT" (issue 16, bug report 9)
+Committed:    nothing. Every change below is in the working tree, for you to commit.
+Covers:       the request in .claude/current-user-prompt.txt: fix only
+              .claude/reports/bugs/10-bug-report.txt (AI tester run 46806339011,
+              build 5620f24, with .claude/mobile-agent-summarize.txt sections
+              30.2 and 32), after confirming that each item is really a bug;
+              then the wrap-up the CLAUDE file asks for (Flutter and Ponytail
+              reviews, Ponytail fixes, this report, the system documentation).
+
+
+1. SUGGESTED COMMIT MESSAGE
+---------------------------
+
+Fix bug report 10: date dialog, live reports, status chip, field errors
+
+- Date pickers: "Invalid date." on one line (errorMaxLines 1 in the
+  systemDates builder); the range dialog no longer overflows at 1.15/2.0
+  with the keyboard up
+- Stock reports, Quick Stock Balance and the sales reports reload when the
+  data changes (dbTickProvider; sales reports on salesTickProvider)
+- FormPage.status: the status chip sits above the form, not in the app
+  bar (Stock Entry, Stock Reconciliation, Batch, Serial No)
+- After a refused Save or row Done, the form re-checks fields as typed
+  (DiscardGuard, RowEditorBody), so errors clear when fixed
+- Read-only settings fields greyed; Global Defaults currency shows the
+  lock note
+- Plans 00 (7.1), 02 (STK-R43), 04 (DSH-R12), both copies; system
+  documentation issue 17; graphify refreshed
+- Tests: 317 -> 323
+
+
+2. RESULT IN SHORT
+------------------
+
+5 items checked. All 5 real; all fixed. You chose: #3 chip into the form
+body (all 4 pages), #4 the shared fix (every form).
+
+  dart format (check)           134 files, 0 changed
+  flutter analyze               No issues found
+  dart fix --dry-run            Nothing to fix
+  flutter test --timeout 60s    323 of 323 pass (was 317)
+  flutter build apk --release   builds, 90.8 MB
+  Phone emulator                all 5 checked (see 6)
+  Tablet emulator               #1 and #3 checked at text size 2.0 (see 6)
+
+Not done, stated plainly:
+  - No real device was used.
+  - Tablet: #2, #4, #5 not repeated there (same code path as the phone;
+    covered by widget tests).
+
+
+3. TRIAGE (CONFIRMED BEFORE FIXING)
+-----------------------------------
+
+  #   Item                                  Verdict     Evidence
+  1   Date range dialog "BOTTOM OVERFLOWED  BUG         date_field.dart: issue 16's message
+      BY 20 PIXELS" (1.15, keyboard up);    (regression "Not a valid date. Use {format}." +
+      "mm/" / "dd/yyyy" split at 2.0        of 9 #3)    theme errorMaxLines 3 -> 3 lines in
+                                                        the range dialog's half-width field;
+                                                        Flutter's dialog has a fixed height
+  2   Stock report kept open by its tab     BUG         report_pages.dart:173 one-shot
+      misses a later sale                   (pre-       Future, reloaded only by a filter
+                                            existing)   change. Same pattern: Quick Stock
+                                                        Balance, sales_report_pages.dart:88
+  3   Submitted Stock Entry at 2.0: title   BUG (a11y)  AppBar gives actions (chip, ledger
+      gone                                              icon, Cancel) their width first;
+                                                        title got 0 px (widget test: 0.0).
+                                                        Name shown nowhere else on the page.
+                                                        Same layout: Stock Reconciliation,
+                                                        Batch, Serial No
+  4   Additional Cost Description error     BUG         TextFormField without autovalidate;
+      stays after filling                   (inconsist.) Barcode / NumberField clear as
+                                                        typed. Same in 13 plain mandatory
+                                                        text fields (row sheets and forms)
+  5   Global Defaults Default Currency      BUG (minor) FieldKind.info = enabled
+      looks editable                                    InputDecorator; Store Profile shows
+                                                        it disabled with a lock note.
+                                                        Open since run 6 18.2 #5
+
+
+4. WHAT WAS DONE
+----------------
+
+4.1 Fixes (each in the shared place its callers go through)
+  #1  lib/core/widgets/date_field.dart  systemDates: wraps the picker in a
+      Theme with inputDecorationTheme.errorMaxLines 1; invalidDate =
+      "Invalid date." (no placeholder; the field hint shows the format).
+      First try was "Not a valid date." alone: the phone emulator still
+      showed a 1 px overflow at 1.15, so the line cap was added.
+      lib/l10n/app_en.arb (invalidDate; 647 messages, unchanged count);
+      generated files regenerated.
+  #2  lib/core/db/providers.dart  dbTickProvider: StreamProvider of drift
+      tableUpdates() (any table; ponytail: comment).
+      lib/features/stock/ui/report_pages.dart  ReportPage and
+      _QuickStockBalance ref.listen(dbTickProvider) -> reload.
+      lib/features/dashboard/ui/sales_report_pages.dart  ref.listen(
+      salesTickProvider) -> reload, the chosen rows kept.
+  #3  lib/features/setup/ui/form_kit.dart  FormPage.status: StatusChip
+      above the sections. Callers: stock_entry_page.dart,
+      stock_reconciliation_page.dart, stock_masters_pages.dart (Batch,
+      Serial No; its unused status_chip import removed).
+  #4  lib/features/setup/ui/form_kit.dart  DiscardGuard._autovalidate and
+      RowEditorBody (now StatefulWidget): AutovalidateMode.always once a
+      Save / Done is refused. Covers every FormPage, the Item form and every
+      row editor without touching their fields.
+  #5  lib/features/setup/ui/settings_pages.dart  FieldKind.info is a
+      disabled TextFormField (label and text greyed; also System Settings'
+      Time Zone); GlobalDefaultsPage passes lockReason lockedAfterSubmit
+      once a document is submitted.
+
+4.2 Tests (317 -> 323)
+  New  test/features/stock/ui/stock_ui_test.dart
+         - an open Stock Ledger shows an entry made afterwards
+         - a submitted Stock Entry keeps its title at text size 2.0 (and
+           the chip is not in the app bar)
+         - a refused row clears a field error once the field is filled
+         - a refused Save clears a field error once the field is filled
+       test/core/widgets/date_field_test.dart
+         - the range dialog fits an invalid date at text size 1.15, 2.0
+           (keyboard inset simulated)
+  Changed  date_field_test: issue 16's message test expects "Invalid date."
+  Each new test was run against the old code first and failed for the
+  reason it checks (BANANA missing; title width 0.0; error still shown;
+  error still shown after Save; "overflowed by 20 pixels" / 32 pixels).
+
+4.3 Documents
+  .claude/erpnext-planner/Plans/00-overview-and-foundation.md  7.1 Status
+    indicator (chip at the top of the form) and Message (re-check as typed
+    after a refused Save / Done)
+  .claude/erpnext-planner/Plans/02-stock.md  STK-R43: an open report
+    reloads when the data changes
+  .claude/erpnext-planner/Plans/04-sales-dashboard.md  DSH-R12: the three
+    sales reports reload the same way
+  All three copied over B:\Development-Projects\erpnext-planner\Plans\
+    (identical afterwards)
+  .claude/erpnext-planner/system-documentation.md  issue 17
+  graphify-out/  "graphify update .": 2,686 nodes, 4,391 edges, 118
+    communities; backup in graphify-out/2026-12-02/ (replaced the one
+    issue 16 made there the same day; git restores it)
+
+
+5. CODE REVIEW RESULTS
+----------------------
+
+5.1 Ponytail review (ponytail-review skill, on the diff)
+  providers.dart: shrink - explicit <Set<TableUpdate>> + drift import;
+    inferred. Applied.
+  settings_pages.dart: shrink - a third nested _when(submittedProvider)
+    re-indented the whole Global Defaults form; read .value ?? false
+    (info fields are never saved). Applied.
+  net -4 lines, about 80 lines less diff.
+
+5.2 Flutter review (analyze, dart fix, code-review skill: standards +
+    spec reviewers)
+  Standards: no hard violations. Taken: sales reports reuse the existing
+    salesTickProvider; _check renamed _autovalidate; the test's 48 dp
+    threshold explained. Left: the refusal shape repeated in DiscardGuard
+    and RowEditorBody (older than this change); test helpers.
+  Spec: items 1-4 match. Taken: #5's value text was not greyed
+    (InputDecorator does not restyle its child) -> disabled TextFormField;
+    #3 test now checks the chip left the app bar; a refused-Save test
+    added. Noted: Time Zone is greyed too (it is read-only as well).
+
+
+6. VERIFICATION EVIDENCE
+------------------------
+
+All run on 2026-12-02, after the last code change.
+
+  $ dart format --output=none --set-exit-if-changed lib test
+  Formatted 134 files (0 changed)
+  $ flutter analyze
+  No issues found!
+  $ dart fix --dry-run
+  Nothing to fix!
+  $ flutter test --timeout 60s
+  00:47 +323: All tests passed!
+  $ flutter build apk --release
+  Built build\app\outputs\flutter-apk\app-release.apk (90.8MB)
+
+  Phone (Medium_Phone_API_36.1), CLAUDE.txt flow (cold boot, uninstall,
+  flutter run --no-enable-impeller), United States, "TestStore", item
+  APPL (20 at 2.00, sells at 5.00):
+    #2  Stock Ledger open in the Stock tab; a sale in the Register
+        (ACC-SINV-2026-00001); back to Stock: the sale row shows, no
+        reopen.
+    #5  Global Defaults after the sale: Default Currency label and text
+        greyed, "Locked: documents have been submitted in this currency."
+    #1  Invoices > Date range > input, 02/31/2026 with the keyboard up:
+        text 1.15 and 2.0: "Invalid date." on one line, no overflow.
+        (First fix "Not a valid date." overflowed by 1 px at 1.15; fixed,
+        hot-reloaded, rechecked.)
+    #3  text 2.0: MAT-STE-2026-00001 shows "MAT-STE-2..." in the app bar,
+        Submitted chip above Purpose.
+    #4  New Stock Entry > Additional Costs > Add Row > Done blank: "Cannot
+        save", then "This field is mandatory."; typing Freight clears it.
+  Tablet (Medium_Tablet, landscape), same flow, text 2.0:
+    #3  the submitted entry beside the list: whole name in the app bar,
+        chip above the form.
+    #1  date range dialog, 02/31/2026: "Invalid date.", log: 0
+        exceptions / overflows.
+  Phone log: the only exceptions are the two overflows of the first #1
+  try (before the final reload); none after.
+
+
+7. DECISIONS
+------------
+
+  Yours:
+    1. #3: the status chip moves from the app bar into the form body, on
+       all 4 FormPage documents.
+    2. #4: the shared fix: every form re-checks fields as typed once a
+       Save / Done is refused.
+  Made on your behalf:
+    1. #1: message "Invalid date." (Flutter's own style, like "Invalid
+       range."), no format in it; plus a one-line cap in the pickers so
+       larger text sizes end in "..." instead of overflowing.
+    2. #2: one shared tick on any table for stock reports (never stale;
+       reports are small); the sales reports reuse salesTickProvider.
+       Same fix applied to Quick Stock Balance and the three sales reports
+       (same one-shot pattern).
+    3. #5: read-only fields greyed everywhere (Global Defaults currency,
+       System Settings Time Zone); the lock note reuses Store Profile's
+       message (no new text).
+
+
+8. KNOWN PROBLEMS AND OPEN ITEMS
+--------------------------------
+
+  1. Seen on the phone, not in bug report 10: Global Defaults names USD
+     "Dolar estadounidense" (first bundled country with USD has a Spanish
+     name). Logged as P-19 in the system documentation; not fixed.
+  2. At text size 2.0 the range dialog's fields show "2/31/2026" (the
+     leading 0 scrolled out of the narrow field) - Flutter's dialog.
+  3. No real device has been tested.
+  4. Before rerunning the testers, update AGENT_BRIEF.md: regression
+     checks for these 5 fixes; known: "Invalid date." may end in "..." in
+     the range dialog at 2.0; read-only settings fields are greyed.
+  5. Test files still hang after a failure; run with --timeout (a failing
+     widget test also hung >10 min when a drift write in runAsync was
+     split over two transactions - see the new ledger test's comment).
+
+
+9. FILES
+--------
+
+Added
+  .claude/commits/2026-12-02_16-35-07.txt      this report
+  .claude/reports/fixes/10-fix-report.txt
+
+Modified - app
+  lib/core/db/providers.dart
+  lib/core/widgets/date_field.dart
+  lib/features/dashboard/ui/sales_report_pages.dart
+  lib/features/setup/ui/form_kit.dart
+  lib/features/setup/ui/settings_pages.dart
+  lib/features/stock/ui/report_pages.dart
+  lib/features/stock/ui/stock_entry_page.dart
+  lib/features/stock/ui/stock_masters_pages.dart
+  lib/features/stock/ui/stock_reconciliation_page.dart
+  lib/l10n/app_en.arb
+  lib/l10n/app_localizations.dart              generated
+  lib/l10n/app_localizations_en.dart           generated
+
+Modified - tests
+  test/core/widgets/date_field_test.dart
+  test/features/stock/ui/stock_ui_test.dart
+
+Modified - documents and tooling
+  .claude/erpnext-planner/Plans/00-overview-and-foundation.md
+  .claude/erpnext-planner/Plans/02-stock.md
+  .claude/erpnext-planner/Plans/04-sales-dashboard.md
+  .claude/erpnext-planner/system-documentation.md
+  graphify-out/                                rebuilt
+
+Outside the repository (no git)
+  B:\Development-Projects\erpnext-planner\Plans\00, 02, 04
+
+Changed by you, not by me
+  .claude/current-user-prompt.txt, .claude/mobile-agent-summarize.txt,
+  .claude/reports/fixes/9-fix-report.txt,
+  .claude/reports/bugs/10-bug-report.txt (untracked)

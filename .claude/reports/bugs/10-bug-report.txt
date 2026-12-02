@@ -1,0 +1,34 @@
+Run 10 is finished and .claude/mobile-agent-summarize.txt is updated (sections 28–32). Every bug report 9 fix holds; this run was their first check on a device.
+
+Before the run
+- The testers repo is pushed as 1b4c558.
+- AGENT_BRIEF.md:
+  - The regression checks now cover the 5620f24 fixes.
+  - The do-not-report list has the run 9 rulings added.
+  - The row-Done rule now covers every sheet.
+- personas.json: all 10 goals rewritten; devices unchanged.
+- The build log shows the run used 5620f24.
+
+Run 46806339011
+- All 10 jobs succeeded, about $5.79. Average score 7.0/10 (run 9: 7.15).
+- No blocker. ravi found no issues.
+
+Fixes confirmed
+- Voucher #: deleting the text shows every entry again, sales included. This is the ravi case from run 9, now fixed. Typing "zzz" and the Serial No filter don't crash.
+- Row Done: Done is enabled and shows "Cannot save" in the extra-unit (blank and 0), Barcode, Additional Cost and Item Attribute sheets.
+- Impossible date: shows "Not a valid date. Use <format>." in the Invoices and Dashboard range pickers and in the report filters. The range pickers use the store's date format and first weekday.
+- Backups: the Number of Backups row opens System Settings.
+- Top Items toggle at text size 1.15: no longer touches the card edge.
+
+New problems (checked against screenshots and code)
+1. Date range dialog overflows. At text size 1.15 with the keyboard open, it shows "BOTTOM OVERFLOWED BY 20 PIXELS" (felipe 31). This comes from fix #3: the new message is longer and wraps to 3 lines in Flutter's fixed-height dialog. At 2.0 the single date picker breaks the format across lines, "mm/" then "dd/yyyy" (grace 41).
+2. Stock reports kept open by their tab don't reload. The ledger misses a sale made afterwards until it is reopened (lucia 45). Cause: the report loads its data once (report_pages.dart:173) and reloads only when a filter changes. This was already there before 5620f24; fix #1 didn't cause it.
+3. Submitted Stock Entry at text size 2.0: the title is gone entirely; the bar shows only Back, the Submitted chip, the ledger icon and Cancel (grace 20).
+4. Additional Cost Description: "This field is mandatory." stays after the field is filled, until Done is tapped again (anna; not checked against screenshots). The Barcode field clears its error as you type.
+5. Global Defaults Default Currency still looks editable while it's locked (olga). This was left open from run 6.
+
+Not a bug: mehmet's "blank page" for "zzz". The "No entries" message sits in the middle of the screen, behind the open filter sheet.
+
+Not reached: typing part of a Voucher #, and the negative bar on the charts.
+
+The next steps are in section 32. The only other change in rx_merchant is your own note in 9-fix-report.txt.

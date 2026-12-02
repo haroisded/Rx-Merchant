@@ -354,8 +354,8 @@ class _StockEntryFormState extends ConsumerState<_StockEntryForm> {
               if (ok && context.mounted) context.go(widget.path);
             }
           : null,
+      status: e == null ? null : docStatus(_docstatus),
       actions: [
-        if (e != null) Center(child: StatusChip(docStatus(_docstatus))),
         if (_draft)
           FilledButton.tonal(
             onPressed: () => _act(

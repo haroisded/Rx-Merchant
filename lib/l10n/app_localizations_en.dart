@@ -142,9 +142,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notAWholeNumber => 'Enter a whole number.';
 
   @override
-  String invalidDate(String format) {
-    return 'Not a valid date. Use $format.';
-  }
+  String get invalidDate => 'Invalid date.';
 
   @override
   String get deleteTitle => 'Delete?';

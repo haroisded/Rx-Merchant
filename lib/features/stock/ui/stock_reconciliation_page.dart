@@ -357,8 +357,8 @@ class _ReconciliationFormState extends ConsumerState<_ReconciliationForm> {
               if (ok && context.mounted) context.go(widget.path);
             }
           : null,
+      status: d == null ? null : docStatus(_docstatus),
       actions: [
-        if (d != null) Center(child: StatusChip(docStatus(_docstatus))),
         if (_draft)
           FilledButton.tonal(
             onPressed: () => _act(

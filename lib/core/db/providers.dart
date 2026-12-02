@@ -13,6 +13,14 @@ final appDatabaseProvider = Provider<AppDatabase>((ref) {
   return db;
 });
 
+/// Emits after every write, so an open report reloads and never shows rows
+/// from before a sale or entry made elsewhere (bug report 10 #2).
+// ponytail: any table; narrow to each report's tables if reloads ever show
+// in a profile.
+final dbTickProvider = StreamProvider(
+  (ref) => ref.watch(appDatabaseProvider).tableUpdates(),
+);
+
 /// The stored fields of one settings page, re-emitted on every change.
 final singleProvider = StreamProvider.family<Map<String, String>, String>(
   (ref, doctype) => ref.watch(appDatabaseProvider).watchSingle(doctype),

@@ -30,8 +30,6 @@
 
 
 # user-prompt
-- do in order...
-> read "B:\Development-Projects\rx_merchant\.claude\mobile-agent-summarize.txt"
-> update the testers brief 
-> run the agents again
-> after done running, update the "B:\Development-Projects\rx_merchant\.claude\mobile-agent-summarize.txt"
+- fix only "B:\Development-Projects\rx_merchant\.claude\reports\bugs\10-bug-report.txt", 
+  
+before you start fixing them - confirm first if they really are bugs or not

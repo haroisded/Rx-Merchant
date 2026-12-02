@@ -2,7 +2,7 @@ RX MERCHANT - MOBILE AGENT TESTERS: SESSION SUMMARY
 ====================================================
 
 Date:        2026-11-28 (runs 1-2), 2026-11-29 (run 3), 2026-11-30 (runs 4-6),
-             2026-12-01 (runs 7-8), 2026-12-02 (run 9)
+             2026-12-01 (runs 7-8), 2026-12-02 (runs 9-10)
 App repo:    haroisded/Rx-Merchant (public; Flutter, Android only;
              app id com.rx_merchant.rx_merchant)
 Testers:     haroisded/rx-merchant-testers (public, made from the template
@@ -17,6 +17,7 @@ Runs:        46109145751 (first run, before the fixes)
              46588634885 (seventh run, on the fixed build 37e29d5)
              46634634502 (eighth run, on the fixed build 8a294c0)
              46687564616 (ninth run, on the fixed build 39fdacc)
+             46806339011 (tenth run, on the fixed build 5620f24)
 
 
 1. WHAT THE TESTERS ARE
@@ -1316,14 +1317,208 @@ Scores:
   scroll sideways (ravi 32).
 
 
-28. FILES
+28. FIXES IN RX MERCHANT (done between runs 9 and 10, commit 5620f24)
+--------------------------------------------------------------------
+From .claude/reports/fixes/9-fix-report.txt and
+.claude/commits/2026-12-02_04-02-16.txt (317 of 317 tests pass;
+analyze clean; release APK builds). The emulator checks did NOT run
+(the host stopped the emulator for low memory), so this run is their
+first check on a device.
+  #1  Stock Ledger Voucher # and Serial No Ledger Serial No apply as typed
+      (onChanged, was Enter only); both match part of the number (LIKE);
+      Serial No shows its text on reopen.
+  #2  Row Done waits for pickers only in every sheet (plan 00 7.1; your
+      choice): Item Barcode, extra unit Conversion Factor ("Conversion
+      Factor must be above zero."), Stock Entry Additional Cost
+      Description, Item Attribute Value / Abbreviation. A typed field in
+      error is refused on tap with "Cannot save".
+  #3  An impossible typed date says "Not a valid date. Use {format}.";
+      the Dashboard Custom and Invoices Date range pickers follow System
+      Settings (typed format, first weekday), one shared builder.
+  #4  Setup > Backups: Number of Backups is a row that opens System
+      Settings (ERPNext's "Set Number of Backups"; your choice).
+  Ruled not bugs: "Cannot save" covers the field's message (Save
+  dialog); filter sheet's last field at the edge (it scrolls); Gross
+  Profit Item shows the code (DSH-R9); First Day of the Week menu covers
+  Language (Material); switches without help (C-11); tablet keyboard
+  after Back (known form shift). Unchecked: Top Items toggle near the
+  edge at 1.15.
+
+
+29. TESTERS UPDATED FOR RUN 10
+------------------------------
+Commit 1b4c558 in the testers repo: "Retest the fixed build (5620f24):
+new regression checks, known behaviour, goals".
+
+29.1 AGENT_BRIEF.md
+  - Known behaviour: row sheet Done rule now covers EVERY sheet (enabled
+    once pickers are chosen; typed fields checked on tap); typed filters
+    apply as you type, part of a number matches, no clear (X), the
+    sheet's last field may sit at the edge; added the run 9 rulings
+    ("Cannot save" covers the message, Gross Profit item code, open menu
+    covers fields, switches without help, "Edit Posting Date and Time"
+    on and greyed after submit, toggle under the title at 1.15 on a
+    narrow phone, one message for a wrong or impossible date, Number of
+    Backups set in System Settings).
+  - Regression checks replaced with #1 (Stock Entry -> Stock Ledger
+    icon -> clear Voucher # -> every entry; part of a number filters;
+    reopen shows the filter), #2 (extra unit blank / 0, Barcode EAN
+    "123" / blank, Additional Cost blank Description, Attribute Value
+    blank: Done enabled -> "Cannot save"), #3 (impossible date message
+    in a report filter, Dashboard Custom, Invoices Date range; range
+    pickers in the store's format and first weekday), #4 (Backups row ->
+    System Settings), toggle margin at 1.15. The 39fdacc checks moved
+    into the "report only if BROKEN" line; "Backups dropdown spans the
+    page" dropped (the dropdown is gone).
+
+29.2 personas.json: all 10 goals rewritten (devices unchanged):
+      anna    UK, 1.3; Additional Cost blank Description -> Cannot save;
+              submit; sell two; Stock Ledger icon, clear Voucher #
+      malik   US, dark; two fast sales; Invoices Date range 02/31/2026;
+              Backups row -> System Settings
+      layla   Egypt, 1.15; extra unit factor blank / 0 / 2; sell two,
+              return one; toggle margin
+      kenji   Japan; sales 3 and 2, return 1; Dashboard Custom 2026-02-31,
+              then a real range, Monday first; totals
+      grace   2.0; Stock Entry -> Ledger -> clear Voucher #; sell 10;
+              Gross Profit filter 02/31/2026 message readable
+      lucia   Spain tablet; extra unit factor 0; Ledger clear Voucher #;
+              sell two; Invoices Date range 31/02/2026; Backups row
+      ravi    small phone; the run 9 hit: Stock Entry -> Ledger -> delete
+              Voucher #, Back -> the sale shows; reopen stays empty
+      olga    Russia; Backups row -> System Settings; Sunday first ->
+              Dashboard Custom starts Sunday; 31.02.2026; Setup pages
+      felipe  Brazil, deuteranopia, 1.15; toggle margin, icons, check;
+              Invoices Date range dd/mm/yyyy; Gross Profit
+      mehmet  Turkey; Barcode EAN "123" / "abc" / blank; Attribute Value
+              blank; Voucher # "zzz" then cleared; Serial No "abc"
+
+
+30. TENTH RUN: 46806339011 (fixed build 5620f24)
+-------------------------------------------------
+Build (main, 5620f24; checked in the build log) and all 10 jobs:
+success. Every agent finished; no usage-limit stops. Cost about $5.79
+($0.47 to $0.70 each; 51 to 79 turns). Average score 7.0/10 (runs 1-9:
+5.8, 6.4, 7.2, 7.3, 7.2, 7.0, 7.05, 7.05, 7.15). No blocker. ravi found
+no issue at all. Two "major" reports (30.2 #1, #3).
+
+Scores:
+  anna 7, felipe 7, grace 7, kenji 8, layla 6,
+  lucia 7, malik 7, mehmet 7, olga 7, ravi 7
+
+30.1 Regression checks: every 5620f24 fix holds. Nothing BROKEN. This
+     was the first device check of these fixes (fix report 9 had none).
+  - #1 Voucher #: from a submitted Stock Entry's Stock Ledger icon only
+    that entry shows, Voucher # filled (anna 35-36, grace 21-22, lucia
+    30 on the tablet, mehmet 36-37, ravi 31-32). Deleting the text and
+    Back, no Enter: every entry shows, the sale too (anna 37-38, grace
+    24-25, lucia 48, ravi 34-35: the run 9 hit). Reopened Filters stay
+    empty (ravi 36). "zzz": empty list, no crash (mehmet 39). Serial No
+    "abc" then deleted: no crash (mehmet 45-46). Typing part of a number:
+    not reached.
+  - #2 Row Done in the sheets that greyed it: extra unit Conversion
+    Factor blank -> "This field is mandatory." (layla 16-18), 0 ->
+    "Conversion Factor must be above zero." (layla 19; lucia 15-16 on
+    the tablet side sheet), 2 adds the row (layla 22, lucia 18); Barcode
+    EAN "123" / "abc" -> EAN help, blank -> mandatory (mehmet 10-16);
+    Additional Cost blank Description (anna 21-22, valid adds the row
+    24); Item Attribute Value and Abbreviation blank (mehmet 30-31). Done
+    enabled, "Cannot save", sheet kept, no row: holds everywhere.
+  - #3 "Not a valid date. Use <format>.", no crash: Invoices Date range
+    mm/dd/yyyy (malik 29), dd/mm/yyyy (felipe 31, lucia 42); Dashboard
+    Custom yyyy-mm-dd (kenji 33), dd.mm.yyyy (olga 35); Gross Profit
+    filter mm/dd/yyyy at 2.0 (grace 41). Range pickers take a typed date
+    in the store's format (kenji 34-35, lucia 43-44, malik 31, olga 33,
+    felipe 33); Monday first by default (kenji 28, lucia 39, malik 25,
+    felipe 27, grace 39); Sunday after System Settings (olga 32). The
+    message overflows the range dialog at 1.15 (30.2 #1).
+  - #4 Backups: "Number of Backups" row with value and chevron opens
+    System Settings: holds (malik 35-36, olga 10-11, lucia 52-53 in the
+    tablet pane).
+  - Top Items toggle at 1.15: not flush with the card edge, icons and
+    check, still (felipe 20-21, layla 41-42; layla: the right margin is
+    a little narrower than the left padding).
+  - Earlier fixes: Stock Entry row Done with a valid Qty (ravi 19-21);
+    POS Opening "Leave 0 ..." (felipe 11, malik 15, ravi 24); Cash
+    pre-filled completes (felipe, grace, kenji, malik); Total Quantity in
+    the cart, summary and return form (kenji 13, 15, 21); Complete Order
+    / Print Receipt / New Order on screen (grace 32-33); symbol with its
+    amount (R$, ¥, E£, ₽); formats (Brazil, Japan, Russia, Spain, US);
+    Gross Profit below 100% (felipe 49,9%); "Add your first item" (layla
+    05-07); UOM read-only with its reason (layla 25): hold.
+  - Not reached: typing part of a Voucher #; the negative-bar path.
+
+30.2 New problems, ranked (checked against the screenshots and code)
+  1. Date range dialog, typing mode, impossible date at text 1.15 with
+     the keyboard up: "BOTTOM OVERFLOWED BY 20 PIXELS"; the new message
+     wraps to 3 lines under the Start Date and the format text is
+     garbled. Tester: felipe (major). Confirmed: felipe 31. A side effect
+     of #3: the message is longer than Flutter's "Invalid format." and
+     the range input dialog has a fixed height. Fits at 1.0 (kenji 33,
+     two lines). Related:
+     - the single date picker breaks the format across lines, "Use mm/"
+       / "dd/yyyy." (grace 41 at 2.0; confirmed);
+     - the error shows under the empty End Date too and only after OK
+       (malik 29-30, lucia 42): Flutter's range picker validates both
+       fields on OK;
+     - tablet: the large "Date Range" heading wraps, the calendar icon is
+       squeezed (lucia 42; Flutter's dialog).
+  2. A stock report kept open by its tab does not reload: Stock Ledger
+     with Voucher # cleared, then a sale in the Register, then the Stock
+     tab: the sale is missing (only the receipt row) until the ledger is
+     reopened. Tester: lucia. Confirmed: lucia 45 (48 after reopening).
+     Cause: ReportPage loads a one-shot Future (report_pages.dart:173),
+     reloaded only when a filter changes; tabs keep their place, so every
+     stock report shows stale rows after a sale or entry made elsewhere.
+     Not a regression of #1.
+  3. Submitted Stock Entry at text 2.0: the app bar shows Back, the
+     "Submitted" chip, the Stock Ledger icon and Cancel; the title
+     (MAT-STE-2026-00002) is gone entirely, not even "…". Tester: grace
+     (major). Confirmed: grace 20. A new Stock Entry reads "New St…"
+     (grace 13, 18; known).
+  4. Additional Cost row: after a refused Done, "This field is
+     mandatory." stays under Description once it is filled, until Done is
+     tapped again. Tester: anna (22, 23; from the report). Fix report 9
+     left these validators without autovalidate; the Barcode field clears
+     as you type (onUserInteraction), so the sheets differ.
+  5. Setup > Global Defaults: Default Currency is read-only but looks
+     like an input (no greyed style, no lock note), while Store Profile
+     shows it greyed with "Locked: documents have been submitted in this
+     currency." (olga 38). Tester: olga (38, 39). The second half of run
+     6 18.2 #5, still open.
+  6. Smaller issues (from the reports, not checked):
+     - Cart line sheet at 2.0: "Discount Amo…" label cut (grace 29).
+     - Item form at 2.0: the fifth tab shows only "S" (grace 06-10; the
+       tab row scrolls, known).
+     - Calendar day cells 1 and 2 are 52-54 x 42 dp (malik 25, lucia 39,
+       kenji 28-29): Flutter's date picker.
+     - The first tap on OK with the keyboard open only closes it (felipe
+       29-31): known.
+     - Back after typing on New Item opens "Unsaved changes" (malik 09,
+       layla 09-11): known (P-10, form shift).
+     - New Item Attribute: the element list's position of Attribute Name
+       differs from where it is drawn (mehmet 24-27): probably the tool.
+  Ruled not bugs:
+    - "zzz" in Voucher # shows a blank page with no message (mehmet 39):
+      the sheet was open; the empty ReportTable shows only a centred "No
+      entries for these filters." (report_table.dart:277), which sits
+      behind the sheet. Not seen with the sheet closed.
+    - olga's Back from the Dashboard left the app (olga 36): the tab's
+      root screen.
+  Re-reported known behaviour (ignore): "Dashboar/d" at 1.3 (anna),
+  unnamed text fields (kenji, layla, lucia, mehmet), 40 dp item-search
+  Back (lucia), tab bar targets (olga), Stock Ledger columns by swiping
+  and its sheet's last field at the edge (anna).
+
+
+31. FILES
 ---------
 Testers repo (B:\Development-Projects\rx-merchant-testers):
   .github/workflows/agent-testers.yml  defaults (section 2.4)
   personas.json                        goals (2.5, 5.2, 8.2, 11.2, 14.2,
-                                       17.2, 20.2, 23.2, 26.2)
+                                       17.2, 20.2, 23.2, 26.2, 29.2)
   AGENT_BRIEF.md                       app brief, known behaviour,
-                                       regression checks (26.1)
+                                       regression checks (29.1)
   runs/46109145751/                    first run results (decrypted)
   runs/46126845542/                    second run results (decrypted)
   runs/46267025976/                    third run results (decrypted)
@@ -1333,33 +1528,38 @@ Testers repo (B:\Development-Projects\rx-merchant-testers):
   runs/46588634885/                    seventh run results (decrypted)
   runs/46634634502/                    eighth run results (decrypted)
   runs/46687564616/                    ninth run results (decrypted)
+  runs/46806339011/                    tenth run results (decrypted)
     <persona>/results/<persona>/       NN.png, report.md, findings.json
 Rx Merchant: no app code was changed by this testers session. The fixes
-(435e170, a70c57d, 41e934a, b13d56b, 3655bf4, 37e29d5, 8a294c0, 39fdacc)
-were made in separate developer sessions. At your request, this session
-committed and pushed the bug report 8 work as 39fdacc (section 25).
+(435e170, a70c57d, 41e934a, b13d56b, 3655bf4, 37e29d5, 8a294c0, 39fdacc,
+5620f24) were made in separate developer sessions. An earlier testers
+session committed and pushed the bug report 8 work as 39fdacc (section
+25).
 
 
-29. NEXT STEPS
+32. NEXT STEPS
 --------------
-  1. Fix 27.2 #1: the Voucher # and Serial No report filters should
-     apply as they change, like the other filters (report_pages.dart
-     386-404), so clearing them works; consider a clear (X) button.
-  2. Decide 27.2 #2 (row Done greyed in the extra-unit sheet, enabled in
-     Stock Entry rows): keep, and change the brief to "Done refuses the
-     row or stays grey with the error shown", or gate Done on pickers
-     only in every caller.
-  3. Decide 27.2 #3 ("Invalid format." for an impossible date) and #4
-     (Number of Backups control); triage 27.2 #5.
-  4. Check by hand what the testers did not reach: the negative-bar path
-     (a return on a later day than its sale).
+  1. Fix 30.2 #1: the date range input dialog overflows when the new
+     message wraps (date_field.dart systemDates). Shorten it there (e.g.
+     "Use dd/mm/yyyy." alone, or keep the format unbreakable), or let the
+     dialog scroll; check at 1.15 and 2.0 with the keyboard up, phone and
+     tablet.
+  2. Fix 30.2 #2: stock reports should reload when the data changes or
+     when their tab is shown again (report_pages.dart:173, a one-shot
+     Future); check every stock report, not only the ledger.
+  3. Decide 30.2 #3 (title gone on a submitted Stock Entry at 2.0; check
+     the invoice detail too), #4 (autovalidate the Additional Cost and
+     Attribute fields like Barcode), #5 (Global Defaults locked currency
+     style); triage 30.2 #6.
+  4. Check by hand what the testers did not reach: typing part of a
+     Voucher #; the negative-bar path (a return on a later day).
   5. Push, then rerun the testers:
        cd /b/Development-Projects/rx-merchant-testers
        gh workflow run agent-testers.yml
      then collect:
        bash scripts/collect.sh <run id>
      Before rerunning, update AGENT_BRIEF.md: the regression checks with
-     the new fixes; the toggle may sit under the title at 1.15 on a
-     narrow phone; "Edit Posting Date and Time" shows on, greyed, after
-     submit; the row Done wording per 2.
+     the new fixes; known: Flutter's range picker shows the error under
+     both fields after OK, 42 dp calendar cells; the empty ledger message
+     sits behind an open filter sheet.
   6. Optional: delete the unused SOURCE_REPO_TOKEN secret.

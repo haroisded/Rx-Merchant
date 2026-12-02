@@ -209,11 +209,11 @@ One `ThemeData` built from `ColorScheme.fromSeed`, light and dark. Colours alway
 | Link field (pick a master) | `SearchAnchor` with a list of matches and a "Create new" entry |
 | Child table | A list of rows inside the form; tapping a row opens the row editor (bottom sheet on phones, side sheet on tablets), as the pencil icon does in ERPNext. Delete and Done stay below the fields, always on screen; the phone sheet covers the tab bar. Done is enabled once the row's required pickers are set and checks the fields when tapped: a field in error stops it as it stops Save (the field is scrolled into view and the "Cannot save" dialog shows), as ERPNext's "Missing Fields" message does. Back or a tap outside closes it without keeping the row |
 | Tree view | Nested `ExpansionTile`s |
-| Status indicator | `Chip`: Draft `secondaryContainer`, Submitted / Paid `primaryContainer`, Return / Credit Note Issued `surfaceContainerHighest`, Cancelled `errorContainer` |
+| Status indicator | `Chip`: Draft `secondaryContainer`, Submitted / Paid `primaryContainer`, Return / Credit Note Issued `surfaceContainerHighest`, Cancelled `errorContainer`. On a document it sits at the top of the form, not in the app bar, so the title keeps its room at large text sizes (bug report 10 #3) |
 | Primary action (Save, Submit) | `FilledButton` in the app bar or a bottom bar |
 | "Create >" menu on a submitted document | `MenuAnchor` |
 | Confirmation | `AlertDialog` |
-| Message | `SnackBar`; blocking validation errors in an `AlertDialog` listing each problem |
+| Message | `SnackBar`; blocking validation errors in an `AlertDialog` listing each problem. After a refused Save or Done the form checks its fields again as they are typed, so each error clears once the field is fixed, as ERPNext clears a missing field's highlight (bug report 10 #4) |
 | Mandatory field | Label ends with `*`; error text under the field |
 | Number field | Typed in the Number Format; left blank it reads as 0, as ERPNext's `flt()` does; a mandatory one left blank is refused |
 | Report | Filter bar plus a table (horizontal scroll on phones, first column pinned) with a CSV export action. Each column is as wide as its widest text (first column at most 40% of the table); rows hold two lines of text at the device text size; columns narrower than the table share the room left over, so the table reaches its edge. On a phone the filters open from a Filters chip in a scrolling bottom sheet, each field the sheet's full width; filters apply as they change (no Apply button) |

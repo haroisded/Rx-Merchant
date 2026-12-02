@@ -6,6 +6,7 @@ import '../../../core/numbers/formats.dart';
 import '../../../core/widgets/child_table.dart';
 import '../../../core/widgets/list_detail_pane.dart';
 import '../../../core/widgets/spacing.dart';
+import '../../../core/widgets/status_chip.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../stock/logic/stock_documents.dart';
 import '../data/refusal.dart';
@@ -237,6 +238,11 @@ mixin DiscardGuard<T extends StatefulWidget> on State<T> {
   GlobalKey<FormState> get formKey;
   var _dirty = false;
 
+  /// [AutovalidateMode.always] once a Save is refused, so each field's error
+  /// clears as it is fixed, as ERPNext clears a missing field's highlight
+  /// (bug report 10 #4).
+  var _autovalidate = AutovalidateMode.disabled;
+
   void _changed() {
     if (!_dirty) setState(() => _dirty = true);
   }
@@ -247,6 +253,7 @@ mixin DiscardGuard<T extends StatefulWidget> on State<T> {
   Future<void> validateAndSave(Future<bool> Function() save) async {
     final invalid = formKey.currentState!.validateGranularly();
     if (invalid.isNotEmpty) {
+      setState(() => _autovalidate = AutovalidateMode.always);
       final field = invalid.first.context;
       if (field.findAncestorWidgetOfExactType<FormTab>() case final tab?) {
         DefaultTabController.of(field).animateTo(tab.index);
@@ -280,7 +287,12 @@ mixin DiscardGuard<T extends StatefulWidget> on State<T> {
         _changed();
         return true;
       },
-      child: Form(key: formKey, onChanged: _changed, child: child),
+      child: Form(
+        key: formKey,
+        autovalidateMode: _autovalidate,
+        onChanged: _changed,
+        child: child,
+      ),
     ),
   );
 }
@@ -311,7 +323,9 @@ class _FormTabState extends State<FormTab> with AutomaticKeepAliveClientMixin {
 
 /// A form view: the title, Delete and a Save FilledButton in the app bar, and
 /// the sections in a scrolling list. [onSave] runs only when every field is
-/// valid and answers whether it saved.
+/// valid and answers whether it saved. [status] shows as a chip above the
+/// sections, as Invoice detail shows it: in the app bar it left the title no
+/// room at text size 2.0 (bug report 10 #3).
 class FormPage extends StatefulWidget {
   const FormPage({
     super.key,
@@ -321,6 +335,7 @@ class FormPage extends StatefulWidget {
     this.onDelete,
     this.formKey,
     this.actions = const [],
+    this.status,
   });
 
   final String title;
@@ -329,6 +344,7 @@ class FormPage extends StatefulWidget {
   final VoidCallback? onDelete;
   final GlobalKey<FormState>? formKey;
   final List<Widget> actions;
+  final String? status;
 
   @override
   State<FormPage> createState() => _FormPageState();
@@ -368,7 +384,16 @@ class _FormPageState extends State<FormPage> with DiscardGuard {
         editable: onSave != null,
         ListView(
           padding: const EdgeInsets.all(AppSpacing.md),
-          children: widget.children,
+          children: [
+            if (widget.status case final status?) ...[
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: StatusChip(status),
+              ),
+              const SizedBox(height: AppSpacing.md),
+            ],
+            ...widget.children,
+          ],
         ),
       ),
     );
@@ -380,8 +405,9 @@ class _FormPageState extends State<FormPage> with DiscardGuard {
 /// checks the fields, then pops the sheet with true after [onDone]; a null
 /// [onDone] disables it. A field in error stops Done as it stops Save: the
 /// field is scrolled into view and the "Cannot save" dialog shows (bug
-/// report 8 #1).
-class RowEditorBody extends StatelessWidget {
+/// report 8 #1). From then on the fields are checked as they are typed, as
+/// after a refused Save (bug report 10 #4).
+class RowEditorBody extends StatefulWidget {
   const RowEditorBody({
     super.key,
     required this.children,
@@ -396,10 +422,18 @@ class RowEditorBody extends StatelessWidget {
   final String? title;
 
   @override
+  State<RowEditorBody> createState() => _RowEditorBodyState();
+}
+
+class _RowEditorBodyState extends State<RowEditorBody> {
+  var _autovalidate = AutovalidateMode.disabled;
+
+  @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final onDone = this.onDone;
+    final RowEditorBody(:children, :onDone, :onDelete, :title) = widget;
     return Form(
+      autovalidateMode: _autovalidate,
       child: Builder(
         builder: (context) => Column(
           mainAxisSize: MainAxisSize.min,
@@ -451,6 +485,9 @@ class RowEditorBody extends StatelessWidget {
                             final invalid = Form.of(context)
                                 .validateGranularly();
                             if (invalid.isNotEmpty) {
+                              setState(
+                                () => _autovalidate = AutovalidateMode.always,
+                              );
                               Scrollable.ensureVisible(invalid.first.context);
                               showProblems(context, [l.formHasErrors]);
                               return;

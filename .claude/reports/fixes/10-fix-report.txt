@@ -1,0 +1,38 @@
+I fixed bug report 10. All 5 items were real bugs: #1 came from fix 9 #3, #2 was already there before 5620f24, and #3, #4 and #5 are the rest. 323 of 323 tests pass (was 317), analyze is clean and the release APK builds (90.8 MB). I checked all 5 on the phone emulator, and #1 and #3 on the tablet at text size 2.0. Nothing is committed.
+
+┌─────┬──────────────────────────────────────┬──────────────┬──────────────────────────────────────────────────────┐
+│  #  │                 Item                 │   Verdict    │                         Fix                          │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 1   │ Date range dialog overflows (1.15,   │ bug (from    │ "Invalid date." on one line; error capped to 1 line  │
+│     │ keyboard up)                         │ fix 9 #3)    │ in every date picker                                 │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 2   │ Stock report kept open misses a sale │ bug          │ Stock, Quick Stock Balance and sales reports reload  │
+│     │                                      │              │ when the data changes                                │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 3   │ Submitted Stock Entry at 2.0: title  │ bug (a11y)   │ Status chip moved above the form, 4 pages (your      │
+│     │ gone                                 │              │ choice)                                              │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 4   │ "This field is mandatory." stays     │ bug          │ After a refused Save/Done, every form re-checks as   │
+│     │ after filling                        │              │ you type (your choice)                               │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 5   │ Global Defaults currency looks       │ bug          │ Greyed, with Store Profile's lock note               │
+│     │ editable                             │              │                                                      │
+└─────┴──────────────────────────────────────┴──────────────┴──────────────────────────────────────────────────────┘
+
+- #1: my first fix ("Not a valid date.") still overflowed by 1 px on the emulator. A widget test now reproduces the tester's "overflowed by 20 pixels" and passes on the final fix.
+- #2: Quick Stock Balance and the 3 sales reports had the same one-shot load, so they are fixed too.
+- #3: Stock Reconciliation, Batch and Serial No had the same app bar, so they changed as well.
+- #4: one change in the 2 shared places covers all 13 mandatory text fields.
+- #5: the System Settings Time Zone field is greyed too (it is read-only).
+- Each new test failed on the old code first.
+- Reviews:
+  - Ponytail: 2 cuts, both applied.
+  - Standards: no violations; 3 small changes taken.
+  - Spec: 3 gaps fixed (the currency text was not greyed; the title test was weak; the refused Save had no test).
+- Docs: plans 00, 02 and 04 are updated in both copies, the system documentation is at issue 17, and graphify is refreshed.
+- New, not part of this report: Global Defaults names USD "Dolar estadounidense" (P-19). It is not fixed.
+- Still open: no real device tested. Before the next tester run, update AGENT_BRIEF.md with these 5 fixes. Also add as known: at 2.0 the range dialog's error may end in "…".
+
+Files are in .claude:
+- commits\2026-12-02_16-35-07.txt (session report)
+- reports\fixes\10-fix-report.txt

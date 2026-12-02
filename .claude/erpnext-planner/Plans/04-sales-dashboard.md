@@ -139,7 +139,8 @@ Percentages show one decimal. All three reports export to CSV with the filters w
 lines of the file.
 
 **DSH-R12 Freshness.** The dashboard reads through drift streams, so a sale completed on the Cash
-Register is reflected when the Dashboard is next shown, without a refresh button.
+Register is reflected when the Dashboard is next shown, without a refresh button. An open report
+(Sales Analytics, Item-wise Sales, Gross Profit) reloads the same way (bug report 10 #2).
 
 ## 5. Screens
 
