@@ -140,7 +140,8 @@ lines of the file.
 
 **DSH-R12 Freshness.** The dashboard reads through drift streams, so a sale completed on the Cash
 Register is reflected when the Dashboard is next shown, without a refresh button. An open report
-(Sales Analytics, Item-wise Sales, Gross Profit) reloads the same way (bug report 10 #2).
+(Sales Analytics, Item-wise Sales, Gross Profit) reloads the same way (bug report 10 #2), also while
+its tab is hidden behind another, so it is current when shown again (bug report 11 #1).
 
 ## 5. Screens
 

@@ -117,8 +117,13 @@ class _SalesReportPageState extends ConsumerState<SalesReportPage> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     // A sale made while the report is open (bug report 10 #2); the chosen
-    // rows stay.
-    ref.listen(salesTickProvider, (_, _) => setState(() => _data = _load()));
+    // rows stay. A block body: an arrow would hand setState the Future, which
+    // fails its assert before the rebuild (bug report 11 #1).
+    ref.listen(salesTickProvider, (_, _) {
+      setState(() {
+        _data = _load();
+      });
+    });
     final formats = ref.watch(formatsProvider);
     final report = widget.report;
     return Scaffold(

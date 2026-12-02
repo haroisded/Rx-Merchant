@@ -200,7 +200,7 @@ CREATE TABLE price_list (
 |---|---|---|---|
 | Country | `country` | from wizard | |
 | Language | `language` | `en` | Languages shipped with the app |
-| Time Zone | none | device | Read-only |
+| Time Zone | none | device | Read-only, with the note "From the device's settings." |
 | Date Format | `date_format` | from country | `yyyy-mm-dd`, `dd-mm-yyyy`, `dd/mm/yyyy`, `dd.mm.yyyy`, `mm/dd/yyyy`, `mm-dd-yyyy` |
 | Time Format | `time_format` | `HH:mm:ss` | `HH:mm:ss`, `HH:mm` |
 | Number Format | `number_format` | from country | `#,###.##`, `#.###,##`, `# ###.##`, `#,##,###.##`, `#,###`, `#.###` |
@@ -215,7 +215,7 @@ CREATE TABLE price_list (
 
 | Label | Key | Default |
 |---|---|---|
-| Default Currency | shows Store Profile value | read-only |
+| Default Currency | shows Store Profile value | read-only, with the note "Set on Store Profile." (the lock note once SET-R2 applies) |
 | Hide Currency Symbol | `hide_currency_symbol` | 0 |
 | Disable Rounded Total | `disable_rounded_total` | 0 |
 | Disable In Words | `disable_in_words` | 0 |
@@ -267,7 +267,8 @@ wizard writes all seed data in one transaction and sets it to 1. (Setting Up: "A
 with the decisions that affect every transaction.")
 
 **SET-R2 Decisions that lock.** Default Currency and Currency Precision become read-only once any
-document has been submitted. The form shows why. (Setting Up: changing currency after transactions
+document has been submitted. The form shows why, and a page already open locks as soon as a
+document is submitted (bug report 11 #2). (Setting Up: changing currency after transactions
 exist "can be disruptive"; Currency: a Currency record "does not convert historical accounting data".)
 
 **SET-R3 Wizard seed data.**
@@ -455,8 +456,8 @@ left pane and the chosen page fills the right pane.
 
 ### Settings pages (Store Profile, System Settings, Global Defaults, Selling Settings, POS Settings, Currency)
 
-One form each, sections with a heading, a Save `FilledButton`. Locked fields show a lock icon and a
-one-line reason. System Settings shows a live preview line: today's date and `1234567.891` in the
+One form each, sections with a heading, a Save `FilledButton`. Locked and read-only fields show a lock icon and a
+one-line reason (where the value comes from, for a read-only field; bug report 11 #3). System Settings shows a live preview line: today's date and `1234567.891` in the
 chosen formats. POS Settings has three sections in the POS Profile's order: Payment Methods (Default
 Mode of Payment); Configurations (the eight switches, Action on New Invoice and Apply Discount On);
 Print Settings (Print Format, Print Heading and Terms and Conditions, the last two with a "None" entry).

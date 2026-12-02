@@ -1,0 +1,26 @@
+Run 11 is done and .claude/mobile-agent-summarize.txt is updated (new sections 31–33; Files is now 34, Next steps 35). Four of the five fixes in e85eba0 hold on a device. The fifth, reports updating on their own, works for the Stock Ledger but not for the Dashboard reports.
+
+Before the run
+- Testers repo pushed as da9cb1a.
+- AGENT_BRIEF.md: the regression checks now cover the 5 e85eba0 fixes, and the 5620f24 checks moved to "report only if BROKEN".
+- Known behaviour added: "Invalid date.", how Flutter's range dialog behaves, the empty-report message hidden behind an open sheet, Back on a tab's first screen leaving the app, greyed read-only fields, and the open P-19 bug.
+- personas.json: all 10 goals rewritten so each persona retests what it hit in run 10. Devices unchanged.
+
+Run 46879460843
+- Build log shows e85eba0. All 10 jobs succeeded, about $6.05.
+- Average score 6.85/10 (run 10: 7.0). No blocker.
+
+Fixes confirmed
+- #1: an impossible date shows "Invalid date." on one line, with no overflow stripe at 1.15 or 2.0. Checked in both range dialogs and a report filter; felipe's run 10 case passes.
+- #3: a submitted Stock Entry or Stock Reconciliation at 2.0 shows its number in the app bar, with the status chip at the top of the form.
+- #4: after a refused Save or Done, the field error clears as you type, in all 4 places tested.
+- #5: Global Defaults currency is greyed with the lock note after a sale; Time Zone is greyed.
+- Reached for the first time: typing "00001" in Voucher # narrows the list.
+
+New problems (checked against screenshots and code)
+1. Dashboard reports left open don't reload (major). Item-wise Sales and Gross Profit miss a later sale or return until reopened (kenji 28 vs 30, lucia 34). This is the Dashboard half of fix #2. The ledger was only tested in a widget test and on the emulator, never the sales reports. Cause not found yet; I suspect Riverpod 3.5 dropping a missed update while the tab is hidden, but that's unverified.
+2. Global Defaults left open stays stale (minor). After a sale the lock note only appears once the page is reopened (olga 22 vs 23). Cause: submittedProvider (settings_pages.dart:226) loads once and never re-reads. Store Profile uses the same provider.
+3. Greyed fields give no reason (minor). Default Currency before any sale and Time Zone are greyed with no note; this comes from fix #5. Needs your decision: add a help line under each, or leave it.
+4. "Discount Amo…" label cut at 2.0 (minor). In the cart line sheet (grace 34); seen in run 10 too.
+
+Not reached: the negative bar on the charts (needs a return on a later day). Next steps are in section 35. No app code was changed.

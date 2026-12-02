@@ -12,14 +12,23 @@ import 'refusal.dart';
 extension SetupQueries on AppDatabase {
   // ---- Locks -------------------------------------------------------------
 
-  /// SET-R2: true once any document has been submitted.
-  Future<bool> anySubmittedDocument() => exists(
-    'SELECT 1 FROM sales_invoice WHERE docstatus = 1 '
+  /// SET-R2: true once any document has been submitted, again whenever one
+  /// is, so an open settings page locks at once (bug report 11 #2).
+  Stream<bool> watchAnySubmitted() => customSelect(
+    'SELECT EXISTS (SELECT 1 FROM sales_invoice WHERE docstatus = 1 '
     'UNION ALL SELECT 1 FROM stock_entry WHERE docstatus = 1 '
     'UNION ALL SELECT 1 FROM stock_reconciliation WHERE docstatus = 1 '
     'UNION ALL SELECT 1 FROM pos_opening_entry WHERE docstatus = 1 '
-    'UNION ALL SELECT 1 FROM pos_closing_entry WHERE docstatus = 1',
-  );
+    'UNION ALL SELECT 1 FROM pos_closing_entry WHERE docstatus = 1'
+    ') AS found',
+    readsFrom: {
+      salesInvoice,
+      stockEntry,
+      stockReconciliation,
+      posOpeningEntry,
+      posClosingEntry,
+    },
+  ).watchSingle().map((row) => row.read<int>('found') == 1);
 
   /// True while a POS session is open.
   Future<bool> sessionOpen() =>

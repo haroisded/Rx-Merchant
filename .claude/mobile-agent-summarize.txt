@@ -2,7 +2,7 @@ RX MERCHANT - MOBILE AGENT TESTERS: SESSION SUMMARY
 ====================================================
 
 Date:        2026-11-28 (runs 1-2), 2026-11-29 (run 3), 2026-11-30 (runs 4-6),
-             2026-12-01 (runs 7-8), 2026-12-02 (runs 9-10)
+             2026-12-01 (runs 7-8), 2026-12-02 (runs 9-11)
 App repo:    haroisded/Rx-Merchant (public; Flutter, Android only;
              app id com.rx_merchant.rx_merchant)
 Testers:     haroisded/rx-merchant-testers (public, made from the template
@@ -18,6 +18,7 @@ Runs:        46109145751 (first run, before the fixes)
              46634634502 (eighth run, on the fixed build 8a294c0)
              46687564616 (ninth run, on the fixed build 39fdacc)
              46806339011 (tenth run, on the fixed build 5620f24)
+             46879460843 (eleventh run, on the fixed build e85eba0)
 
 
 1. WHAT THE TESTERS ARE
@@ -1511,14 +1512,213 @@ Scores:
   and its sheet's last field at the edge (anna).
 
 
-31. FILES
+31. FIXES IN RX MERCHANT (done between runs 10 and 11, commit e85eba0)
+---------------------------------------------------------------------
+From .claude/reports/fixes/10-fix-report.txt and
+.claude/commits/2026-12-02_16-35-07.txt (323 of 323 tests pass;
+analyze clean; release APK builds; all 5 checked on the phone emulator,
+#1 and #3 also on the tablet at 2.0). Committed and pushed by you as
+e85eba0.
+  #1  Date pickers: an impossible or wrong typed date says "Invalid
+      date." (no format in it), and errors are capped to one line in
+      every picker (systemDates), so the range dialog no longer overflows
+      at 1.15 / 2.0 with the keyboard up.
+  #2  Reports reload when the data changes: Stock reports and Quick Stock
+      Balance (dbTickProvider, any table); Item-wise Sales, Sales
+      Analytics and Gross Profit (salesTickProvider, chosen rows kept).
+  #3  FormPage.status: the status chip sits at the top of the form, not
+      in the app bar (Stock Entry, Stock Reconciliation, Batch, Serial
+      No; your choice), so the title keeps its width at 2.0.
+  #4  After a refused Save or row Done, the form re-checks its fields as
+      you type (DiscardGuard, RowEditorBody; your choice: every form), so
+      "This field is mandatory." clears once the field is filled.
+  #5  Read-only settings fields greyed (Global Defaults Default Currency,
+      System Settings Time Zone); Global Defaults shows Store Profile's
+      lock note once a document is submitted.
+  New, not fixed: Global Defaults names USD "Dolar estadounidense"
+  (P-19). At 2.0 the range dialog's fields may scroll the leading digit
+  out ("2/31/2026"; Flutter's dialog).
+
+
+32. TESTERS UPDATED FOR RUN 11
+------------------------------
+Commit da9cb1a in the testers repo: "Retest the fixed build (e85eba0):
+new regression checks, known behaviour, goals".
+
+32.1 AGENT_BRIEF.md
+  - Known behaviour: one message "Invalid date." for a wrong or
+    impossible date (the hint shows the format), "…" at 2.0 in the range
+    dialog and the leading digit scrolled out; Flutter's range picker
+    (error under both fields after OK, tablet heading wraps, 42 dp
+    calendar cells); "No entries for these filters" behind an open filter
+    sheet; Back on a tab's first screen leaves the app; read-only
+    settings fields greyed; P-19 "Dolar estadounidense" (known open bug);
+    after "Cannot save" the fields re-check as you type.
+  - Regression checks replaced with #1 ("Invalid date." on one line, no
+    overflow stripe, keyboard up, 1.15 and 2.0, both range dialogs and a
+    report filter), #2 (a report left open in its tab shows a later sale
+    or entry: Stock Ledger, Stock Balance, Quick Stock Balance, the three
+    Dashboard reports with filters kept), #3 (submitted Stock Entry /
+    Reconciliation at 2.0: number in the app bar, chip at the top of the
+    form), #4 (error clears as you type after a refused Done / Save:
+    Additional Cost, extra unit, Item Attribute, New Item Max Discount
+    500 -> 50), #5 (Global Defaults currency greyed with the lock note
+    after a sale; Time Zone greyed). The 5620f24 checks moved into the
+    "report only if BROKEN" line.
+
+32.2 personas.json: all 10 goals rewritten (devices unchanged); each
+     retests its own run 10 hit:
+      anna    UK, 1.3; Additional Cost blank -> Cannot save -> type, error
+              clears (#4); submit, chip at the top; sell two; clear
+              Voucher #
+      malik   US, dark; two fast sales; Invoices Date range 02/31/2026,
+              keyboard open (#1); Global Defaults lock note, Time Zone (#5)
+      layla   Egypt, 1.15; extra unit blank -> type 2, error clears (#4);
+              sell two, return one; Dashboard Custom 31 February (#1)
+      kenji   Japan; Item-wise Sales left open, sales 3 and 2 appear
+              without reopening (#2); return 1; Custom 2026-02-31
+      grace   2.0; submitted Stock Entry and Reconciliation: title and
+              chip (#3, her hit); sell 10; Gross Profit filter 02/31/2026
+      lucia   Spain tablet; Ledger left open, sale shows (#2, her hit);
+              Gross Profit left open; Date range 31/02/2026; Global
+              Defaults lock note
+      ravi    small phone; Ledger left open after clearing Voucher #, sale
+              shows (#2); "00001" narrows the list (not reached before)
+      olga    Russia; Global Defaults before and after a sale (#5, her
+              hit); Time Zone; Custom 31.02.2026; Setup pages
+      felipe  Brazil, deuteranopia, 1.15; Date range and Custom 31/02/2026
+              with the keyboard open (#1, his hit); toggle; Gross Profit
+      mehmet  Turkey; Item Attribute blank -> type (#4); Max Discount 500
+              -> 50 (#4); Reconciliation chip (#3); part of a Voucher #,
+              "zzz", cleared
+
+
+33. ELEVENTH RUN: 46879460843 (fixed build e85eba0)
+---------------------------------------------------
+Build (main, e85eba0; checked in the build log) and all 10 jobs:
+success. Every agent finished; no usage-limit stops. Cost about $6.05
+($0.49 to $0.77 each; 56 to 93 turns). Average score 6.85/10 (runs 1-10:
+5.8, 6.4, 7.2, 7.3, 7.2, 7.0, 7.05, 7.05, 7.15, 7.0). No blocker. felipe,
+layla and malik found no new issue. Two "major" reports, both the same
+bug (33.2 #1).
+
+Scores:
+  anna 6, felipe 8, grace 7, kenji 6, layla 6,
+  lucia 7, malik 7.5, mehmet 7, olga 7, ravi 7
+
+33.1 Regression checks: #1, #3, #4 and #5 hold. #2 holds for the Stock
+     Ledger and is BROKEN for the Dashboard reports (33.2 #1).
+  - #1 "Invalid date." on one line, no overflow stripe, no crash,
+    keyboard up: Invoices Date range (malik 28, felipe 21 at 1.15: the
+    run 10 hit, lucia 45 on the tablet); Dashboard Custom (felipe 26,
+    layla 39 at 1.15, kenji 50, olga 30); Gross Profit filter From Date
+    at 2.0, readable (grace 46). Real typed ranges apply (felipe 22-23,
+    27; kenji 51; malik 31).
+  - #2 Stock Ledger left open in the Stock tab shows a later sale: holds
+    (lucia 30 on the tablet: the run 10 hit; ravi 28 -> 35). Dashboard
+    reports left open: BROKEN (Item-wise Sales kenji 27-28, 40-41;
+    Gross Profit lucia 34-37). Not reached: Stock Balance, Quick Stock
+    Balance, Sales Analytics.
+  - #3 Status chip at the top of the form, number in the app bar: at
+    2.0 Stock Entry "MAT-STE-2…" (grace 21: the run 10 hit) and Stock
+    Reconciliation "MAT-RECO-202…" (grace 29); also anna 29, 37 at 1.3,
+    lucia 22 on the tablet, mehmet 35 (Reconciliation), 41, ravi 23.
+  - #4 Error clears as you type after a refused Done / Save: Additional
+    Cost Description (anna 23-25: the run 10 hit), extra unit Conversion
+    Factor (layla 15-20), Item Attribute Value (mehmet 15-16), New Item
+    Max Discount 500 -> 50 (mehmet 24-25).
+  - #5 Global Defaults after a sale: Default Currency greyed with
+    "Locked: documents have been submitted in this currency." (malik 33,
+    lucia 48, olga 23 after reopening the page, see 33.2 #2); System
+    Settings Time Zone greyed (malik 34, olga 24).
+  - Reached for the first time: part of a Voucher # ("00001") narrows
+    the list to the entries that contain it (ravi 36-37).
+  - Earlier fixes: Voucher # deleted -> every entry, sales too (anna 42,
+    lucia 30, ravi 25-28, mehmet 45-46); "zzz" -> "No entries for these
+    filters" (mehmet 45); row Done enabled with "Cannot save" (anna 23);
+    range pickers in the store's Date Format (felipe, kenji, layla); Top
+    Items toggle at 1.15: icons, check, no move (felipe 28-29); POS
+    Opening "Leave 0 ..." (olga 06, ravi 29); Total Quantity on the
+    return form (kenji 34-36); Complete Order / Print Receipt / New Order
+    at 2.0 (grace 37-38); symbol with its amount (£, R$, ₽, E£, ₺);
+    formats (UK, Brazil, Russia, Egypt, Türkiye, US); Gross Profit below
+    100% (felipe 49,9%, grace 50.0%, lucia 33,3%, malik 60%, layla 80%):
+    hold.
+  - Not reached: the negative-bar path (a return on a later day).
+
+33.2 New problems, ranked (checked against the screenshots and code)
+  1. Dashboard reports left open do not reload after a sale or a
+     return: Item-wise Sales still lists one sale after the second
+     (kenji 28) and after the return (kenji 40-41); reopening shows them
+     (kenji 30, 43). Gross Profit the same (lucia 34, 35, 37). Testers:
+     kenji, lucia (both major, "BROKEN"). Confirmed: kenji 28 vs 30.
+     A gap in fix 10 #2: the Stock Ledger (dbTickProvider,
+     report_pages.dart:190) reloads on the device, but the sales reports
+     (ref.listen(salesTickProvider), sales_report_pages.dart:121) do
+     not. Fix report 10 tested only the ledger, in a widget test and on
+     the emulator. Cause not pinned. Lead, not verified: Riverpod 3.5
+     pauses a hidden widget's listeners and replays a missed event only
+     to the same subscription, while ref.listen in build registers a new
+     subscription on each rebuild. dbTickProvider has no other listener,
+     so its stream is paused too and the event is delivered late.
+     salesTickProvider is also watched by dashboardProvider. Reproduce in
+     a widget test that hides the Dashboard tab during a sale.
+  2. Global Defaults left open in the Setup tab stays stale after a sale:
+     Default Currency is greyed but the lock note is missing until the
+     page is reopened. Tester: olga. Confirmed: olga 22 (no note) vs 23.
+     Cause: submittedProvider (settings_pages.dart:226) is a one-shot
+     FutureProvider.autoDispose; the open page never reads it again.
+     Store Profile uses the same provider (278, 349). Minor.
+  3. Read-only fields are greyed with no reason: Global Defaults Default
+     Currency before any sale (olga 08; it is set on Store Profile) and
+     System Settings Time Zone (olga 24; the device's zone). A side
+     effect of fix 10 #5 (info fields are always disabled). Tester: olga.
+     Decide: a help line under each one, or leave it. Minor.
+  4. Cart line sheet at 2.0: the "Discount Amount" label reads "Discount
+     Amo…" (it shares a row with Discount (%)). Tester: grace (33-35;
+     also run 10, grace 29). Confirmed: grace 34. Minor.
+  5. Smaller issues (from the reports, not checked):
+     - Top Items chart item label "Green T…" at 2.0 (grace 41), like the
+       known Payment Modes label.
+     - The Register is empty after the wizard ("No items found") with no
+       hint or link to add an item (malik).
+     - The Dashboard has no reports before the first sale ("Complete
+       your first sale ...") (kenji 11). Probably by design.
+     - The range dialog in typing mode shows "Select range" and "Date
+       Range" (olga 29); on the tablet the calendar is a narrow column in
+       a full-screen dialog (lucia 43). Both are Flutter's dialog.
+     - Tablet Stock Ledger: the last column is cut at the pane edge
+       (lucia 23, 30). The table scrolls (known).
+  Ruled not bugs:
+    - Wizard step 3 on the small phone with the keyboard up: Abbreviation
+      cut at the bottom (ravi 05, 06; seen). The form scrolls between the
+      pinned title and Back / Next; the field is below the fold.
+    - Part of a Voucher # narrowing is hidden behind the open sheet
+      (mehmet 43-46): the sheet's design. ravi saw it narrow (36-37).
+    - Element list y off on New Item Attribute (mehmet 09-12): the tool.
+    - System Settings Currency Precision greyed with the lock note
+      (malik 34): ERPNext (locked after submit).
+  Re-reported known behaviour (ignore): "Dashboar/d" at 1.3 (anna),
+  unnamed text fields (anna, grace, kenji, layla, lucia, malik, mehmet,
+  ravi), 40 dp item-search Back (grace, lucia, mehmet), "Unsaved changes"
+  on Back with the keyboard closed (anna, malik, ravi), form shift when
+  the keyboard opens (anna, layla), app bar "New …" / "MAT-STE-…" (anna,
+  grace, mehmet, ravi), tables scroll sideways (anna, grace, mehmet,
+  ravi), 42 dp calendar cells (felipe, kenji, layla, malik), English only
+  / no RTL (layla, lucia, olga, ravi), tab bar targets (olga), P-19
+  "Dolar estadounidense" (malik), Back leaves the app (lucia), non-ASCII
+  typing (mehmet, ravi).
+
+
+34. FILES
 ---------
 Testers repo (B:\Development-Projects\rx-merchant-testers):
   .github/workflows/agent-testers.yml  defaults (section 2.4)
   personas.json                        goals (2.5, 5.2, 8.2, 11.2, 14.2,
-                                       17.2, 20.2, 23.2, 26.2, 29.2)
+                                       17.2, 20.2, 23.2, 26.2, 29.2,
+                                       32.2)
   AGENT_BRIEF.md                       app brief, known behaviour,
-                                       regression checks (29.1)
+                                       regression checks (32.1)
   runs/46109145751/                    first run results (decrypted)
   runs/46126845542/                    second run results (decrypted)
   runs/46267025976/                    third run results (decrypted)
@@ -1529,37 +1729,38 @@ Testers repo (B:\Development-Projects\rx-merchant-testers):
   runs/46634634502/                    eighth run results (decrypted)
   runs/46687564616/                    ninth run results (decrypted)
   runs/46806339011/                    tenth run results (decrypted)
+  runs/46879460843/                    eleventh run results (decrypted)
     <persona>/results/<persona>/       NN.png, report.md, findings.json
 Rx Merchant: no app code was changed by this testers session. The fixes
 (435e170, a70c57d, 41e934a, b13d56b, 3655bf4, 37e29d5, 8a294c0, 39fdacc,
-5620f24) were made in separate developer sessions. An earlier testers
-session committed and pushed the bug report 8 work as 39fdacc (section
-25).
+5620f24, e85eba0) were made in separate developer sessions. An earlier
+testers session committed and pushed the bug report 8 work as 39fdacc
+(section 25).
 
 
-32. NEXT STEPS
+35. NEXT STEPS
 --------------
-  1. Fix 30.2 #1: the date range input dialog overflows when the new
-     message wraps (date_field.dart systemDates). Shorten it there (e.g.
-     "Use dd/mm/yyyy." alone, or keep the format unbreakable), or let the
-     dialog scroll; check at 1.15 and 2.0 with the keyboard up, phone and
-     tablet.
-  2. Fix 30.2 #2: stock reports should reload when the data changes or
-     when their tab is shown again (report_pages.dart:173, a one-shot
-     Future); check every stock report, not only the ledger.
-  3. Decide 30.2 #3 (title gone on a submitted Stock Entry at 2.0; check
-     the invoice detail too), #4 (autovalidate the Additional Cost and
-     Attribute fields like Barcode), #5 (Global Defaults locked currency
-     style); triage 30.2 #6.
-  4. Check by hand what the testers did not reach: typing part of a
-     Voucher #; the negative-bar path (a return on a later day).
+  1. Fix 33.2 #1: the Dashboard reports (Item-wise Sales, Sales
+     Analytics, Gross Profit) left open must reload after a sale or a
+     return. First write a widget test that fails: open a report, switch
+     to another tab, write a sale, switch back. The existing ledger test
+     does not hide the tab. Then fix it in the shared place. Recheck the
+     Stock Balance and Quick Stock Balance the same way (not reached by
+     the testers).
+  2. Fix 33.2 #2: submittedProvider (settings_pages.dart:226) should
+     follow the data (e.g. watch a table tick), so Global Defaults and
+     Store Profile show the lock as soon as a document is submitted.
+  3. Decide 33.2 #3 (a reason under the greyed read-only fields) and #4
+     (Discount Amount label at 2.0); triage 33.2 #5.
+  4. Check by hand: the negative-bar path (a return on a later day).
   5. Push, then rerun the testers:
        cd /b/Development-Projects/rx-merchant-testers
        gh workflow run agent-testers.yml
      then collect:
        bash scripts/collect.sh <run id>
      Before rerunning, update AGENT_BRIEF.md: the regression checks with
-     the new fixes; known: Flutter's range picker shows the error under
-     both fields after OK, 42 dp calendar cells; the empty ledger message
-     sits behind an open filter sheet.
+     the new fixes (the Dashboard-report refresh again, with Sales
+     Analytics and a return); known: the range dialog's two headings and
+     narrow tablet calendar (Flutter); the wizard form scrolls under the
+     keyboard on a small phone.
   6. Optional: delete the unused SOURCE_REPO_TOKEN secret.

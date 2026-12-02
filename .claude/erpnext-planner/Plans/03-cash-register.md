@@ -444,7 +444,7 @@ Amount field each, and "Open" as the `FilledButton`.
 |---|---|
 | Item selector | `SearchBar` with a scan button; Item Group `DropdownMenu`; grid of item `Card`s (image, name, price, available quantity; quantity in `ColorScheme.error` at zero) or a `ListTile` list when Hide images is on |
 | Cart | Lines with name, quantity × rate, amount, and discount when present; swipe to remove. Below: Net Total, each tax row, discount, Grand Total, Rounded Total. Buttons: "Add Discount" (`OutlinedButton`), "Checkout" (`FilledButton`) |
-| Item detail | Quantity (stepper and field), UOM, Rate, Discount (%), Discount Amount, Price List Rate, Available Qty, warehouse, Serial / Batch Entries when relevant. Fields POS Settings does not allow are read-only |
+| Item detail | Quantity (stepper and field), UOM, Rate, Discount (%), Discount Amount, Price List Rate, Available Qty, warehouse, Serial / Batch Entries when relevant. Fields POS Settings does not allow are read-only. Discount (%) and Discount Amount sit side by side only on a pane 600dp or wider, stacked otherwise (00-overview 7.2; bug report 11 #4) |
 | Payment | One `Card` per payment mode with its amount; a number pad; Grand Total, Paid Amount, and To Be Paid or Change; "Complete Order" |
 | Order summary | Invoice name and status chip, lines, totals, payments, change. Buttons: "Print Receipt", "New Order" |
 | Menu (`MenuAnchor` in the app bar) | Toggle Recent Orders, Save as Draft, Close the POS |

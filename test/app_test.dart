@@ -147,6 +147,42 @@ void main() {
       expect(GlobalDefaults(stored!).hideCurrencySymbol, isTrue);
     });
 
+    // Bug report 11 #2 (olga 22): Global Defaults left open behind the
+    // Register missed the lock until reopened. #3: greyed fields say why.
+    testWidgets('read-only settings say why; the lock follows a submit', (
+      tester,
+    ) async {
+      await pumpApp(tester, width: 400);
+      await openSetup(tester);
+      await tester.tap(find.text('System Settings'));
+      await tester.pumpAndSettle();
+      expect(find.text("From the device's settings."), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Global Defaults'));
+      await tester.pumpAndSettle();
+      expect(find.text('Set on Store Profile.'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Register'));
+      await tester.pumpAndSettle();
+      final db = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      ).read(appDatabaseProvider);
+      await tester.runAsync(
+        () => db.customInsert(
+          'INSERT INTO stock_entry (purpose, posting_datetime, docstatus) '
+          "VALUES ('Material Receipt', '2026-11-16 10:00:00', 1)",
+          updates: {db.stockEntry},
+        ),
+      );
+      await openSetup(tester);
+      expect(
+        find.text('Locked: documents have been submitted in this currency.'),
+        findsOneWidget,
+      );
+      expect(find.text('Set on Store Profile.'), findsNothing);
+    });
+
     testWidgets('POS Settings does not save back a mode no longer offered', (
       tester,
     ) async {

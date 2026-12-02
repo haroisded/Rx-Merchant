@@ -14,9 +14,10 @@ import 'package:rx_merchant/features/dashboard/ui/sales_report_pages.dart';
 import 'package:rx_merchant/features/pos/data/pos_db.dart';
 import 'package:rx_merchant/features/setup/data/seed.dart';
 import 'package:rx_merchant/l10n/app_localizations.dart';
+import 'package:rx_merchant/router.dart';
 
 import '../../pos/data/pos_db_test.dart' show cart, paid, receipt;
-import '../../pos/ui/pos_ui_test.dart' show settle;
+import '../../pos/ui/pos_ui_test.dart' show pumpPos, settle;
 import '../../setup/data/setup_db_test.dart' show philippines;
 import '../../stock/data/stock_db_test.dart' show idOf, move, newItem;
 
@@ -261,4 +262,47 @@ void main() {
     // 50 sold at a cost of 20: 60.0%, in the row and the totals row.
     expect(find.text('60.0%'), findsNWidgets(2));
   });
+
+  // Bug report 11 #1 (kenji 28, lucia 34): a report left open behind another
+  // tab missed a sale made in the Register until it was reopened.
+  for (final (location, tab) in [
+    ('/dashboard/item-wise-sales', 'Dashboard'),
+    ('/stock/stock-ledger', 'Stock'),
+  ]) {
+    testWidgets('$location left open behind the Register shows a later sale', (
+      tester,
+    ) async {
+      await pumpPos(tester);
+      await tester.tap(find.text('Open'));
+      await settle(tester);
+      Future<void> sell() async {
+        await tester.enterText(find.byType(SearchBar), '4800');
+        await tester.testTextInput.receiveAction(TextInputAction.search);
+        await settle(tester);
+        await tester.tap(find.text('Total Quantity: 1.000'));
+        await settle(tester);
+        await tester.tap(find.text('Checkout'));
+        await settle(tester);
+        await tester.tap(find.text('Complete Order'));
+        await settle(tester);
+        await tester.tap(find.text('New Order'));
+        await settle(tester);
+      }
+
+      await sell();
+      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
+          .read(routerProvider)
+          .go(location);
+      await settle(tester);
+      expect(find.textContaining('-00001'), findsWidgets);
+      expect(find.textContaining('-00002'), findsNothing);
+
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Register'));
+      await settle(tester);
+      await sell();
+      await tester.tap(find.widgetWithText(NavigationDestination, tab));
+      await settle(tester);
+      expect(find.textContaining('-00002'), findsWidgets);
+    });
+  }
 }

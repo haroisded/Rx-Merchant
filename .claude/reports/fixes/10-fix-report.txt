@@ -36,3 +36,6 @@ I fixed bug report 10. All 5 items were real bugs: #1 came from fix 9 #3, #2 was
 Files are in .claude:
 - commits\2026-12-02_16-35-07.txt (session report)
 - reports\fixes\10-fix-report.txt
+
+# note
+already commited

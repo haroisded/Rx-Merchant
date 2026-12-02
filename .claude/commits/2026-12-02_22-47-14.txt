@@ -1,0 +1,301 @@
+RX MERCHANT - SESSION REPORT
+============================
+
+Written:      2026-12-02 22:47 (+08:00)
+Branch:       main
+Based on:     e85eba0 "RX MERCHANT - SESSION REPORT" (issue 17, bug report 10)
+Committed:    nothing. Every change below is in the working tree, for you to commit.
+Covers:       the request in .claude/current-user-prompt.txt: fix only
+              .claude/reports/bugs/11-bug-report.txt (AI tester run 46879460843,
+              build e85eba0, with .claude/mobile-agent-summarize.txt sections
+              33.2 and 35), after confirming that each item is really a bug;
+              then the wrap-up the CLAUDE file asks for (Flutter and Ponytail
+              reviews, Ponytail fixes, this report, the system documentation).
+
+
+1. SUGGESTED COMMIT MESSAGE
+---------------------------
+
+Fix bug report 11: live sales reports and lock, read-only notes, discounts
+
+- Sales reports: the tick listener calls setState with a block body; the
+  arrow handed setState a Future, its debug assert threw before the
+  rebuild, and a report left open behind another tab kept its old rows
+- submittedProvider follows the data (drift watch watchAnySubmitted), so
+  an open Store Profile / System Settings / Global Defaults locks at once
+- Read-only settings fields say why: "Set on Store Profile." (Global
+  Defaults currency, before the lock) and "From the device's settings."
+  (Time Zone)
+- Cart line: Discount (%) and Discount Amount in a FieldGrid (stacked on
+  a phone, whole label at text size 2.0)
+- Plans 01, 02, 03, 04 (both copies); system documentation issue 18;
+  graphify refreshed
+- Tests: 323 -> 327
+
+
+2. RESULT IN SHORT
+------------------
+
+4 items checked. All 4 real; all fixed. You chose: #3 a help line under
+each greyed field, #4 FieldGrid.
+
+  dart format (check)           134 files, 0 changed
+  flutter analyze               No issues found
+  dart fix --dry-run            Nothing to fix
+  flutter test --timeout 60s    327 of 327 pass (was 323)
+  flutter build apk --release   builds, 90.8 MB
+  Phone emulator                #1 (all three sales reports, sale and
+                                return), #3 Time Zone, #4 (see 6)
+  Tablet emulator               #2, #3 Global Defaults, #4 wide pane (see 6)
+
+Not done, stated plainly:
+  - No real device was used.
+  - #2 was not seen on the phone: there the item's opening stock had
+    already locked the store before Global Defaults was opened. It was
+    seen on the tablet, on a fresh store.
+  - Stock Balance and Quick Stock Balance were not rechecked by hand; they
+    share the Stock Ledger's code (block-bodied setState), and the Stock
+    Ledger now has a hidden-tab test.
+
+
+3. TRIAGE (CONFIRMED BEFORE FIXING)
+-----------------------------------
+
+  #   Item                                  Verdict     Evidence
+  1   Item-wise Sales / Gross Profit left   BUG         Reproduced by a widget test through
+      open miss a later sale or return      (major)     the real app shell: report open,
+      (kenji 28 vs 30, lucia 34)                        Register tab, sale via the UI,
+                                                        back: sale 2 missing. Log: "setState()
+                                                        callback argument returned a Future"
+                                                        from sales_report_pages.dart:121
+                                                        `setState(() => _data = _load())`.
+                                                        Flutter asserts before
+                                                        markNeedsBuild, so _data changed but
+                                                        the page never rebuilt. The testers'
+                                                        build is debug, so asserts run. The
+                                                        Stock Ledger used a block body (no
+                                                        Future returned), hence it worked.
+                                                        The summary's Riverpod lead was not
+                                                        the cause: ref.listen subscriptions
+                                                        are not paused by TickerMode.
+  2   Global Defaults left open stays       BUG         settings_pages.dart:226 one-shot
+      stale after a sale (olga 22 vs 23)    (minor)     FutureProvider.autoDispose; Store
+                                                        Profile and System Settings read the
+                                                        same provider
+  3   Greyed read-only fields give no       BUG (UX,    FieldKind.info disabled with no
+      reason (olga)                         from fix    lockReason before a submit (currency)
+                                            10 #5)      and always (Time Zone)
+  4   "Discount Amo..." at 2.0 in the       BUG (a11y)  item_detail.dart: Row of two Expanded
+      cart line sheet (grace 34)                        fields, half a phone sheet each
+
+
+4. WHAT WAS DONE
+----------------
+
+4.1 Fixes
+  #1  lib/features/dashboard/ui/sales_report_pages.dart  the
+      salesTickProvider listener: setState(() { _data = _load(); }).
+      One place: all three sales reports use SalesReportPage. No other
+      setState in lib/ returns a Future (searched).
+  #2  lib/features/setup/data/setup_queries.dart  anySubmittedDocument()
+      replaced by watchAnySubmitted(): the same EXISTS query as
+      customSelect(...).watchSingle() with readsFrom the five document
+      tables. Every app write to those tables is announced to drift
+      (typed writes; custom ones declare updates:).
+      lib/features/setup/ui/settings_pages.dart  submittedProvider is a
+      StreamProvider.autoDispose of it. A stream emits AsyncData directly,
+      so Store Profile and System Settings keep their open form (no lost
+      edits) and gain the lock. Global Defaults shows no note until the
+      first value (spec review fix).
+  #3  lib/l10n/app_en.arb  setOnStoreProfile "Set on Store Profile.",
+      fromDeviceSettings "From the device's settings." (649 messages, was
+      647); generated files regenerated.
+      settings_pages.dart  Global Defaults Default Currency lockReason:
+      lock note once submitted, else setOnStoreProfile; System Settings
+      Time Zone lockReason fromDeviceSettings. Drawn by the existing
+      LockNote (lock icon + one line); info fields were never saved.
+  #4  lib/features/pos/ui/item_detail.dart  Discount (%) and Discount
+      Amount in form_kit's FieldGrid: one column under a 600dp pane, two
+      at 600dp and wider.
+
+4.2 Tests (323 -> 327)
+  New  test/features/dashboard/ui/dashboard_ui_test.dart
+         - /dashboard/item-wise-sales left open behind the Register shows
+           a later sale (sales through the Register's UI, tab switches)
+         - /stock/stock-ledger, the same (regression guard; it passed
+           before too)
+       test/app_test.dart
+         - read-only settings say why; the lock follows a submit made
+           while the Setup tab is hidden
+       test/features/pos/ui/pos_ui_test.dart
+         - a phone stacks the two discount fields of a cart line (2.0)
+  Changed  test/features/setup/data/setup_db_test.dart  SET-A13 reads
+         watchAnySubmitted().first and inserts with customInsert(updates:)
+         (a raw customStatement is not announced to drift; the app never
+         writes those tables that way)
+  Each new test was run against the old code first and failed for the
+  reason it checks (sale 2 missing; lock note missing with the one-shot
+  provider; "Discount Amount" on the same row, dy 412.5 vs 436.5).
+
+4.3 Documents
+  .claude/erpnext-planner/Plans/01-setup.md  SET-R2 (an open page locks
+    at once); System Settings Time Zone and Global Defaults Default
+    Currency notes; settings pages (read-only fields say where the value
+    comes from)
+  .claude/erpnext-planner/Plans/02-stock.md  STK-R43 (also while the tab
+    is hidden)
+  .claude/erpnext-planner/Plans/03-cash-register.md  item detail: the two
+    discount fields side by side only on a 600dp pane
+  .claude/erpnext-planner/Plans/04-sales-dashboard.md  DSH-R12 (also
+    while the tab is hidden)
+  All four copied over B:\Development-Projects\erpnext-planner\Plans\
+    (identical afterwards)
+  .claude/erpnext-planner/system-documentation.md  issue 18 (section 7)
+  graphify-out/  "graphify update .": 2,687 nodes, 4,392 edges, 123
+    communities; backup in graphify-out/2026-12-02/ (replaced the one
+    issue 17 made there the same day; git restores it)
+
+
+5. CODE REVIEW RESULTS
+----------------------
+
+5.1 Ponytail review (ponytail-review skill, on the diff)
+  "Lean already. Ship." Nothing to cut.
+
+5.2 Flutter review (analyze, dart fix, code-review skill: standards +
+    spec reviewers)
+  Standards: no hard violations. Left, with the reason:
+    - the Stock Ledger case lives in the Dashboard test, beside the
+      Item-wise case it mirrors (plan 00 section 5 would put it under
+      test/features/stock/ui/)
+    - the settings test is in app_test.dart, beside the other Global
+      Defaults tests
+    - the add-to-cart steps repeated in the POS tests, and
+      ProviderScope.containerOf(...) in tests, are older than this change
+    - the five tables appear in the SQL and in readsFrom (local, low cost)
+    - FieldGrid switches on the pane width, so the tablet's medium side
+      sheet (under 600dp) stacks the two fields as well
+  Spec: all 4 items implemented, no scope creep. Taken: Global Defaults
+    showed "Set on Store Profile." for a frame before the lock was known
+    (now no note until then); STK-R43 now says "while the tab is hidden"
+    like DSH-R12. Left: Stock Balance, Quick Stock Balance, Sales
+    Analytics and Gross Profit have no hidden-tab test of their own (they
+    share the tested code); the three sales reports and a return were
+    checked on the phone emulator.
+
+
+6. VERIFICATION EVIDENCE
+------------------------
+
+All run on 2026-12-02, after the last code change.
+
+  $ dart format --output=none --set-exit-if-changed lib test
+  Formatted 134 files (0 changed)
+  $ flutter analyze
+  No issues found!
+  $ dart fix --dry-run
+  Nothing to fix!
+  $ flutter test --timeout 60s
+  00:47 +327: All tests passed!
+  $ flutter build apk --release
+  Built build\app\outputs\flutter-apk\app-release.apk (90.8MB)
+
+  Phone (Medium_Phone_API_36.1), CLAUDE.txt flow (cold boot, uninstall,
+  flutter run --no-enable-impeller), United States, "TestStore", item
+  APPL (50 at 2.00, sells at 5.00):
+    #3  System Settings: Time Zone greyed, "From the device's settings."
+        Global Defaults: already locked (the opening stock is a submitted
+        Stock Entry), lock note shown.
+    #1  Sale ACC-SINV-2026-00001; Dashboard > Items Sold opened Sales
+        Analytics (APPL 1.000); Register, sale -00002; Dashboard: 2.000,
+        no reopen. Item-wise Sales left open, sale -00003: the row
+        appears. Return of -00003 (Invoices > Create > Return / Credit
+        Note): ACC-SINV-RET-2026-00001 appears. Gross Profit left open,
+        sale -00004: Quantity 3.000 (4 sold, 1 returned).
+    #4  font_scale 2.0: the cart line sheet shows Discount (%) above a
+        whole "Discount Amount".
+    Runtime errors (Dart tooling daemon): none; log: 0 exceptions.
+  Tablet (Medium_Tablet, landscape), same flow, "TabStore":
+    #3  straight after the wizard, Global Defaults: "Set on Store
+        Profile." under the greyed Default Currency.
+    #2  that page left open; Register > Open (a submitted POS Opening
+        Entry); back to Setup: the lock note shows, no reopen.
+    #4  item PEAR, font_scale 2.0: the item detail pane (over 600dp)
+        keeps both fields side by side, "Discount Amount" whole.
+    Log: 0 exceptions.
+
+
+7. DECISIONS
+------------
+
+  Yours:
+    1. #3: a help line under each greyed read-only field.
+    2. #4: reuse FieldGrid for the two discount fields.
+  Made on your behalf:
+    1. #1: the smallest fix at the cause (a block body), not a rewrite of
+       the reports onto providers.
+    2. #2: a drift watch stream rather than re-running the Future on a
+       tick, so the open form never drops to a spinner and loses edits.
+    3. #3: the help line reuses LockNote (lock icon), as the field is
+       read-only; no new widget. The preview you picked showed an info
+       icon.
+    4. #2: Global Defaults shows no note until the submitted state is
+       known, rather than guessing.
+
+
+8. KNOWN PROBLEMS AND OPEN ITEMS
+--------------------------------
+
+  1. Seen on the tablet, not in bug report 11: at text size 2.0 the
+     Register's number pad segments wrap mid-word ("Quantit y", "Discou
+     nt (%)"). Logged as P-20; not fixed.
+  2. P-19 (Global Defaults names USD "Dolar estadounidense") is still
+     open; seen again on both emulators.
+  3. No real device has been tested.
+  4. Before rerunning the testers, update AGENT_BRIEF.md: regression
+     checks for these 4 fixes (a sales report and Global Defaults left
+     open while selling; the two help lines; the stacked discount fields
+     at 2.0); known: on a tablet side sheet under 600dp the discount
+     fields stack too.
+  5. Test files still hang after a failure; run with --timeout. A hung
+     flutter_tester can keep sqlite3.dll locked; stop it before the next
+     run.
+
+
+9. FILES
+--------
+
+Added
+  .claude/commits/2026-12-02_22-47-14.txt      this report
+  .claude/reports/fixes/11-fix-report.txt
+
+Modified - app
+  lib/features/dashboard/ui/sales_report_pages.dart
+  lib/features/pos/ui/item_detail.dart
+  lib/features/setup/data/setup_queries.dart
+  lib/features/setup/ui/settings_pages.dart
+  lib/l10n/app_en.arb
+  lib/l10n/app_localizations.dart              generated
+  lib/l10n/app_localizations_en.dart           generated
+
+Modified - tests
+  test/app_test.dart
+  test/features/dashboard/ui/dashboard_ui_test.dart
+  test/features/pos/ui/pos_ui_test.dart
+  test/features/setup/data/setup_db_test.dart
+
+Modified - documents and tooling
+  .claude/erpnext-planner/Plans/01-setup.md
+  .claude/erpnext-planner/Plans/02-stock.md
+  .claude/erpnext-planner/Plans/03-cash-register.md
+  .claude/erpnext-planner/Plans/04-sales-dashboard.md
+  .claude/erpnext-planner/system-documentation.md
+  graphify-out/                                rebuilt
+
+Outside the repository (no git)
+  B:\Development-Projects\erpnext-planner\Plans\01, 02, 03, 04
+
+Changed by you, not by me
+  .claude/current-user-prompt.txt, .claude/mobile-agent-summarize.txt,
+  .claude/reports/fixes/10-fix-report.txt,
+  .claude/reports/bugs/11-bug-report.txt (untracked)

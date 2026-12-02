@@ -177,6 +177,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Locked: documents have been submitted in this currency.';
 
   @override
+  String get setOnStoreProfile => 'Set on Store Profile.';
+
+  @override
+  String get fromDeviceSettings => 'From the device\'s settings.';
+
+  @override
   String get refusedDuplicateName => 'A record with this name already exists.';
 
   @override
