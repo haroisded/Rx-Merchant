@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rx_merchant/app.dart';
 import 'package:rx_merchant/core/db/app_database.dart';
 import 'package:rx_merchant/core/db/providers.dart';
+import 'package:rx_merchant/core/db/singles.dart';
 import 'package:rx_merchant/features/setup/data/seed.dart';
 import 'package:rx_merchant/features/stock/data/stock_masters.dart';
 import 'package:rx_merchant/features/stock/logic/stock_documents.dart';
@@ -257,5 +258,37 @@ void main() {
       tester.getTopLeft(find.text('Discount Amount')).dy,
       greaterThan(tester.getBottomLeft(find.text('Discount (%)')).dy),
     );
+  });
+
+  // Bug report 12 #1: a typed line discount never applied (setPrice threw a
+  // CircularDependencyError); above 100% the rate went negative.
+  testWidgets('a typed line discount applies; one that makes the rate '
+      'negative is refused', (tester) async {
+    final db = await pumpPos(tester);
+    await tester.runAsync(
+      () => db.writeSingle(PosSettings.doctype, {'allow_discount_change': '1'}),
+    );
+    await tester.tap(find.text('Open'));
+    await settle(tester);
+    await tester.enterText(find.byType(SearchBar), '4800');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await settle(tester);
+    await tester.tap(find.text('Total Quantity: 1.000'));
+    await settle(tester);
+    await tester.tap(find.text('1.000 × ₱ 25.00'));
+    await settle(tester);
+    final percent = find.widgetWithText(TextField, 'Discount (%)');
+    final rateIs2250 = find.descendant(
+      of: find.widgetWithText(TextField, 'Rate'),
+      matching: find.text('22.50'),
+    );
+    await tester.enterText(percent, '10');
+    await settle(tester);
+    expect(rateIs2250, findsOneWidget);
+
+    await tester.enterText(percent, '150');
+    await settle(tester);
+    expect(find.text('Rate cannot be negative.'), findsOneWidget);
+    expect(rateIs2250, findsOneWidget);
   });
 }

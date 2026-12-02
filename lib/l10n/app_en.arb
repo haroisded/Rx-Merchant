@@ -996,6 +996,7 @@
   "refusedNotLatestClosing": "Only the latest POS Closing Entry can be cancelled, and only while no newer session exists.",
   "lineNotSalesItem": "Item is not a sales item.",
   "lineDiscountAboveMax": "Discount is above the item's Max Discount (%).",
+  "lineRateNegative": "Rate cannot be negative.",
   "lineBelowValuationRate": "Selling rate is below the item's valuation rate.",
   "periodToday": "Today",
   "periodYesterday": "Yesterday",

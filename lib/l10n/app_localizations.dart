@@ -3298,6 +3298,12 @@ abstract class AppLocalizations {
   /// **'Discount is above the item\'s Max Discount (%).'**
   String get lineDiscountAboveMax;
 
+  /// No description provided for @lineRateNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate cannot be negative.'**
+  String get lineRateNegative;
+
   /// No description provided for @lineBelowValuationRate.
   ///
   /// In en, this message translates to:

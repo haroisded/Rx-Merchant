@@ -588,9 +588,9 @@
     "semantic_hash": ""
   },
   "lib/features/pos/ui/cart_panel.dart": {
-    "mtime": 1796019672.8686292,
-    "seen": 1796022681.0088,
-    "ast_hash": "e1195782c17295078339b555c5d414a7",
+    "mtime": 1796234883.4622085,
+    "seen": 1796235723.154598,
+    "ast_hash": "1071f2665921322d1098394728e462ae",
     "semantic_hash": ""
   },
   "lib/features/pos/ui/closing_page.dart": {
@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   "lib/features/pos/ui/item_detail.dart": {
-    "mtime": 1796221477.7039504,
-    "seen": 1796222929.4561877,
-    "ast_hash": "803d8040a1c07fd9a3e1446537b9eba9",
+    "mtime": 1796234966.063161,
+    "seen": 1796235723.154598,
+    "ast_hash": "35a5d091b553c6c7f4c847caa78af7ef",
     "semantic_hash": ""
   },
   "lib/features/pos/ui/item_selector.dart": {
@@ -630,9 +630,9 @@
     "semantic_hash": ""
   },
   "lib/features/pos/ui/pos_providers.dart": {
-    "mtime": 1794933804.9231265,
-    "seen": 1794934106.3523383,
-    "ast_hash": "2e72ebec6f724701acff3e5c15639272",
+    "mtime": 1796234966.4351652,
+    "seen": 1796235723.154598,
+    "ast_hash": "1e07ea7ee16e61d39973d46b38330fbe",
     "semantic_hash": ""
   },
   "lib/features/pos/ui/pos_screen.dart": {
@@ -678,9 +678,9 @@
     "semantic_hash": ""
   },
   "test/features/pos/ui/pos_ui_test.dart": {
-    "mtime": 1796221270.8226087,
-    "seen": 1796222929.4561877,
-    "ast_hash": "51cfddc8fb1e83a2f4b17ee2b7a2c01a",
+    "mtime": 1796234840.8333747,
+    "seen": 1796235723.154598,
+    "ast_hash": "b7dc8f060a1a27bd74ef97e921df7ec6",
     "semantic_hash": ""
   },
   "lib/features/dashboard/data/dashboard_db.dart": {

@@ -134,8 +134,9 @@ class CartNotifier extends AsyncNotifier<Sale> {
   }
 
   /// POS-R6, R7, R8: one of a typed rate, discount or Price List Rate; the
-  /// others follow from it. A discount above the item's Max Discount (%) is
-  /// refused: false, and the line is left as it was.
+  /// others follow from it. A discount above the item's Max Discount (%) or
+  /// above 100%, or a negative rate, is refused: false, and the line is left
+  /// as it was.
   bool setPrice(
     SaleLine line, {
     double? rate,
@@ -156,7 +157,9 @@ class CartNotifier extends AsyncNotifier<Sale> {
       method: ref.read(formatsProvider).rounding,
     );
     final max = maxDiscountOf(line);
-    if (max > 0 && p.discountPercentage > max) {
+    if (p.rate < 0 ||
+        p.discountPercentage > 100 ||
+        (max > 0 && p.discountPercentage > max)) {
       if (priceListRate != null) line.priceListRate = old;
       return false;
     }
@@ -168,9 +171,11 @@ class CartNotifier extends AsyncNotifier<Sale> {
     return true;
   }
 
-  /// The item's Max Discount (%); 0 means none.
+  /// The item's Max Discount (%); 0 means none. Read through the container:
+  /// registerItemsProvider watches the cart, so ref.read throws Riverpod's
+  /// CircularDependencyError in debug builds (bug report 12).
   double maxDiscountOf(SaleLine line) =>
-      (ref.read(registerItemsProvider).value ?? [])
+      (ref.container.read(registerItemsProvider).value ?? [])
           .where((i) => i.id == line.itemId)
           .firstOrNull
           ?.maxDiscount ??
