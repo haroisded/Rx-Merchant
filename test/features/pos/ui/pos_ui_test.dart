@@ -233,4 +233,29 @@ void main() {
       lessThan(cartLeft),
     );
   });
+
+  // Bug report 11 #4 (grace 34): at text size 2.0 the cart line sheet cut
+  // "Discount Amount" beside "Discount (%)".
+  testWidgets('a phone stacks the two discount fields of a cart line', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpPos(tester, height: 1800);
+    await tester.ensureVisible(find.text('Open'));
+    await settle(tester);
+    await tester.tap(find.text('Open'));
+    await settle(tester);
+    await tester.enterText(find.byType(SearchBar), '4800');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await settle(tester);
+    await tester.tap(find.text('Total Quantity: 1.000'));
+    await settle(tester);
+    await tester.tap(find.text('1.000 × ₱ 25.00'));
+    await settle(tester);
+    expect(
+      tester.getTopLeft(find.text('Discount Amount')).dy,
+      greaterThan(tester.getBottomLeft(find.text('Discount (%)')).dy),
+    );
+  });
 }

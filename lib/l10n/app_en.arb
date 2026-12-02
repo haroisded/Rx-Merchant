@@ -153,6 +153,8 @@
     }
   },
   "lockedAfterSubmit": "Locked: documents have been submitted in this currency.",
+  "setOnStoreProfile": "Set on Store Profile.",
+  "fromDeviceSettings": "From the device's settings.",
   "refusedDuplicateName": "A record with this name already exists.",
   "refusedReferenced": "This record is used elsewhere. Disable it instead of deleting it.",
   "refusedDefaultPriceList": "This is the Default Price List in Selling Settings, which the Cash Register sells from. It must stay enabled. Choose another Default Price List first.",

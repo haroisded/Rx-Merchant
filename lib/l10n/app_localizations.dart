@@ -400,6 +400,18 @@ abstract class AppLocalizations {
   /// **'Locked: documents have been submitted in this currency.'**
   String get lockedAfterSubmit;
 
+  /// No description provided for @setOnStoreProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Set on Store Profile.'**
+  String get setOnStoreProfile;
+
+  /// No description provided for @fromDeviceSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'From the device\'s settings.'**
+  String get fromDeviceSettings;
+
   /// No description provided for @refusedDuplicateName.
   ///
   /// In en, this message translates to:

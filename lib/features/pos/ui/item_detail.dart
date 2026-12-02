@@ -128,30 +128,27 @@ class ItemDetail extends ConsumerWidget {
           onChanged: (v) => cart.setPrice(line, rate: v),
         ),
         const SizedBox(height: AppSpacing.md),
-        Row(
+        // Side by side only on a wide pane: a phone cut "Discount Amount" at
+        // text size 2.0 (bug report 11 #4).
+        FieldGrid(
           children: [
-            Expanded(
-              child: LiveNumberField(
-                label: l.discountPercentage,
-                value: line.discountPercentage,
-                formats: formats,
-                precision: 2,
-                enabled: pos.allowDiscountChange,
-                check: over,
-                onChanged: (v) => cart.setPrice(line, percentage: v),
-              ),
+            LiveNumberField(
+              label: l.discountPercentage,
+              value: line.discountPercentage,
+              formats: formats,
+              precision: 2,
+              enabled: pos.allowDiscountChange,
+              check: over,
+              onChanged: (v) => cart.setPrice(line, percentage: v),
             ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: LiveNumberField(
-                label: l.discountAmount,
-                value: line.discountAmount,
-                formats: formats,
-                precision: money,
-                enabled: pos.allowDiscountChange,
-                check: (v) => over(pctOf(v)),
-                onChanged: (v) => cart.setPrice(line, amount: v),
-              ),
+            LiveNumberField(
+              label: l.discountAmount,
+              value: line.discountAmount,
+              formats: formats,
+              precision: money,
+              enabled: pos.allowDiscountChange,
+              check: (v) => over(pctOf(v)),
+              onChanged: (v) => cart.setPrice(line, amount: v),
             ),
           ],
         ),

@@ -117,12 +117,14 @@ void main() {
 
   test('SET-A13 a submitted document locks currency decisions', () async {
     final db = await seeded();
-    expect(await db.anySubmittedDocument(), isFalse);
-    await db.customStatement(
+    expect(await db.watchAnySubmitted().first, isFalse);
+    // Announced like every app write, so the watch re-reads.
+    await db.customInsert(
       "INSERT INTO stock_entry (purpose, posting_datetime, docstatus) "
       "VALUES ('Material Receipt', '2026-11-16 10:00:00', 1)",
+      updates: {db.stockEntry},
     );
-    expect(await db.anySubmittedDocument(), isTrue);
+    expect(await db.watchAnySubmitted().first, isTrue);
   });
 
   test(

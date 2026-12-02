@@ -222,9 +222,10 @@ final countryInfoProvider = FutureProvider<List<CountryInfo>>(
   (ref) => loadCountryInfo(),
 );
 
-/// SET-R2: true once any document is submitted.
-final submittedProvider = FutureProvider.autoDispose<bool>(
-  (ref) => ref.watch(appDatabaseProvider).anySubmittedDocument(),
+/// SET-R2: true once any document is submitted; follows the data, so an
+/// open page shows the lock after a sale (bug report 11 #2).
+final submittedProvider = StreamProvider.autoDispose<bool>(
+  (ref) => ref.watch(appDatabaseProvider).watchAnySubmitted(),
 );
 
 const dateFormats = [
@@ -373,6 +374,7 @@ class SystemSettingsPage extends ConsumerWidget {
                   'time_zone',
                   l.timeZone,
                   kind: FieldKind.info,
+                  lockReason: l.fromDeviceSettings,
                   read: (_) => DateTime.now().timeZoneName,
                 ),
                 SingleField(
@@ -484,8 +486,9 @@ class GlobalDefaultsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final store = ref.watch(singleProvider(StoreProfile.doctype));
-    // Info fields are never saved, so the note may follow a frame later.
-    final locked = ref.watch(submittedProvider).value ?? false;
+    // Info fields are never saved, so the note may follow a frame later;
+    // none until known, rather than the wrong one.
+    final locked = ref.watch(submittedProvider).value;
     return _when(store, (store) {
       return _when(ref.watch(countryInfoProvider), (countries) {
         final code = StoreProfile(store).defaultCurrency ?? '';
@@ -505,8 +508,13 @@ class GlobalDefaultsPage extends ConsumerWidget {
                   l.defaultCurrency,
                   kind: FieldKind.info,
                   // As Store Profile shows it: "RUB · Russian Ruble", with
-                  // its lock note (bug report 10 #5).
-                  lockReason: locked ? l.lockedAfterSubmit : null,
+                  // its lock note (bug report 10 #5), else where it is set
+                  // (bug report 11 #3).
+                  lockReason: switch (locked) {
+                    true => l.lockedAfterSubmit,
+                    false => l.setOnStoreProfile,
+                    null => null,
+                  },
                   read: (_) => name == null ? code : '$code · $name',
                 ),
                 SingleField(
