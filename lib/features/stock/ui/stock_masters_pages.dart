@@ -11,7 +11,6 @@ import '../../../core/widgets/child_table.dart';
 import '../../../core/widgets/date_field.dart';
 import '../../../core/widgets/link_field.dart';
 import '../../../core/widgets/spacing.dart';
-import '../../../core/widgets/status_chip.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../setup/data/setup_queries.dart';
 import '../../setup/ui/form_kit.dart';
@@ -863,7 +862,7 @@ class _BatchFormState extends ConsumerState<_BatchForm> {
     final it = items.where((i) => i.id == _itemId).firstOrNull;
     return FormPage(
       title: b?.batchId ?? l.newRecord(l.batch),
-      actions: [if (b != null) StatusChip(batchStatusText(l, _expiry))],
+      status: b == null ? null : batchStatusText(l, _expiry),
       onSave: () async {
         final problems = [if (_itemId == null) l.fieldMissing(l.item)];
         if (problems.isNotEmpty) {
@@ -1049,7 +1048,7 @@ class _SerialFormState extends ConsumerState<_SerialForm> {
         : ref.watch(itemBatchesProvider(_itemId!)).value ?? const [];
     return FormPage(
       title: s?.serialNo ?? l.newRecord(l.serialNo),
-      actions: [if (s != null) StatusChip(l.serialStatus(s.status))],
+      status: s == null ? null : l.serialStatus(s.status),
       onSave: () async {
         final problems = [if (_itemId == null) l.fieldMissing(l.item)];
         if (problems.isNotEmpty) {

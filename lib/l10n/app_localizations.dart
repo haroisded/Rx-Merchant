@@ -355,8 +355,8 @@ abstract class AppLocalizations {
   /// No description provided for @invalidDate.
   ///
   /// In en, this message translates to:
-  /// **'Not a valid date. Use {format}.'**
-  String invalidDate(String format);
+  /// **'Invalid date.'**
+  String get invalidDate;
 
   /// No description provided for @deleteTitle.
   ///

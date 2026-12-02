@@ -82,18 +82,25 @@ class DateField extends StatelessWidget {
 /// The `builder` of every date and date range picker: typed dates, the week
 /// and the error for a date that cannot be read follow System Settings, as
 /// ERPNext's date picker does, not the app's English (US) locale (bug
-/// reports 7 #5, 9 #3).
-TransitionBuilder systemDates(Formats formats) =>
-    (context, child) => Localizations.override(
+/// reports 7 #5, 9 #3). Its error keeps to one line: the range dialog has a
+/// fixed height, so a second line overflowed it (bug report 10 #1).
+TransitionBuilder systemDates(Formats formats) => (context, child) {
+  final theme = Theme.of(context);
+  return Theme(
+    data: theme.copyWith(
+      inputDecorationTheme: theme.inputDecorationTheme.copyWith(
+        errorMaxLines: 1,
+      ),
+    ),
+    child: Localizations.override(
       context: context,
       delegates: [
-        _SystemDates(
-          formats.system,
-          AppLocalizations.of(context).invalidDate(formats.system.dateFormat),
-        ),
+        _SystemDates(formats.system, AppLocalizations.of(context).invalidDate),
       ],
       child: child,
-    );
+    ),
+  );
+};
 
 /// The date picker's English texts with the System Settings Date Format and
 /// First Day of the Week (Monday when not a weekday name).
@@ -122,6 +129,8 @@ class _SystemDateTexts extends DefaultMaterialLocalizations {
 
   /// Replaces "Invalid format.", which also showed for 31.02 (bug report 9
   /// #3): the picker cannot tell a wrong format from an impossible date.
+  /// Short, without the format (the field's hint shows it), so it fits one
+  /// line in the range dialog's half-width field (bug report 10 #1).
   @override
   String get invalidDateFormatLabel => invalidDate;
 

@@ -138,9 +138,12 @@ class _SinglesFormState extends ConsumerState<SinglesForm> {
     void set(String v) => setState(() => values[f.key] = v);
 
     final Widget field = switch (f.kind) {
-      FieldKind.info => InputDecorator(
+      // Greyed, label and text, like a locked field: it is never typed here
+      // (bug report 10 #5).
+      FieldKind.info => TextFormField(
+        initialValue: value,
+        enabled: false,
         decoration: InputDecoration(labelText: label),
-        child: Text(value),
       ),
       FieldKind.check => SwitchListTile(
         title: Text(f.label),
@@ -481,6 +484,8 @@ class GlobalDefaultsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final store = ref.watch(singleProvider(StoreProfile.doctype));
+    // Info fields are never saved, so the note may follow a frame later.
+    final locked = ref.watch(submittedProvider).value ?? false;
     return _when(store, (store) {
       return _when(ref.watch(countryInfoProvider), (countries) {
         final code = StoreProfile(store).defaultCurrency ?? '';
@@ -499,7 +504,9 @@ class GlobalDefaultsPage extends ConsumerWidget {
                   'default_currency',
                   l.defaultCurrency,
                   kind: FieldKind.info,
-                  // As Store Profile shows it: "RUB · Russian Ruble".
+                  // As Store Profile shows it: "RUB · Russian Ruble", with
+                  // its lock note (bug report 10 #5).
+                  lockReason: locked ? l.lockedAfterSubmit : null,
                   read: (_) => name == null ? code : '$code · $name',
                 ),
                 SingleField(

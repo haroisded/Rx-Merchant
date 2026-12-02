@@ -107,14 +107,7 @@
     }
   },
   "notAWholeNumber": "Enter a whole number.",
-  "invalidDate": "Not a valid date. Use {format}.",
-  "@invalidDate": {
-    "placeholders": {
-      "format": {
-        "type": "String"
-      }
-    }
-  },
+  "invalidDate": "Invalid date.",
   "deleteTitle": "Delete?",
   "deleteBody": "Delete {name}? This cannot be undone.",
   "@deleteBody": {

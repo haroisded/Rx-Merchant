@@ -480,6 +480,138 @@ void main() {
     expect(find.text('BANANA'), findsOneWidget);
   });
 
+  // Bug report 10 #2 (lucia 45): a report kept open by its tab missed a sale
+  // made afterwards until it was reopened.
+  testWidgets('an open Stock Ledger shows an entry made afterwards', (
+    tester,
+  ) async {
+    final today = DateTime.now().toIso8601String().substring(0, 10);
+    final db = await pumpStock(
+      tester,
+      height: 2000,
+      before: (db) async => move(
+        db,
+        StockPurpose.materialReceipt,
+        await newItem(db, 'APPLE'),
+        10,
+        rate: 2,
+        day: today,
+      ),
+    );
+    await tester.tap(find.text('Stock Ledger'));
+    await tester.pumpAndSettle();
+    expect(find.text('BANANA'), findsNothing);
+
+    // One transaction: stream re-queries from the test zone would otherwise
+    // queue between its writes and never run inside runAsync.
+    await tester.runAsync(
+      () => db.transaction(
+        () async => move(
+          db,
+          StockPurpose.materialReceipt,
+          await newItem(db, 'BANANA'),
+          5,
+          rate: 2,
+          day: today,
+        ),
+      ),
+    );
+    await settle(tester);
+    expect(find.text('BANANA'), findsOneWidget);
+  });
+
+  // Bug report 10 #3 (grace 20): at text size 2.0 the status chip, the
+  // Stock Ledger icon and Cancel left the app bar no room for the title.
+  testWidgets('a submitted Stock Entry keeps its title at text size 2.0', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    late int id;
+    final db = await pumpStock(
+      tester,
+      width: 412,
+      before: (db) async => id = await move(
+        db,
+        StockPurpose.materialReceipt,
+        await newItem(db, 'APPLE'),
+        10,
+        rate: 2,
+      ),
+    );
+    final name = (await tester.runAsync(
+      () =>
+          (db.select(db.stockEntry)..where((e) => e.id.equals(id))).getSingle(),
+    ))!.name!;
+    GoRouter.of(tester.element(find.byType(Scaffold).first))
+        .go('/stock/stock-entry/$id');
+    await settle(tester);
+    final title = find.descendant(
+      of: find.byType(AppBar),
+      matching: find.text(name),
+    );
+    // More than a 48 dp icon: the name is readable, if cut short.
+    expect(tester.getSize(title).width, greaterThan(48));
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text('Submitted'),
+      ),
+      findsNothing,
+    );
+    expect(find.text('Submitted'), findsOneWidget);
+  });
+
+  // Bug report 10 #4 (anna 22-23): after a refused Done, "This field is
+  // mandatory." stayed under a filled Description until Done again.
+  testWidgets('a refused row clears a field error once the field is filled', (
+    tester,
+  ) async {
+    await pumpStock(tester);
+    await tester.tap(find.text('Stock Entry'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Add'));
+    await settle(tester);
+    await tester.ensureVisible(find.text('Add Row').last);
+    await tester.tap(find.text('Add Row').last);
+    await settle(tester);
+    await tester.tap(find.text('Done'));
+    await settle(tester);
+    expect(find.text('Cannot save'), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await settle(tester);
+    expect(find.text('This field is mandatory.'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Description *'),
+      'Freight',
+    );
+    await tester.pump();
+    expect(find.text('This field is mandatory.'), findsNothing);
+  });
+
+  // The same after a refused Save, on every form (bug report 10 #4).
+  testWidgets('a refused Save clears a field error once the field is filled', (
+    tester,
+  ) async {
+    await pumpStock(tester);
+    await tester.tap(find.text('Setup').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Store Profile'));
+    await tester.pumpAndSettle();
+    final name = find.byType(TextFormField).first;
+    await tester.enterText(name, '');
+    await tester.tap(find.text('Save'));
+    await settle(tester);
+    await tester.tap(find.text('OK'));
+    await settle(tester);
+    expect(find.text('This field is mandatory.'), findsOneWidget);
+
+    await tester.enterText(name, 'Rx Corner Shop');
+    await tester.pump();
+    expect(find.text('This field is mandatory.'), findsNothing);
+  });
+
   // Bug report 9 #2 (layla 16): this sheet greyed Done on a typed value;
   // Done now waits only for the pickers and checks the fields on tap.
   testWidgets('an extra unit with Conversion Factor 0 is refused on Done', (

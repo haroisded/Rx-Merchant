@@ -187,6 +187,7 @@ class _ReportPageState extends ConsumerState<ReportPage> {
     if (report == StockReport.quickStockBalance) {
       return const _QuickStockBalance();
     }
+    ref.listen(dbTickProvider, (_, _) => _set(_f));
     final formats = ref.watch(formatsProvider);
     final columns = report._columns(l);
     return Scaffold(
@@ -430,6 +431,7 @@ class _QuickStockBalanceState extends ConsumerState<_QuickStockBalance> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    ref.listen(dbTickProvider, (_, _) => _run());
     final formats = ref.watch(formatsProvider);
     final items = ref.watch(itemRowsProvider).value ?? [];
     final warehouses = usable(ref.watch(warehousesProvider).value ?? []);
