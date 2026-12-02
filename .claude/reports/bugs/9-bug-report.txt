@@ -1,0 +1,33 @@
+Run 9 is finished and .claude/mobile-agent-summarize.txt is updated (sections 25–29). All 10 testers finished, cost about $5.58, average score 7.15/10. No blockers. Every bug report 8 fix holds.
+
+Before the run
+- Committed the uncommitted report 8 fixes as 39fdacc and pushed to Rx-Merchant main. The build log shows the run used that commit.
+- Testers repo 9f5ed30 (pushed):
+  - Regression checks: now cover the report 8 fixes.
+  - Do-not-report list: added the report 8 rulings.
+  - "Done stays disabled": this wrong line is gone.
+  - personas.json: all 10 goals rewritten; devices unchanged.
+
+Fixes confirmed
+- Row Done: a refused Qty shows "Cannot save", the sheet stays open and no row is added. Seen on 6 phones and on the tablet side sheet.
+- "Qty as per Stock UOM": the line is hidden under a refused Qty.
+- Value/Quantity toggle: keeps its width and place on 7 testers, including at text size 2.0 and on the tablet.
+- Chart axis: the "10" label stays inside the chart at 2.0.
+- Backups: the dropdown spans the page.
+- Data Import: the gap between the notes is there.
+- Reached for the first time:
+  - The Stock Ledger filter sheet is taller than the screen and scrolls to every field.
+  - Odd typed dates are refused without a crash.
+
+New problems (checked against screenshots and code)
+1. Stock Ledger Voucher # filter can't be cleared. Opened from a Stock Entry, the ledger is filtered by that entry's number. Deleting the text and pressing Back changes nothing, because the field only applies when Enter is pressed (report_pages.dart:398-404). The Serial No filter works the same way. The result is that ravi's sale stayed hidden (ravi 38, 39).
+2. Row Done doesn't behave the same everywhere. In the item's extra-unit sheet, Done is greyed while Conversion Factor is blank (item_pages.dart:1455). The Stock Entry rows keep Done active and refuse with "Cannot save". layla reported this as "BROKEN", but it isn't a regression of the fix: that sheet greys Done itself. You need to decide: keep it and fix the brief, or make every sheet behave the same.
+3. Impossible dates say "Invalid format." A typed 2026-02-31 gets Flutter's default "Invalid format." message, though the format is right (kenji, mehmet). The shared date picker call is in date_field.dart:33.
+4. Number of Backups uses two controls. It's a text field in System Settings but a dropdown on the Backups page (olga 17 vs 12).
+5. Smaller items from the reports, not checked against screenshots, are in section 27.2.
+
+Not bugs
+- After submit, the Stock Entry shows "Edit Posting Date and Time" switched on and greyed. The code does this on purpose.
+- felipe's toggle sits under the title at text size 1.15. That's the brief's wording: his phone is narrower, and the toggle stays still.
+
+Still not reached: the negative bar on the charts (needs a return on a later day than its sale). The only change in the rx_merchant working tree is the updated summary file.

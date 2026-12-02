@@ -381,22 +381,18 @@ class _ValueEditorState extends State<_ValueEditor> {
     final l = AppLocalizations.of(context);
     return RowEditorBody(
       onDelete: widget.onDelete,
-      onDone: _value.text.trim().isEmpty || _abbr.text.trim().isEmpty
-          ? null
-          : () => widget.onDone((
-              value: _value.text.trim(),
-              abbr: _abbr.text.trim(),
-            )),
+      onDone: () =>
+          widget.onDone((value: _value.text.trim(), abbr: _abbr.text.trim())),
       children: [
-        TextField(
+        TextFormField(
           controller: _value,
           decoration: InputDecoration(labelText: '${l.attributeValue} *'),
-          onChanged: (_) => setState(() {}),
+          validator: (v) => v!.trim().isEmpty ? l.mandatoryField : null,
         ),
-        TextField(
+        TextFormField(
           controller: _abbr,
           decoration: InputDecoration(labelText: '${l.abbreviation} *'),
-          onChanged: (_) => setState(() {}),
+          validator: (v) => v!.trim().isEmpty ? l.mandatoryField : null,
         ),
       ],
     );

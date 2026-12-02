@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/providers.dart';
 import '../../../core/db/singles.dart';
+import '../../../core/widgets/date_field.dart' show systemDates;
 import '../../../core/widgets/spacing.dart';
 import '../../../core/widgets/window_size.dart';
 import '../../../l10n/app_localizations.dart';
@@ -367,6 +368,7 @@ class _PeriodBar extends ConsumerWidget {
       final now = DateTime.now();
       final range = await showDateRangePicker(
         context: context,
+        builder: systemDates(formats),
         firstDate: DateTime(2000),
         lastDate: now,
         initialDateRange: custom == null

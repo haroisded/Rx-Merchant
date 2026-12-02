@@ -1,0 +1,35 @@
+I fixed bug report 9. All 4 numbered items were real (#2 broke plan 00, #4 was an inconsistency that your choice settled). Of the 7 smaller ones, 6 aren't bugs and 1 is unchecked. 317 of 317 tests pass (was 313), analyze is clean and the release APK builds (90.7 MB). The emulator checks did NOT run: the host stopped the emulator for low memory before any fix was reached. Nothing is committed.
+
+┌─────┬──────────────────────────────────────┬──────────────┬──────────────────────────────────────────────────────┐
+│  #  │                 Item                 │   Verdict    │                         Fix                          │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 1   │ Stock Ledger Voucher # can't be      │ bug          │ Voucher # and Serial No apply as typed; Serial No    │
+│     │ cleared                              │              │ matches part of the number and shows on reopen       │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 2   │ Row Done greyed in some sheets       │ bug (plan 00)│ 4 sheets: Done waits for pickers only; a typed field │
+│     │                                      │              │ in error is refused with "Cannot save" (your choice) │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 3   │ Impossible date: "Invalid format."   │ bug          │ "Not a valid date. Use {format}."; both date range   │
+│     │                                      │              │ pickers now follow System Settings too               │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 4   │ Number of Backups: 2 controls        │ inconsistent │ Backups shows a row that opens System Settings       │
+│     │                                      │              │ (ERPNext's way; your choice)                         │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 5   │ Dialog covers the message, sheet     │ not bugs     │ Unchanged (Save dialog; the sheet scrolls; DSH-R9;   │
+│     │ edge, item code, menu overlay, no    │              │ Material; ERPNext labels; known form shift)          │
+│     │ help text, tablet keyboard           │              │                                                      │
+├─────┼──────────────────────────────────────┼──────────────┼──────────────────────────────────────────────────────┤
+│ 5   │ Top Items toggle near edge at 1.15   │ unchecked    │ Emulator was stopped before it was reached           │
+└─────┴──────────────────────────────────────┴──────────────┴──────────────────────────────────────────────────────┘
+
+- #1: Serial No had the same cause, and on reopen it also showed blank while its filter was still on.
+- #2: the 4 sheets are Item Barcode, the extra unit's Conversion Factor, Stock Entry's additional cost and Item Attribute Value. Added the message "Conversion Factor must be above zero."
+- #3: the Dashboard and Invoices range pickers had missed the bug 7 #5 fix and still used mm/dd/yyyy with Sunday first. The fix is one shared builder.
+- Each new test was run on the old code first and failed there.
+- Reviews: Ponytail found one cut (a redundant empty-text check), which is applied. The Flutter review found nothing.
+- Docs: the system documentation is at issue 16. Plans 01 and 02 are updated in both copies, and graphify is refreshed.
+- Still open: the emulator checks (phone and tablet) and a real device. Before the next tester run, update AGENT_BRIEF.md: row Done now behaves the same in every sheet, and text filters apply as you type.
+
+Files are in .claude:
+- commits\2026-12-02_04-02-16.txt (session report)
+- reports\fixes\9-fix-report.txt

@@ -483,7 +483,8 @@ the warnings table (row, column, problem) or the import log. Export: record type
 
 ### Backups
 
-List of backups with date and size; "Back up now", "Export", "Restore from file"; Number of Backups.
+List of backups with date and size; "Back up now", "Export", "Restore from file"; a Number of Backups row that shows the value and opens System Settings, where
+it is set (ERPNext's "Set Number of Backups"; one control, bug report 9 #4).
 
 Empty and error states: every list has an empty message with its "Add" action; a failed save shows
 the validation problems in a dialog and keeps the form contents.

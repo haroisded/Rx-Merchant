@@ -843,14 +843,12 @@ class _CostEditorState extends State<_CostEditor> {
     final l = AppLocalizations.of(context);
     return RowEditorBody(
       onDelete: widget.onDelete,
-      onDone: _description.text.trim().isEmpty
-          ? null
-          : () => widget.onDone((_description.text.trim(), _amount)),
+      onDone: () => widget.onDone((_description.text.trim(), _amount)),
       children: [
-        TextField(
+        TextFormField(
           controller: _description,
           decoration: InputDecoration(labelText: '${l.description} *'),
-          onChanged: (_) => setState(() {}),
+          validator: (v) => v!.trim().isEmpty ? l.mandatoryField : null,
         ),
         NumberField(
           label: l.amount,

@@ -27,3 +27,6 @@ I fixed bug report 8. 3 items were real (one of them a UX gap your decision sett
 Files are in .claude:
 - commits\2026-12-01_23-55-48.txt (session report)
 - reports\fixes\8-fix-report.txt
+
+# note
+already commited 

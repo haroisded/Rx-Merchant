@@ -1,0 +1,289 @@
+RX MERCHANT - SESSION REPORT
+============================
+
+Written:      2026-12-02 04:02 (+08:00)
+Branch:       main
+Based on:     39fdacc "RX MERCHANT - SESSION REPORT" (issue 15, bug report 8)
+Committed:    nothing. Every change below is in the working tree, for you to commit.
+Covers:       the request in .claude/current-user-prompt.txt: fix only
+              .claude/reports/bugs/9-bug-report.txt (AI tester run 46687564616,
+              build 39fdacc, with .claude/mobile-agent-summarize.txt section
+              27.2), after confirming that each item is really a bug; then the
+              wrap-up the CLAUDE file asks for (Flutter and Ponytail reviews,
+              Ponytail fixes, this report, the system documentation).
+
+
+1. SUGGESTED COMMIT MESSAGE
+---------------------------
+
+Fix bug report 9: text report filters, row Done gates, date errors, backups
+
+- Stock Ledger Voucher # and Serial No Ledger Serial No filters apply as
+  typed (onChanged, was onFieldSubmitted); Serial No matches part of the
+  number (StockFilters.serialNo, LIKE) and shows its text on reopen
+- Row editors gate Done on pickers only (plan 00 7.1): Item Barcode,
+  extra unit Conversion Factor, Stock Entry additional cost, Item
+  Attribute Value; typed fields refuse on tap with "Cannot save"
+- Date pickers: "Not a valid date. Use {format}." instead of "Invalid
+  format."; Dashboard and Invoices date range pickers follow System
+  Settings (systemDates builder)
+- Backups: Number of Backups is a row that opens System Settings
+  (ERPNext's "Set Number of Backups"; one control)
+- Plans 01 (Backups) and 02 (STK-R43), both copies; system documentation
+  issue 16; graphify refreshed
+- Tests: 313 -> 317
+
+
+2. RESULT IN SHORT
+------------------
+
+4 numbered items + 7 smaller issues (section 27.2 #5) checked. Real: #1,
+#2 (spec deviation), #3, #4 (inconsistency); all fixed. You chose: #2
+match plan 00 (Done on pickers only), #4 the ERPNext link. The 7 smaller
+issues: 6 not bugs, 1 (Top Items toggle near the edge at 1.15) left for
+an emulator check.
+
+  dart format (check)           134 files, 0 changed
+  flutter analyze               No issues found
+  dart fix --dry-run            Nothing to fix
+  flutter test --timeout 60s    317 of 317 pass (was 313)
+  flutter build apk --release   builds, 90.7 MB
+  Phone emulator                NOT CHECKED (see below)
+  Tablet emulator               NOT CHECKED
+
+Not done, stated plainly:
+  - No emulator check of any fix. The phone emulator booted, the old app
+    was uninstalled and the new build ran (wizard done, New Item open),
+    then the host stopped both the emulator and `flutter run` for low
+    memory before any fix was reached. They were not restarted (the
+    system asked not to without your say-so).
+  - No real device was used.
+  - The Top Items toggle at text 1.15 (27.2 #5) was not looked at.
+
+
+3. TRIAGE (CONFIRMED BEFORE FIXING)
+-----------------------------------
+
+  #   Item                                  Verdict     Evidence
+  1   Stock Ledger Voucher # can't be       BUG         report_pages.dart: Voucher #
+      cleared                                           and Serial No applied on
+                                                        onFieldSubmitted (Enter) only;
+                                                        every other filter applies as
+                                                        it changes (ERPNext too).
+                                                        Serial No also showed blank on
+                                                        reopen while still applied
+  2   Row Done greyed in some sheets,       BUG (spec)  plan 00 7.1: Done waits for
+      enabled in others                                 the row's required PICKERS and
+                                                        checks fields on tap. 4 callers
+                                                        gated on typed text (item_pages
+                                                        barcode + Conversion Factor,
+                                                        stock_entry_page cost
+                                                        Description, stock_masters_pages
+                                                        Attribute Value / Abbreviation).
+                                                        You chose: match plan 00
+  3   Impossible date says "Invalid         BUG (minor) parseDate (tryParseStrict) gives
+      format."                                          null -> Flutter's
+                                                        invalidDateFormatLabel. Sibling:
+                                                        the two showDateRangePicker
+                                                        calls never got issue 14's
+                                                        System Settings override
+                                                        (mm/dd/yyyy, Sunday first)
+  4   Number of Backups: text field vs      inconsist.  ERPNext: one Int in System
+      dropdown                                          Settings; Download Backups links
+                                                        to it (docs: "Set Number of
+                                                        Backups"). You chose: the link
+  5a  "Cannot save" covers the field's      not a bug   the Save dialog (8 #1, yours)
+      message
+  5b  Filter sheet's last field flush       not a bug   the sheet scrolls; run 9 saw
+      with the bottom                                   every field
+  5c  Gross Profit Item shows the code      not a bug   DSH-R9; ERPNext item_code; as
+                                                        Sales Analytics
+  5d  First Day of Week menu covers the     not a bug   Material DropdownMenu overlay
+      Language field
+  5e  Toggles with no help text             not a bug   ERPNext labels (C-11)
+  5f  Top Items toggle near the card edge   unchecked   emulator stopped (see 2)
+      at 1.15
+  5g  Tablet New Item keyboard after Back   not a bug   known form shift (issue 9 #5);
+                                                        low confidence, not reproduced
+
+
+4. WHAT WAS DONE
+----------------
+
+4.1 Fixes (each in the shared place its callers go through)
+  #1  lib/features/stock/ui/report_pages.dart  _FilterBar: Voucher # and
+      Serial No TextFormFields call onChanged per keystroke. Serial No
+      reads initialValue f.serialNo; the UI's exact DB lookup is deleted.
+      lib/features/stock/data/stock_reports.dart  StockFilters.serialNo;
+      serialLedgerReport adds `s.serial_no LIKE '%…%'`. serialId stays for
+      one serial's own ledger (stock_masters_pages).
+  #2  lib/features/stock/ui/item_pages.dart  _BarcodeEditor: Done always;
+      TextFormField with validator (mandatory, badBarcodeHelp),
+      onUserInteraction. _UnitEditor: Done gated on UOM only;
+      NumberField.check -> conversionFactorNotPositive.
+      lib/features/stock/ui/stock_entry_page.dart  _CostEditor: Done
+      always; Description validator (mandatory).
+      lib/features/stock/ui/stock_masters_pages.dart  _ValueEditor: Done
+      always; Value and Abbreviation validators (mandatory).
+      RowEditorBody unchanged: it validates, scrolls, shows "Cannot save".
+  #3  lib/core/widgets/date_field.dart  systemDates(formats): the picker
+      builder (was inline in DateField); its MaterialLocalizations override
+      invalidDateFormatLabel with l.invalidDate(dateFormat).
+      lib/features/dashboard/ui/dashboard_screen.dart,
+      lib/features/invoices/ui/invoices_screen.dart  showDateRangePicker
+      builder: systemDates(formats).
+  #4  lib/features/setup/ui/data_pages.dart  Backups: the dropdown became a
+      ListTile (Number of Backups, its value, chevron) ->
+      /setup/system-settings. Unused singles.dart import removed.
+  l10n lib/l10n/app_en.arb  + invalidDate ("Not a valid date. Use
+      {format}."), + conversionFactorNotPositive; 647 messages (was 645);
+      generated files regenerated.
+
+4.2 Tests (313 -> 317)
+  New  test/features/stock/ui/stock_ui_test.dart
+         - a cleared Voucher # shows every entry again
+         - an extra unit with Conversion Factor 0 is refused on Done
+       test/features/stock/data/stock_db_test.dart
+         - the Serial No Ledger filter matches part of a serial
+       test/core/widgets/date_field_test.dart
+         - an impossible typed date says it is not a valid date
+  Each was run against the old code first and failed there for the
+  reason it checks (BANANA not found; no factor message; no date message;
+  the serial test does not compile without StockFilters.serialNo).
+
+4.3 Documents
+  .claude/erpnext-planner/Plans/01-setup.md  Backups: the Number of
+    Backups row opens System Settings
+  .claude/erpnext-planner/Plans/02-stock.md  STK-R43: filters apply as
+    they change; typed ones match part of the number
+  Both copied over B:\Development-Projects\erpnext-planner\Plans\
+    (identical afterwards)
+  .claude/erpnext-planner/system-documentation.md  issue 16 (section 7)
+  graphify-out/  "graphify update .": 2,681 nodes, 4,378 edges, 122
+    communities; backup in graphify-out/2026-12-02/
+
+
+5. CODE REVIEW RESULTS
+----------------------
+
+5.1 Ponytail review (ponytail-review skill, on the diff)
+  stock_reports.dart: shrink - the empty-text guard on serialNo was
+  redundant ('%%' matches every row; the UI nulls blank). Applied.
+  net -1.
+
+5.2 Flutter review
+  flutter analyze: no issues. dart fix --dry-run: nothing. dart format:
+  0 changed. Read of the diff: no findings. Checked:
+   - a Barcode Type change re-validates the code (onUserInteraction plus
+     the setState rebuild);
+   - the text filters keep their state when the phone sheet rebuilds;
+     initialValue now always matches the filter, so a re-created field
+     (the Batch field appearing before it) shows the right text;
+   - Backups still uses the database (Back up now).
+  Left as is, with the reason:
+   - Cost Description and Attribute Value/Abbreviation validate on Done
+     only (no autovalidate), like the app's other mandatory text fields.
+   - Voucher # runs one query per keystroke: one store's ledger.
+
+
+6. VERIFICATION EVIDENCE
+------------------------
+
+All run on 2026-12-02, after the last code change.
+
+  $ dart format --output=none --set-exit-if-changed lib test
+  Formatted 134 files (0 changed)
+  $ flutter analyze
+  No issues found!
+  $ dart fix --dry-run
+  Nothing to fix!
+  $ flutter test --timeout 60s
+  00:27 +317: All tests passed!
+  $ flutter build apk --release
+  Built build\app\outputs\flutter-apk\app-release.apk (90.7MB)
+
+  Emulator, phone (Medium_Phone_API_36.1), CLAUDE.txt flow: cold boot,
+  app uninstalled, flutter run --no-enable-impeller. Wizard: United
+  States, "TestStore"; "Add your first item" opened New Item. Then the
+  host stopped the emulator and flutter run for low memory. No fix was
+  checked on an emulator.
+
+  Note: the first combined test run hung (a failing test hangs its file,
+  P-known); a leftover flutter_tester then locked sqlite3.dll. Files were
+  run one by one, the stray process cleared, then the full suite passed.
+
+
+7. DECISIONS
+------------
+
+  Yours:
+    1. #2: every row editor gates Done on pickers only (plan 00 7.1).
+    2. #4: Backups links to System Settings (ERPNext's way).
+  Made on your behalf:
+    1. #1 also fixes Serial No (same cause), as a part-match text filter
+       like Voucher #, not an exact lookup.
+    2. #3 also fixes the two date range pickers (same missing override).
+    3. One message for both a wrong format and an impossible date: the
+       Flutter picker cannot tell them apart.
+    4. No clear (X) button on text filters: deleting the text now works.
+
+
+8. KNOWN PROBLEMS AND OPEN ITEMS
+--------------------------------
+
+  1. Emulator checks for issue 16 not run (host low memory). To do, phone
+     then tablet: Stock Entry -> its Stock Ledger -> delete Voucher #,
+     Back -> other entries show; Serial No partial; extra unit factor 0 /
+     cost blank / attribute blank / bad barcode -> "Cannot save"; typed
+     2026-02-31 -> new message; Dashboard and Invoices range pickers in
+     the store's format; Backups row opens System Settings; Top Items
+     toggle at 1.15.
+  2. No real device has been tested.
+  3. Before rerunning the testers, update AGENT_BRIEF.md: row Done is
+     the same in every sheet (enabled once pickers are set; refused on
+     tap); text filters apply as typed; Backups links to System Settings;
+     add 27.2 #5 rulings to do-not-report.
+  4. The negative-bar path is still covered by a widget test only.
+  5. Test files still hang after a failure; run with --timeout.
+
+
+9. FILES
+--------
+
+Added
+  .claude/commits/2026-12-02_04-02-16.txt      this report
+  .claude/reports/fixes/9-fix-report.txt
+
+Modified - app
+  lib/core/widgets/date_field.dart
+  lib/features/dashboard/ui/dashboard_screen.dart
+  lib/features/invoices/ui/invoices_screen.dart
+  lib/features/setup/ui/data_pages.dart
+  lib/features/stock/data/stock_reports.dart
+  lib/features/stock/ui/item_pages.dart
+  lib/features/stock/ui/report_pages.dart
+  lib/features/stock/ui/stock_entry_page.dart
+  lib/features/stock/ui/stock_masters_pages.dart
+  lib/l10n/app_en.arb
+  lib/l10n/app_localizations.dart              generated
+  lib/l10n/app_localizations_en.dart           generated
+
+Modified - tests
+  test/core/widgets/date_field_test.dart
+  test/features/stock/data/stock_db_test.dart
+  test/features/stock/ui/stock_ui_test.dart
+
+Modified - documents and tooling
+  .claude/erpnext-planner/Plans/01-setup.md
+  .claude/erpnext-planner/Plans/02-stock.md
+  .claude/erpnext-planner/system-documentation.md
+  graphify-out/                                rebuilt; backup in
+                                               graphify-out/2026-12-02/
+
+Outside the repository (no git)
+  B:\Development-Projects\erpnext-planner\Plans\01-setup.md
+  B:\Development-Projects\erpnext-planner\Plans\02-stock.md
+
+Changed by you, not by me
+  .claude/current-user-prompt.txt, .claude/mobile-agent-summarize.txt,
+  .claude/reports/bugs/9-bug-report.txt (untracked)

@@ -5,11 +5,11 @@ import 'dart:typed_data';
 import 'package:csv/csv.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../core/db/providers.dart';
-import '../../../core/db/singles.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/backup.dart';
@@ -450,16 +450,14 @@ class _BackupsPageState extends ConsumerState<BackupsPage> {
           ],
         ),
         const SizedBox(height: AppSpacing.md),
-        DropdownMenu<int>(
-          label: Text(l.numberOfBackups),
-          expandedInsets: EdgeInsets.zero,
-          initialSelection: keep,
-          onSelected: (n) =>
-              db.writeSingle(SystemSettings.doctype, {'number_of_backups': n}),
-          dropdownMenuEntries: [
-            for (var n = 1; n <= (keep > 20 ? keep : 20); n++)
-              DropdownMenuEntry(value: n, label: '$n'),
-          ],
+        // One control, in System Settings; this row links to it, as
+        // ERPNext's "Set Number of Backups" does (bug report 9 #4).
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l.numberOfBackups),
+          subtitle: Text('$keep'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.go('/setup/system-settings'),
         ),
         SectionHeading(l.backups),
         if (backups.isEmpty) Text(l.noBackups),
