@@ -20,6 +20,16 @@ String toCsv(
   List<List<Object?>> preamble = const [],
 ]) => csv.encode([...preamble, columns, ...rows]);
 
+/// The export of [t]: raw values, but [ReportTable.exportAsShown] columns
+/// as [ReportTable.cell] shows them.
+String reportCsv(ReportTable t) => toCsv(t.columns, [
+  for (final r in t.rows)
+    [
+      for (final (c, v) in r.take(t.columns.length).indexed)
+        t.exportAsShown.contains(c) ? t.cell?.call(c, v) ?? '$v' : v,
+    ],
+], t.exportPreamble);
+
 const double _rowHeight = 48;
 const double _minWidth = 72;
 
@@ -32,7 +42,9 @@ const double _minWidth = 72;
 /// put while the others scroll sideways. Each column is as wide as its
 /// widest text and rows grow with the text size (bug report 6 #1). Columns
 /// whose values are all numbers are right-aligned. [cell] gives the text
-/// shown for a value (the export keeps the raw value). Needs a bounded
+/// shown for a value; the export keeps the raw value, except in the
+/// [exportAsShown] columns, whose stored values are written in the app's
+/// words (P-23). Needs a bounded
 /// height, e.g. the body of a Scaffold.
 class ReportTable extends StatefulWidget {
   const ReportTable({
@@ -46,6 +58,7 @@ class ReportTable extends StatefulWidget {
     this.onRowTap,
     this.emptyText,
     this.exportPreamble = const [],
+    this.exportAsShown = const {},
   });
 
   final List<String> columns;
@@ -63,6 +76,9 @@ class ReportTable extends StatefulWidget {
 
   /// Lines written above the header of the export, such as the filters.
   final List<List<Object?>> exportPreamble;
+
+  /// Columns exported as [cell] shows them, such as a stored status.
+  final Set<int> exportAsShown;
 
   @override
   State<ReportTable> createState() => _ReportTableState();
@@ -95,18 +111,11 @@ class _ReportTableState extends State<ReportTable> {
     super.dispose();
   }
 
-  List<Object?> _shown(List<Object?> row) =>
-      row.take(widget.columns.length).toList();
-
   // Writes the CSV to the cache folder and hands it to Android's share sheet.
   Future<void> _export() async {
     final directory = await getTemporaryDirectory();
     final file = File('${directory.path}/${widget.exportName}.csv');
-    await file.writeAsString(
-      toCsv(widget.columns, [
-        for (final r in widget.rows) _shown(r),
-      ], widget.exportPreamble),
-    );
+    await file.writeAsString(reportCsv(widget));
     await SharePlus.instance.share(
       ShareParams(files: [XFile(file.path, mimeType: 'text/csv')]),
     );

@@ -8,6 +8,7 @@ import 'package:rx_merchant/core/db/app_database.dart';
 import 'package:rx_merchant/core/db/providers.dart';
 import 'package:rx_merchant/core/db/singles.dart';
 import 'package:rx_merchant/core/numbers/format.dart' show toStorage;
+import 'package:rx_merchant/core/widgets/status_colors.dart';
 import 'package:rx_merchant/features/dashboard/ui/dashboard_charts.dart'
     show BarsChart, ChartCard, axisStep;
 import 'package:rx_merchant/features/dashboard/ui/dashboard_screen.dart';
@@ -344,9 +345,61 @@ void main() {
       home: salesReportPage('gross-profit', const {})!,
     );
     expect(find.text('Average Selling Rate'), findsOneWidget);
-    expect(find.text('Check'), findsOneWidget);
+    expect(find.text('Cost Warning'), findsOneWidget);
     // 50 sold at a cost of 20: 60.0%, in the row and the totals row.
     expect(find.text('60.0%'), findsNWidgets(2));
+  });
+
+  testWidgets('P-22 a Sales Analytics line keeps its colour when another '
+      'is dropped', (tester) async {
+    final db = await pumpDashboard(
+      tester,
+      width: 1280,
+      home: salesReportPage('sales-analytics', const {})!,
+    );
+    await tester.runAsync(() async {
+      final tape = await newItem(db, 'TAPE');
+      await move(db, receipt, tape, 5, rate: 10);
+      await db.submitSale(await paid(db, await cart(db, [(tape, 1, 30)])));
+    });
+    await settle(tester);
+    Color? dot(String name) => tester
+        .widget<Icon>(
+          find.descendant(
+            of: find.ancestor(of: find.text(name), matching: find.byType(Row)),
+            matching: find.byType(Icon),
+          ),
+        )
+        .color;
+    // TAPE is picked after SOAP, so it takes the second colour, and keeps it
+    // when SOAP is dropped.
+    await tester.tap(find.text('TAPE').first);
+    await settle(tester);
+    final second = chartColors(tester.element(find.byType(Scaffold).first))[1];
+    expect(dot('TAPE'), second);
+    await tester.tap(find.text('● SOAP'));
+    await settle(tester);
+    expect(dot('TAPE'), second);
+  });
+
+  testWidgets('P-21 Gross Profit explains the Cost Warning only when a row '
+      'has one', (tester) async {
+    const note =
+        'Rows with a cost warning have no buying rate or unit cost, so '
+        'their gross profit is too high.';
+    final db = await pumpDashboard(
+      tester,
+      width: 1280,
+      home: salesReportPage('gross-profit', const {})!,
+    );
+    expect(find.text(note), findsNothing);
+    await tester.runAsync(() async {
+      final free = await newItem(db, 'FREE', allowNegative: true);
+      await db.submitSale(await paid(db, await cart(db, [(free, 1, 10)])));
+    });
+    await settle(tester);
+    expect(find.text(note), findsOneWidget);
+    expect(find.text('No buying rate or unit cost.'), findsOneWidget);
   });
 
   // Bug report 11 #1 (kenji 28, lucia 34): a report left open behind another

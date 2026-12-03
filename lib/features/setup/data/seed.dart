@@ -37,18 +37,18 @@ extension SetupSeed on AppDatabase {
     await into(currency).insert(currencyOf.toCurrency());
 
     final allWarehouses = await into(warehouse).insert(
-      WarehouseCompanion.insert(
-        name: 'All Warehouses',
-        isGroup: const Value(1),
-      ),
+      WarehouseCompanion.insert(name: 'All Locations', isGroup: const Value(1)),
     );
     await into(warehouse).insert(
-      WarehouseCompanion.insert(name: 'Stores', parentId: Value(allWarehouses)),
+      WarehouseCompanion.insert(
+        name: 'Main Store',
+        parentId: Value(allWarehouses),
+      ),
     );
 
     final allGroups = await into(itemGroup).insert(
       ItemGroupCompanion.insert(
-        name: 'All Item Groups',
+        name: 'All Categories',
         isGroup: const Value(1),
       ),
     );
@@ -68,7 +68,7 @@ extension SetupSeed on AppDatabase {
     }
 
     await into(priceList)
-        .insert(PriceListCompanion.insert(name: 'Standard Selling'));
+        .insert(PriceListCompanion.insert(name: 'Standard Prices'));
 
     for (final (name, type) in const [
       ('Cash', 'Cash'),
@@ -101,11 +101,11 @@ extension SetupSeed on AppDatabase {
     await writeSingle(StockSettings.doctype, {
       'item_group': 'Products',
       'stock_uom': 'Nos',
-      'default_warehouse': 'Stores',
+      'default_warehouse': 'Main Store',
       'valuation_method': 'FIFO',
     });
     await writeSingle(SellingSettings.doctype, {
-      'selling_price_list': 'Standard Selling',
+      'selling_price_list': 'Standard Prices',
     });
     await writeSingle(StoreProfile.doctype, {
       'store_name': storeName,

@@ -54,7 +54,7 @@ Future<AppDatabase> pumpPos(
     await db.saveItemPrice(
       ItemPriceCompanion.insert(
         itemId: soap,
-        priceListId: await idOf(db, 'price_list', 'Standard Selling'),
+        priceListId: await idOf(db, 'price_list', 'Standard Prices'),
         priceListRate: 25,
       ),
     );

@@ -83,7 +83,7 @@ void main() {
         await db.saveItemPrice(
           ItemPriceCompanion.insert(
             itemId: tea,
-            priceListId: await idOf(db, 'price_list', 'Standard Selling'),
+            priceListId: await idOf(db, 'price_list', 'Standard Prices'),
             priceListRate: 10,
           ),
         );
@@ -387,7 +387,7 @@ void main() {
         )..where((u) => u.name.equals('Nos'))).getSingle();
         final stores = await (db.select(
           db.warehouse,
-        )..where((w) => w.name.equals('Stores'))).getSingle();
+        )..where((w) => w.name.equals('Main Store'))).getSingle();
         final id = await db
             .into(db.item)
             .insert(

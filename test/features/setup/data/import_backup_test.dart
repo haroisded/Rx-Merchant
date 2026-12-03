@@ -102,7 +102,7 @@ void main() {
       await db.runImport(ImportRecordType.itemPrice, ImportType.insert, [
         {
           Col.itemCode: 'PEN',
-          Col.priceList: 'Standard Selling',
+          Col.priceList: 'Standard Prices',
           Col.uom: 'Box',
           Col.rate: '120',
         },
@@ -110,7 +110,7 @@ void main() {
       await db.runImport(ImportRecordType.itemPrice, ImportType.update, [
         {
           Col.itemCode: 'PEN',
-          Col.priceList: 'Standard Selling',
+          Col.priceList: 'Standard Prices',
           Col.uom: 'Box',
           Col.rate: '125',
         },
@@ -234,6 +234,49 @@ void main() {
         expect(listBackups(backups), hasLength(1));
       },
     );
+
+    test('P-23 a version 1 backup opens with the new seeded names; a name '
+        'already taken and a record the owner renamed stay', () async {
+      final source = await (await seeded()).takeBackup(dir: dir);
+      // As version 1 seeded it, with the owner's own "All Categories" and
+      // the price list already renamed by the owner.
+      sqlite3.open(source.path)
+        ..execute('''
+          UPDATE warehouse SET name = 'All Warehouses' WHERE name = 'All Locations';
+          UPDATE warehouse SET name = 'Stores' WHERE name = 'Main Store';
+          UPDATE singles SET value = 'Stores' WHERE field = 'default_warehouse';
+          UPDATE item_group SET name = 'All Item Groups' WHERE name = 'All Categories';
+          INSERT INTO item_group (name) VALUES ('All Categories');
+          UPDATE price_list SET name = 'Retail' WHERE name = 'Standard Prices';
+          UPDATE singles SET value = 'Retail' WHERE field = 'selling_price_list';
+        ''')
+        ..userVersion = 1
+        ..close();
+      final target = '${dir.path}/restored.sqlite';
+      final fresh = AppDatabase(NativeDatabase.memory());
+      addTearDown(fresh.close);
+      await restoreDatabase(fresh, source.path, target: target);
+
+      final db = AppDatabase(NativeDatabase(File(target)));
+      addTearDown(db.close);
+      Future<List<String>> names(String table) async => [
+        for (final r
+            in await db
+                .customSelect('SELECT name FROM $table ORDER BY id')
+                .get())
+          r.read<String>('name'),
+      ];
+      expect(await names('warehouse'), ['All Locations', 'Main Store']);
+      expect((await names('item_group')).first, 'All Item Groups');
+      expect(await names('item_group'), contains('All Categories'));
+      expect(await names('price_list'), ['Retail']);
+      final stock = StockSettings(await db.readSingle(StockSettings.doctype));
+      expect(stock.defaultWarehouse, 'Main Store');
+      final selling = SellingSettings(
+        await db.readSingle(SellingSettings.doctype),
+      );
+      expect(selling.sellingPriceList, 'Retail');
+    });
 
     test('number_of_backups below 1 still keeps the newest', () async {
       final db = await seeded();

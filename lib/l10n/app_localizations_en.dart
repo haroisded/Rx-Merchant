@@ -1967,10 +1967,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get averageSellingRate => 'Average Selling Rate';
 
   @override
-  String get check => 'Check';
+  String get check => 'Cost Warning';
 
   @override
   String get costMissing => 'No buying rate or unit cost.';
+
+  @override
+  String get costWarningNote =>
+      'Rows with a cost warning have no buying rate or unit cost, so their gross profit is too high.';
 
   @override
   String get netAmount => 'Net Amount';

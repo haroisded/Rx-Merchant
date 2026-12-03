@@ -213,6 +213,14 @@ class _ReportPageState extends ConsumerState<ReportPage> {
               ),
             ),
             cell: (c, v) => _format(l, formats, columns[c].$2, v),
+            // Stored values export in the app's words (P-23).
+            exportAsShown: {
+              for (final (c, (_, kind)) in columns.indexed)
+                if (kind == _Col.docType ||
+                    kind == _Col.inOut ||
+                    kind == _Col.status)
+                  c,
+            },
             totals: _totals(columns, rows),
             onRowTap:
                 report == StockReport.stockLedger ||

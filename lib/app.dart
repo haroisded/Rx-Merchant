@@ -23,49 +23,57 @@ class _Tokens {
     required this.error,
     required this.success,
     required this.warning,
-    required this.chart2,
-    required this.chart3,
     required this.tints,
+    required this.chart,
   });
 
   final Brightness brightness;
   final Color grouped, cell, cell2, label, label2, separator;
   final Color accent;
 
-  /// Text and icons on a filled accent, error or chart colour.
+  /// Text and icons on a filled accent or error colour.
   final Color onFill;
 
   /// The other appearance's accent, on the inverse surface (snack bars).
   final Color inverseAccent;
   final Color error, success, warning;
-
-  /// Chart hues that carry no status.
-  final Color chart2, chart3;
   final _Tints tints;
+
+  /// Chart series, in fixed order (P-22): no accent and no status hue.
+  final List<Color> chart;
 }
 
 /// Container tints; the label colour is drawn on them.
-typedef _Tints = ({
-  Color accent,
-  Color error,
-  Color success,
-  Color warning,
-  Color chart3,
-});
+typedef _Tints = ({Color accent, Color error, Color success, Color warning});
 
 const _lightTints = (
   accent: Color(0xFFE3ECFB),
   error: Color(0xFFFDE7E7),
   success: Color(0xFFE1F3E8),
   warning: Color(0xFFFDF0DC),
-  chart3: Color(0xFFF1E6F7),
 );
+// Checked with the dataviz palette validator on the card colour; the
+// high-contrast themes share the card colours, so they share these too.
+const _lightChart = [
+  Color(0xFF00897B), // teal
+  Color(0xFF6A4CE2), // violet
+  Color(0xFF857C00), // olive
+  Color(0xFFC93C7E), // magenta
+  Color(0xFF0083A8), // cyan
+];
+const _darkChart = [
+  Color(0xFF26A69A),
+  Color(0xFF9887EF),
+  Color(0xFFA39A1C),
+  Color(0xFFE2649C),
+  Color(0xFF38A8CF),
+];
+
 const _darkTints = (
   accent: Color(0xFF1B2E4F),
   error: Color(0xFF4A1C1C),
   success: Color(0xFF173A27),
   warning: Color(0xFF3D2C0F),
-  chart3: Color(0xFF3A2547),
 );
 
 /// The app's four themes: light and dark, each with an increased-contrast
@@ -87,9 +95,8 @@ abstract final class AppTheme {
       error: Color(0xFFC62828),
       success: Color(0xFF1B7A4B),
       warning: Color(0xFF9A5B00),
-      chart2: Color(0xFF5856D6),
-      chart3: Color(0xFF8944AB),
       tints: _lightTints,
+      chart: _lightChart,
     ),
   );
 
@@ -109,9 +116,8 @@ abstract final class AppTheme {
       error: Color(0xFFFF6B6B),
       success: Color(0xFF4CD08A),
       warning: Color(0xFFFFB340),
-      chart2: Color(0xFF8E8CFF),
-      chart3: Color(0xFFD18CF0),
       tints: _darkTints,
+      chart: _darkChart,
     ),
   );
 
@@ -130,9 +136,8 @@ abstract final class AppTheme {
       error: Color(0xFF8E1B1B),
       success: Color(0xFF0E5A35),
       warning: Color(0xFF6B3F00),
-      chart2: Color(0xFF3634A3),
-      chart3: Color(0xFF5E2A78),
       tints: _lightTints,
+      chart: _lightChart,
     ),
   );
 
@@ -151,9 +156,8 @@ abstract final class AppTheme {
       error: Color(0xFFFFA3A3),
       success: Color(0xFF8BE3B4),
       warning: Color(0xFFFFD08A),
-      chart2: Color(0xFFB8B7FF),
-      chart3: Color(0xFFE6BDF7),
       tints: _darkTints,
+      chart: _darkChart,
     ),
   );
 
@@ -169,11 +173,12 @@ abstract final class AppTheme {
       // The selection tint: chips, segmented buttons, the chosen payment.
       secondaryContainer: t.tints.accent,
       onSecondaryContainer: t.label,
-      secondary: t.chart2,
-      onSecondary: t.onFill,
-      tertiary: t.chart3,
-      onTertiary: t.onFill,
-      tertiaryContainer: t.tints.chart3,
+      // Unused: chart hues are chartColors (P-22); neutral so no stray hue.
+      secondary: t.label2,
+      onSecondary: t.cell,
+      tertiary: t.label2,
+      onTertiary: t.cell,
+      tertiaryContainer: t.cell2,
       onTertiaryContainer: t.label,
       error: t.error,
       onError: t.onFill,
@@ -200,22 +205,41 @@ abstract final class AppTheme {
       inversePrimary: t.inverseAccent,
       surfaceTint: clear,
     );
+    final locked = WidgetStateTextStyle.resolveWith(
+      (s) => s.contains(WidgetState.disabled)
+          ? TextStyle(color: t.label2)
+          : const TextStyle(),
+    );
     final theme = ThemeData(
       colorScheme: scheme,
+      // A locked switch row's text (ListTile), readable (P-21).
+      disabledColor: t.label2,
       extensions: [
         StatusColors(
           success: t.success,
           warning: t.warning,
           successContainer: t.tints.success,
           warningContainer: t.tints.warning,
+          chart: t.chart,
         ),
       ],
       // Form fields are outlined everywhere (section 7.1, "Form view").
       // An error wraps instead of ending in "…" on a narrow phone.
-      inputDecorationTheme: const InputDecorationTheme(
-        border: OutlineInputBorder(),
+      // A locked (disabled) field reads in label 2, not Material's 38%
+      // (P-21); its value is set by each field, as TextField's disabled
+      // text colour has no theme.
+      inputDecorationTheme: InputDecorationTheme(
+        border: const OutlineInputBorder(),
+        disabledBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: t.separator),
+        ),
         errorMaxLines: 3,
+        labelStyle: locked,
+        floatingLabelStyle: locked,
+        helperStyle: locked,
+        hintStyle: locked,
       ),
+      dropdownMenuTheme: DropdownMenuThemeData(disabledColor: t.label2),
     );
     // textTheme has colours but no sizes until Theme.of merges in the
     // typography's sizes; the same merge is done here.

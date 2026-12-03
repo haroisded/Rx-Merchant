@@ -148,6 +148,8 @@ class _SinglesFormState extends ConsumerState<SinglesForm> {
       FieldKind.info => TextFormField(
         initialValue: value,
         enabled: false,
+        // Readable grey, not Material's 38% (P-21).
+        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
         decoration: InputDecoration(labelText: label),
       ),
       FieldKind.check => SwitchListTile(

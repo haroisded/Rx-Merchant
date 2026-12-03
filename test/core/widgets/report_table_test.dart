@@ -43,6 +43,27 @@ void main() {
       );
     });
 
+    test('P-23 a stored value exports in the app words, numbers stay '
+        'raw, and carried values are left out', () {
+      final table = ReportTable(
+        columns: const ['Type', 'In or Out', 'Qty'],
+        rows: const [
+          ['Stock Entry', 1, 2.5, 'carried'],
+        ],
+        exportName: 'x',
+        cell: (c, v) => switch ((c, v)) {
+          (0, 'Stock Entry') => 'Stock Movement',
+          (1, 1) => 'In',
+          _ => 'shown $v',
+        },
+        exportAsShown: const {0, 1},
+      );
+      expect(
+        reportCsv(table).split(RegExp(r'\r?\n')).where((l) => l.isNotEmpty),
+        ['Type,In or Out,Qty', 'Stock Movement,In,2.5'],
+      );
+    });
+
     test('DSH-R11 the filters are written above the header', () {
       expect(
         toCsv(
