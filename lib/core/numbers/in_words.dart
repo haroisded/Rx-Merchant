@@ -12,17 +12,15 @@ const _scales = ['', 'thousand', 'million', 'billion', 'trillion'];
 
 /// [amount] in words with the currency [code] and its [fraction] name
 /// ("Cent"), the fraction having [precision] digits. A negative amount is
-/// spelled as its size; the document shows the sign elsewhere. [indian]
-/// counts in lakh and crore, for the Number Format `#,##,###.##`
+/// spelled as its size; the document shows the sign elsewhere
 /// (05-invoices-and-receipts INV-R19).
 String moneyInWords(
   double amount, {
   required String code,
   required String fraction,
   required int precision,
-  bool indian = false,
 }) {
-  String words(int n) => _title(_words(n, indian: indian));
+  String words(int n) => _title(_words(n));
   final parts = amount.abs().toStringAsFixed(precision).split('.');
   final whole = int.parse(parts[0]);
   final cents = parts.length > 1 ? int.parse(parts[1]) : 0;
@@ -33,30 +31,20 @@ String moneyInWords(
 }
 
 /// English words for [n], as num2words writes them ("one thousand and
-/// five", "two hundred and thirty-four thousand, five hundred"); with
-/// [indian], "twelve lakh, thirty-four thousand, …".
-String _words(int n, {bool indian = false}) {
+/// five", "two hundred and thirty-four thousand, five hundred").
+String _words(int n) {
   if (n == 0) return _ones[0];
   // (count, scale), lowest first.
-  final groups = <(int, String)>[];
-  if (indian) {
-    groups
-      ..add((n % 1000, ''))
-      ..add((n ~/ 1000 % 100, 'thousand'))
-      ..add((n ~/ 100000 % 100, 'lakh'))
-      ..add((n ~/ 10000000, 'crore'));
-  } else {
-    for (var rest = n, i = 0; rest > 0; rest ~/= 1000, i++) {
-      groups.add((rest % 1000, _scales[i]));
-    }
-  }
+  final groups = <(int, String)>[
+    for (var rest = n, i = 0; rest > 0; rest ~/= 1000, i++)
+      (rest % 1000, _scales[i]),
+  ];
   final out = StringBuffer();
   for (var i = groups.length - 1; i >= 0; i--) {
     final (g, scale) = groups[i];
     if (g == 0) continue;
     if (out.isNotEmpty) out.write(i == 0 && g < 100 ? ' and ' : ', ');
-    // Crores can run past 999: "one thousand crore".
-    out.write(g < 1000 ? _below1000(g) : _words(g, indian: true));
+    out.write(_below1000(g));
     if (scale.isNotEmpty) out.write(' $scale');
   }
   return '$out';

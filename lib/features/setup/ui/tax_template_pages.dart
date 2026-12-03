@@ -49,7 +49,7 @@ String chargeTypeText(AppLocalizations l, ChargeType t) => switch (t) {
   ChargeType.onItemQuantity => l.chargeOnItemQuantity,
 };
 
-/// A typed number field that shows and reads values in the Number Format.
+/// A typed number field that shows and reads values as `#,###.##`.
 /// Left blank it reads as 0, unless it is [mandatory].
 class NumberField extends StatelessWidget {
   const NumberField({
@@ -86,7 +86,7 @@ class NumberField extends StatelessWidget {
       final l = AppLocalizations.of(context);
       if (mandatory && t!.trim().isEmpty) return l.mandatoryField;
       return switch (formats.parse(t!)) {
-        null => l.notANumber(formats.decimalMark),
+        null => l.notANumber,
         final v => check?.call(v),
       };
     },

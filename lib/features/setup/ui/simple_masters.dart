@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/app_database.dart';
 import '../../../core/db/providers.dart';
-import '../../../core/numbers/format.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../core/widgets/stored_labels.dart';
 import '../../../l10n/app_localizations.dart';
@@ -36,7 +35,6 @@ class _CurrencyPageState extends ConsumerState<CurrencyPage> {
     }
     final edit = _edit ??= current.toCompanion(false);
     final formats = ref.watch(formatsProvider);
-    void set(CurrencyCompanion c) => setState(() => _edit = c);
 
     return FormPage(
       title: l.currency,
@@ -52,30 +50,11 @@ class _CurrencyPageState extends ConsumerState<CurrencyPage> {
       children: [
         FieldGrid(
           children: [
+            // Symbol, fraction and units come from the country (D-138);
+            // only cash rounding is the owner's.
             InputDecorator(
               decoration: InputDecoration(labelText: l.currencyCode),
               child: Text(current.code ?? ''),
-            ),
-            TextFormField(
-              initialValue: edit.symbol.value,
-              decoration: InputDecoration(labelText: l.symbol),
-              onChanged: (v) => set(edit.copyWith(symbol: Value(v.trim()))),
-            ),
-            TextFormField(
-              initialValue: edit.fraction.value,
-              decoration: InputDecoration(labelText: l.fraction),
-              onSaved: (v) =>
-                  _edit = _edit!.copyWith(fraction: Value(v!.trim())),
-            ),
-            TextFormField(
-              initialValue: '${edit.fractionUnits.value}',
-              decoration: InputDecoration(labelText: l.fractionUnits),
-              keyboardType: TextInputType.number,
-              validator: (v) =>
-                  int.tryParse(v!.trim()) == null ? l.notAWholeNumber : null,
-              onSaved: (v) => _edit = _edit!.copyWith(
-                fractionUnits: Value(int.parse(v!.trim())),
-              ),
             ),
             TextFormField(
               initialValue: formats.number(
@@ -87,18 +66,10 @@ class _CurrencyPageState extends ConsumerState<CurrencyPage> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              validator: (v) => formats.parse(v!) == null
-                  ? l.notANumber(formats.decimalMark)
-                  : null,
+              validator: (v) => formats.parse(v!) == null ? l.notANumber : null,
               onSaved: (v) => _edit = _edit!.copyWith(
                 smallestCurrencyFractionValue: Value(formats.parse(v!)!),
               ),
-            ),
-            SwitchListTile(
-              title: Text(l.symbolOnRight),
-              value: edit.symbolOnRight.value == 1,
-              onChanged: (on) =>
-                  set(edit.copyWith(symbolOnRight: Value(on ? 1 : 0))),
             ),
           ],
         ),
@@ -106,17 +77,8 @@ class _CurrencyPageState extends ConsumerState<CurrencyPage> {
         Card.filled(
           child: ListTile(
             title: Text(l.preview),
-            // Shows how amounts print with the symbol as edited.
-            subtitle: Text(
-              formatCurrency(
-                1234.5,
-                numberFormat: formats.system.numberFormat,
-                precision: formats.system.currencyPrecision,
-                symbol: edit.symbol.value,
-                symbolOnRight: edit.symbolOnRight.value == 1,
-                hideSymbol: formats.defaults.hideCurrencySymbol,
-              ),
-            ),
+            // Shows how amounts print.
+            subtitle: Text(formats.money(1234.5)),
           ),
         ),
       ],

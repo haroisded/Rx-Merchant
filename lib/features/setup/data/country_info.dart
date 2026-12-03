@@ -6,7 +6,8 @@ import 'package:drift/drift.dart' show Value;
 import '../../../core/db/app_database.dart';
 
 /// One entry of the bundled `assets/country_info.json`: reference data the
-/// wizard reads, kept out of the database (01-setup, section 2 "Country").
+/// wizard and Store Profile read, kept out of the database (01-setup,
+/// section 2 "Country").
 class CountryInfo {
   CountryInfo.fromJson(Map<String, dynamic> j)
     : name = j['name'] as String,
@@ -17,9 +18,7 @@ class CountryInfo {
       fraction = j['fraction'] as String?,
       fractionUnits = j['fraction_units'] as int,
       smallestFraction = (j['smallest_currency_fraction_value'] as num)
-          .toDouble(),
-      dateFormat = j['date_format'] as String,
-      numberFormat = j['number_format'] as String;
+          .toDouble();
 
   final String name;
   final String code;
@@ -31,8 +30,9 @@ class CountryInfo {
   final String? fraction;
   final int fractionUnits;
   final double smallestFraction;
-  final String dateFormat;
-  final String numberFormat;
+
+  /// "PHP · Philippine Peso", as the wizard and the settings pages show it.
+  String get currencyLabel => '$currency · $currencyName';
 
   /// The Currency record of this country's currency (SET-R3).
   CurrencyCompanion toCurrency() => CurrencyCompanion.insert(
@@ -42,21 +42,17 @@ class CountryInfo {
     smallestCurrencyFractionValue: Value(smallestFraction),
     symbol: Value(symbol),
   );
-
-  /// Decimals the currency needs: none for the yen, three for the dinar.
-  int get currencyPrecision => switch (fractionUnits) {
-    0 || 1 => 0,
-    1000 => 3,
-    _ => 2,
-  };
 }
 
-/// Decoded here, not with `rootBundle.loadString`, which hands files over
-/// 50 KB to a background isolate for 57 KB of text.
+/// The Philippines and the United States only (D-138). Both currencies have
+/// two decimals, so Money Decimals is fixed at 2 (`SystemSettings`).
+///
+/// Not cached by the bundle: `countryInfoProvider` keeps the list, and a
+/// cached load would outlive the widget test that started it.
 Future<List<CountryInfo>> loadCountryInfo() async {
-  final bytes = await rootBundle.load('assets/country_info.json');
-  final text = utf8.decode(
-    bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
+  final text = await rootBundle.loadString(
+    'assets/country_info.json',
+    cache: false,
   );
   return [
     for (final j in jsonDecode(text) as List)

@@ -4,8 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/providers.dart';
 import '../../../core/db/singles.dart';
-import '../../../core/numbers/format.dart';
-import '../../../core/widgets/link_field.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../core/widgets/window_size.dart';
 import '../../../l10n/app_localizations.dart';
@@ -31,7 +29,6 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
   var _step = 0;
   var _language = languageCodes.first;
   CountryInfo? _country;
-  CountryInfo? _currencyOf;
   final _storeName = TextEditingController();
   final _abbr = TextEditingController();
   var _abbrEdited = false;
@@ -45,16 +42,10 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
   }
 
   bool get _canGoOn => switch (_step) {
-    1 => _country != null && _currencyOf != null,
+    1 => _country != null,
     2 => _storeName.text.trim().isNotEmpty,
     _ => true,
   };
-
-  void _pickCountry(CountryInfo? c) => setState(() {
-    _country = c;
-    // The currency follows the country until changed (01-setup, section 5).
-    _currencyOf = c?.currency == null ? null : c;
-  });
 
   /// Restores a backup instead of setting up. With setup complete in the
   /// restored data, the router leaves the wizard by itself.
@@ -81,7 +72,6 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
           .completeSetup(
             language: _language,
             country: _country!,
-            currencyOf: _currencyOf!,
             storeName: _storeName.text.trim(),
             abbr: _abbr.text.trim(),
           ),
@@ -93,16 +83,17 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final countries = ref.watch(countryInfoProvider);
-    // Preselects the device's country once the list is read.
+    // Preselects the device's country once the list is read: the
+    // Philippines or the United States, else the United States (D-138).
     if (countries.value case final list? when _country == null) {
       final code =
           WidgetsBinding.instance.platformDispatcher.locale.countryCode;
-      final here = list
-          .where((c) => c.code == code && c.currency != null)
-          .firstOrNull;
-      if (here != null) {
-        WidgetsBinding.instance.addPostFrameCallback((_) => _pickCountry(here));
-      }
+      final here =
+          list.where((c) => c.code == code).firstOrNull ??
+          list.firstWhere((c) => c.code == 'US');
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => setState(() => _country = here),
+      );
     }
 
     final step = switch (_step) {
@@ -209,59 +200,28 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
 
   Widget _regionStep(AppLocalizations l, List<CountryInfo> countries) {
     final country = _country;
-    final currencies = {for (final c in countries) ?c.currency: c};
-    final now = DateTime.now();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(l.wizardRegion, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: AppSpacing.md),
-        LinkField<CountryInfo>(
-          label: l.country,
-          mandatory: true,
-          value: country,
-          labelOf: (c) => c.name,
-          search: (q) async => countries.where(
-            (c) => c.name.toLowerCase().contains(q.toLowerCase()),
-          ),
-          onChanged: _pickCountry,
+        // Two countries (D-138): a plain dropdown, no search (D-20).
+        DropdownMenu<CountryInfo>(
+          label: Text('${l.country} *'),
+          initialSelection: country,
+          expandedInsets: EdgeInsets.zero,
+          onSelected: (c) => setState(() => _country = c),
+          dropdownMenuEntries: [
+            for (final c in countries)
+              DropdownMenuEntry(value: c, label: c.name),
+          ],
         ),
-        const SizedBox(height: AppSpacing.md),
-        LinkField<CountryInfo>(
-          label: l.currency,
-          mandatory: true,
-          value: _currencyOf,
-          labelOf: (c) => '${c.currency} · ${c.currencyName ?? ''}',
-          // Codes that start with the query first ("BR" -> BRL), then by code.
-          search: (q) async {
-            final s = q.toLowerCase();
-            int rank(CountryInfo c) =>
-                c.currency!.toLowerCase().startsWith(s) ? 0 : 1;
-            return currencies.values
-                .where(
-                  (c) => '${c.currency} ${c.currencyName}'
-                      .toLowerCase()
-                      .contains(s),
-                )
-                .toList()
-              ..sort(
-                (a, b) => '${rank(a)}${a.currency}'.compareTo(
-                  '${rank(b)}${b.currency}',
-                ),
-              );
-          },
-          onChanged: (c) => setState(() => _currencyOf = c),
-        ),
+        // The currency is the country's; there is nothing to pick.
         if (country != null) ...[
           const SizedBox(height: AppSpacing.md),
-          Card.filled(
-            child: ListTile(
-              title: Text(l.preview),
-              subtitle: Text(
-                '${l.dateFormat}: ${formatDate(now, country.dateFormat)}\n'
-                '${l.numberFormat}: ${formatNumber(1234567.891, country.numberFormat, _currencyOf?.currencyPrecision ?? 2)}',
-              ),
-            ),
+          InputDecorator(
+            decoration: InputDecoration(labelText: l.currency),
+            child: Text(country.currencyLabel),
           ),
         ],
       ],

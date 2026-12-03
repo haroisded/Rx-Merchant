@@ -141,9 +141,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mandatoryField => 'This field is mandatory.';
 
   @override
-  String notANumber(String mark) {
-    return 'Not a number, or too large. Use \"$mark\" for decimals.';
-  }
+  String get notANumber =>
+      'Not a number, or too large. Use \".\" for decimals.';
 
   @override
   String get notAWholeNumber => 'Enter a whole number.';
@@ -195,6 +194,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setOnStoreProfile => 'Set on Store Profile.';
+
+  @override
+  String get followsCountry => 'Follows the Country.';
 
   @override
   String get fromDeviceSettings => 'From the device\'s settings.';
@@ -372,22 +374,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeZone => 'Time Zone';
 
   @override
-  String get dateFormat => 'Date Format';
-
-  @override
-  String get timeFormat => 'Time Format';
-
-  @override
-  String get numberFormat => 'Number Format';
-
-  @override
-  String get firstDayOfWeek => 'First Day of the Week';
-
-  @override
   String get floatPrecision => 'Quantity Decimals';
-
-  @override
-  String get currencyPrecision => 'Money Decimals';
 
   @override
   String get roundingMethod => 'Rounding Method';
@@ -420,20 +407,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get currencyCode => 'Currency';
 
   @override
-  String get symbol => 'Symbol';
-
-  @override
-  String get fraction => 'Fraction';
-
-  @override
-  String get fractionUnits => 'Fraction Units';
-
-  @override
   String get smallestCurrencyFractionValue =>
       'Smallest Currency Fraction Value';
-
-  @override
-  String get symbolOnRight => 'Show Currency Symbol on Right Side';
 
   @override
   String get priceNotUomDependent => 'Same Price for Every Unit';

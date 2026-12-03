@@ -214,7 +214,7 @@ class _InvoiceListState extends ConsumerState<InvoiceList> {
                           final now = DateTime.now();
                           final picked = await showDateRangePicker(
                             context: context,
-                            builder: systemDates(formats),
+                            builder: systemDates,
                             firstDate: DateTime(2000),
                             lastDate: now,
                             initialDateRange: range,

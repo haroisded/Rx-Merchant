@@ -85,8 +85,9 @@ flutter:
   # Builds AppLocalizations from lib/l10n/*.arb (see l10n.yaml).
   generate: true
 
-  # Countries with currency and formats, trimmed from Frappe's
-  # frappe/geo/country_info.json (MIT). Read by the first-run wizard.
+  # The 2 countries the app supports (Philippines, United States) with their
+  # currency, from Frappe's frappe/geo/country_info.json (MIT). Read by the
+  # first-run wizard and Store Profile.
   assets:
     - assets/country_info.json
     # Roboto (Apache 2.0, from the Flutter SDK), embedded in printed PDFs:

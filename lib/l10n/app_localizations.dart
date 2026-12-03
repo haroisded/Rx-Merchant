@@ -343,8 +343,8 @@ abstract class AppLocalizations {
   /// No description provided for @notANumber.
   ///
   /// In en, this message translates to:
-  /// **'Not a number, or too large. Use \"{mark}\" for decimals.'**
-  String notANumber(String mark);
+  /// **'Not a number, or too large. Use \".\" for decimals.'**
+  String get notANumber;
 
   /// No description provided for @notAWholeNumber.
   ///
@@ -417,6 +417,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set on Store Profile.'**
   String get setOnStoreProfile;
+
+  /// No description provided for @followsCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Follows the Country.'**
+  String get followsCountry;
 
   /// No description provided for @fromDeviceSettings.
   ///
@@ -748,41 +754,11 @@ abstract class AppLocalizations {
   /// **'Time Zone'**
   String get timeZone;
 
-  /// No description provided for @dateFormat.
-  ///
-  /// In en, this message translates to:
-  /// **'Date Format'**
-  String get dateFormat;
-
-  /// No description provided for @timeFormat.
-  ///
-  /// In en, this message translates to:
-  /// **'Time Format'**
-  String get timeFormat;
-
-  /// No description provided for @numberFormat.
-  ///
-  /// In en, this message translates to:
-  /// **'Number Format'**
-  String get numberFormat;
-
-  /// No description provided for @firstDayOfWeek.
-  ///
-  /// In en, this message translates to:
-  /// **'First Day of the Week'**
-  String get firstDayOfWeek;
-
   /// No description provided for @floatPrecision.
   ///
   /// In en, this message translates to:
   /// **'Quantity Decimals'**
   String get floatPrecision;
-
-  /// No description provided for @currencyPrecision.
-  ///
-  /// In en, this message translates to:
-  /// **'Money Decimals'**
-  String get currencyPrecision;
 
   /// No description provided for @roundingMethod.
   ///
@@ -844,35 +820,11 @@ abstract class AppLocalizations {
   /// **'Currency'**
   String get currencyCode;
 
-  /// No description provided for @symbol.
-  ///
-  /// In en, this message translates to:
-  /// **'Symbol'**
-  String get symbol;
-
-  /// No description provided for @fraction.
-  ///
-  /// In en, this message translates to:
-  /// **'Fraction'**
-  String get fraction;
-
-  /// No description provided for @fractionUnits.
-  ///
-  /// In en, this message translates to:
-  /// **'Fraction Units'**
-  String get fractionUnits;
-
   /// No description provided for @smallestCurrencyFractionValue.
   ///
   /// In en, this message translates to:
   /// **'Smallest Currency Fraction Value'**
   String get smallestCurrencyFractionValue;
-
-  /// No description provided for @symbolOnRight.
-  ///
-  /// In en, this message translates to:
-  /// **'Show Currency Symbol on Right Side'**
-  String get symbolOnRight;
 
   /// No description provided for @priceNotUomDependent.
   ///

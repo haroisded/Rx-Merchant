@@ -388,7 +388,7 @@ class _PeriodBar extends ConsumerWidget {
       final now = DateTime.now();
       final range = await showDateRangePicker(
         context: context,
-        builder: systemDates(formats),
+        builder: systemDates,
         firstDate: DateTime(2000),
         lastDate: now,
         initialDateRange: custom == null

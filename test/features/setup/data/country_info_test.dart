@@ -2,43 +2,39 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rx_merchant/features/setup/ui/settings_pages.dart'
-    show dateFormats, numberFormats;
 
 void main() {
-  test('country data: one clean symbol per currency, no footnote marks', () {
+  test('country data: the Philippines and the United States only (D-138)', () {
     final countries = (jsonDecode(
       File('assets/country_info.json').readAsStringSync(),
     ) as List).cast<Map<String, dynamic>>();
-    for (final c in countries.where((c) => c['currency'] != null)) {
-      final symbol = c['symbol'] as String?;
-      expect(symbol, isNotNull, reason: '${c['name']} has no symbol');
-      expect(symbol, isNot(contains(' or ')), reason: '${c['name']}');
-      expect('${c['fraction']}', isNot(contains('[')), reason: '${c['name']}');
-    }
-    String format(String name) =>
-        countries.firstWhere((c) => c['name'] == name)['number_format'];
-    expect(format('Spain'), '#.###,##');
-    expect(format('United States'), '#,###.##');
-    expect(format('Russian Federation'), '# ###,##');
-  });
-
-  test('country data: formats are System Settings options, dates follow the '
-      'country, every currency is named', () {
-    final countries = (jsonDecode(
-      File('assets/country_info.json').readAsStringSync(),
-    ) as List).cast<Map<String, dynamic>>();
-    for (final c in countries) {
-      expect(numberFormats, contains(c['number_format']), reason: c['name']);
-      expect(dateFormats, contains(c['date_format']), reason: c['name']);
-      if (c['currency'] != null) {
-        expect(c['currency_name'], isNotNull, reason: c['name']);
-      }
-    }
-    String date(String name) =>
-        countries.firstWhere((c) => c['name'] == name)['date_format'];
-    expect(date('Japan'), 'yyyy-mm-dd');
-    expect(date('Russian Federation'), 'dd.mm.yyyy');
-    expect(date('United States'), 'mm/dd/yyyy');
+    expect(
+      [
+        for (final c in countries)
+          (
+            c['name'],
+            c['code'],
+            c['currency'],
+            c['currency_name'],
+            c['symbol'],
+            c['fraction'],
+            c['fraction_units'],
+            c['smallest_currency_fraction_value'],
+          ),
+      ],
+      [
+        (
+          'Philippines',
+          'PH',
+          'PHP',
+          'Philippine Peso',
+          '₱',
+          'Centavo',
+          100,
+          0.01,
+        ),
+        ('United States', 'US', 'USD', 'US Dollar', r'$', 'Cent', 100, 0.01),
+      ],
+    );
   });
 }

@@ -11,12 +11,8 @@ void main() {
   group('defaults when nothing is stored', () {
     test('System Settings', () async {
       final s = SystemSettings(await db.readSingle(SystemSettings.doctype));
-      expect(s.country, isNull);
       expect(s.language, 'en');
-      expect(s.dateFormat, 'yyyy-mm-dd');
-      expect(s.timeFormat, 'HH:mm:ss');
-      expect(s.numberFormat, '#,###.##');
-      expect(s.firstDayOfWeek, 'Monday');
+      expect(s.firstDayOfWeek, 'Sunday');
       expect(s.floatPrecision, 3);
       expect(s.currencyPrecision, 2);
       expect(s.roundingMethod, "Banker's Rounding");
@@ -141,15 +137,22 @@ void main() {
 
   test('written values are read back through the typed getters', () async {
     await db.writeSingle(SystemSettings.doctype, {
-      'currency_precision': 3,
+      'float_precision': 4,
       'setup_complete': true,
-      'date_format': 'dd-mm-yyyy',
     });
     final s = SystemSettings(await db.readSingle(SystemSettings.doctype));
-    expect(s.currencyPrecision, 3);
+    expect(s.floatPrecision, 4);
     expect(s.setupComplete, isTrue);
-    expect(s.dateFormat, 'dd-mm-yyyy');
-    expect(s.floatPrecision, 3, reason: 'unwritten keys keep their default');
+    expect(s.numberOfBackups, 3, reason: 'unwritten keys keep their default');
+  });
+
+  test('locked formats ignore keys an older store saved (D-138)', () async {
+    await db.writeSingle(SystemSettings.doctype, {
+      'currency_precision': 3,
+      'first_day_of_week': 'Monday',
+    });
+    final s = SystemSettings(await db.readSingle(SystemSettings.doctype));
+    expect((s.currencyPrecision, s.firstDayOfWeek), (2, 'Sunday'));
   });
 
   test('writing a key twice keeps one row holding the last value', () async {
@@ -166,16 +169,10 @@ void main() {
   });
 
   test('the same field under two doctypes stays separate', () async {
-    await db.writeSingle(StoreProfile.doctype, {'country': 'Philippines'});
-    await db.writeSingle(SystemSettings.doctype, {'country': 'Japan'});
-    expect(
-      StoreProfile(await db.readSingle(StoreProfile.doctype)).country,
-      'Philippines',
-    );
-    expect(
-      SystemSettings(await db.readSingle(SystemSettings.doctype)).country,
-      'Japan',
-    );
+    await db.writeSingle(StoreProfile.doctype, {'language': 'fr'});
+    await db.writeSingle(SystemSettings.doctype, {'language': 'de'});
+    expect(await db.readSingle(StoreProfile.doctype), {'language': 'fr'});
+    expect(await db.readSingle(SystemSettings.doctype), {'language': 'de'});
   });
 
   test('watchSingle emits again after a write', () async {

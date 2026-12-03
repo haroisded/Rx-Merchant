@@ -52,8 +52,8 @@ PrintOptions printOptions(
   inWords: !f.defaults.disableInWords,
 );
 
-/// [inv] laid out for printing; amounts through [money] (default: the
-/// Number Format and currency symbol, INV-R20).
+/// [inv] laid out for printing; amounts through [money] (default:
+/// `#,###.##` and the currency symbol, INV-R20).
 PrintDoc layoutFor(
   Invoice inv,
   AppLocalizations l,

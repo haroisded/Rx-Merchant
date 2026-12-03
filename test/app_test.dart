@@ -7,6 +7,7 @@ import 'package:rx_merchant/app.dart';
 import 'package:rx_merchant/core/db/app_database.dart';
 import 'package:rx_merchant/core/db/providers.dart';
 import 'package:rx_merchant/core/db/singles.dart';
+import 'package:rx_merchant/features/setup/data/country_info.dart';
 
 /// Starts the app on an in-memory database in a window [width] dp wide.
 Future<void> pumpApp(
@@ -63,9 +64,11 @@ void main() {
 
         await tester.tap(find.text('Next'));
         await tester.pumpAndSettle();
-        // Region: the device's country (en_US in tests) is preselected.
-        expect(find.text('United States'), findsOneWidget);
-        expect(find.textContaining('USD'), findsOneWidget);
+        // Region: the device's country (en_US in tests) is preselected; its
+        // currency follows, with nothing to pick (D-138).
+        expect(find.text('United States'), findsWidgets);
+        expect(find.text('USD · US Dollar'), findsOneWidget);
+        expect(find.text('Preview'), findsNothing);
         await tester.tap(find.text('Next'));
         await tester.pumpAndSettle();
 
@@ -83,6 +86,34 @@ void main() {
         expect(find.byType(NavigationBar), findsOneWidget);
       },
     );
+
+    // D-138: only the Philippines and the United States; any other device
+    // country starts on the United States.
+    for (final (locale, country, currency) in const [
+      (Locale('en', 'PH'), 'Philippines', 'PHP · Philippine Peso'),
+      (Locale('ja', 'JP'), 'United States', 'USD · US Dollar'),
+    ]) {
+      testWidgets('the wizard preselects $country on a $locale device', (
+        tester,
+      ) async {
+        tester.platformDispatcher.localeTestValue = locale;
+        addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+        await pumpApp(tester, width: 400, setupComplete: false);
+        await tester.tap(find.text('Next'));
+        await tester.pumpAndSettle();
+        expect(find.text(currency), findsOneWidget);
+
+        await tester.tap(find.byType(DropdownMenu<CountryInfo>));
+        await tester.pumpAndSettle();
+        expect(
+          find.descendant(
+            of: find.byType(MenuItemButton),
+            matching: find.byType(Text),
+          ),
+          findsNWidgets(2),
+        );
+      });
+    }
 
     testWidgets('a set-up store never sees the wizard', (tester) async {
       await pumpApp(tester, width: 400);
@@ -186,6 +217,102 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Set on Store Profile.'), findsNothing);
+    });
+
+    // D-138, SET-R2: the currency follows the Country, and both lock once a
+    // document is posted.
+    testWidgets(
+      'Store Profile: the Country sets the currency until a posting',
+      (tester) async {
+        await pumpApp(tester, width: 400);
+        final db = ProviderScope.containerOf(
+          tester.element(find.byType(MaterialApp)),
+        ).read(appDatabaseProvider);
+        await tester.runAsync(
+          () => db.writeSingle(StoreProfile.doctype, {
+            'store_name': 'Rx Corner Store',
+            'country': 'Philippines',
+            'default_currency': 'PHP',
+          }),
+        );
+        await openSetup(tester);
+        await tester.tap(find.text('Store Profile'));
+        await tester.pumpAndSettle();
+        expect(find.text('PHP · Philippine Peso'), findsOneWidget);
+        expect(find.text('Follows the Country.'), findsOneWidget);
+
+        await tester.tap(find.byType(DropdownMenu<String>));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('United States').last);
+        await tester.pumpAndSettle();
+        expect(find.text('USD · US Dollar'), findsOneWidget);
+        await tester.tap(find.text('Save'));
+        await tester.pumpAndSettle();
+        expect(find.text('Saved'), findsOneWidget);
+        final store = await tester.runAsync(
+          () => db.readSingle(StoreProfile.doctype),
+        );
+        expect(
+          (StoreProfile(store!).country, StoreProfile(store).defaultCurrency),
+          ('United States', 'USD'),
+        );
+        final usd = await tester.runAsync(
+          () => (db.select(
+            db.currency,
+          )..where((c) => c.code.equals('USD'))).getSingleOrNull(),
+        );
+        expect(usd?.symbol, r'$');
+
+        await tester.runAsync(
+          () => db.customInsert(
+            'INSERT INTO stock_entry (purpose, posting_datetime, docstatus) '
+            "VALUES ('Material Receipt', '2026-11-16 10:00:00', 1)",
+            updates: {db.stockEntry},
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Locked: documents have been posted in this currency.'),
+          findsNWidgets(2),
+        );
+        expect(
+          tester
+              .widget<DropdownMenu<String>>(find.byType(DropdownMenu<String>))
+              .enabled,
+          isFalse,
+        );
+      },
+    );
+
+    // A store set up before D-138 could pick a currency apart from the
+    // Country; it keeps that currency until the Country is changed.
+    testWidgets('Store Profile keeps an older store currency on Save', (
+      tester,
+    ) async {
+      await pumpApp(tester, width: 400);
+      final db = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      ).read(appDatabaseProvider);
+      await tester.runAsync(
+        () => db.writeSingle(StoreProfile.doctype, {
+          'store_name': 'Rx Corner Store',
+          'country': 'Philippines',
+          'default_currency': 'USD',
+        }),
+      );
+      await openSetup(tester);
+      await tester.tap(find.text('Store Profile'));
+      await tester.pumpAndSettle();
+      expect(find.text('USD · US Dollar'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextFormField).first, 'Rx Store');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('Saved'), findsOneWidget);
+      final store = await tester.runAsync(
+        () => db.readSingle(StoreProfile.doctype),
+      );
+      expect(StoreProfile(store!).defaultCurrency, 'USD');
     });
 
     testWidgets('POS Settings does not save back a mode no longer offered', (

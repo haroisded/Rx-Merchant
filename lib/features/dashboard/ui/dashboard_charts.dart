@@ -136,7 +136,7 @@ TextStyle? _small(BuildContext context) =>
 /// A round value-axis step (1, 2 or 5 × 10ⁿ) giving about four intervals
 /// over [lo]..[hi]. The axis ends are set to multiples of it, so the top
 /// line is labelled and sits at or above the largest value. Never below 1:
-/// a Number Format without decimals would print a 0.5 step as "1".
+/// whole-number labels would print a 0.5 step as "1".
 double axisStep(double lo, double hi) {
   final raw = (hi - lo) / 4;
   if (raw <= 1) return 1;
@@ -144,7 +144,7 @@ double axisStep(double lo, double hi) {
   return [1, 2, 5, 10].map((m) => m * mag).firstWhere((s) => s >= raw);
 }
 
-/// A value-axis label in the Number Format. fl_chart also labels the axis
+/// A value-axis label as `#,###`. fl_chart also labels the axis
 /// ends, which crowd the regular steps; only the steps are shown. The last
 /// step stays inside the chart (bug report 8 #4: "10" reached the card's
 /// edge at text size 2.0).

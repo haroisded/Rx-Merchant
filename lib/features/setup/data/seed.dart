@@ -22,19 +22,15 @@ const _fractionalUoms = ['Kg', 'Gram', 'Litre', 'Millilitre', 'Meter'];
 
 extension SetupSeed on AppDatabase {
   /// Finishes the first-run wizard (SET-R1, SET-R3): writes every seed record
-  /// and sets `setup_complete`, all in one transaction.
-  ///
-  /// [currencyOf] is the country whose currency was chosen; it is [country]
-  /// unless the owner picked another currency.
+  /// and sets `setup_complete`, all in one transaction. The currency is
+  /// [country]'s (D-138).
   Future<void> completeSetup({
     required String language,
     required CountryInfo country,
-    required CountryInfo currencyOf,
     required String storeName,
     required String abbr,
   }) => transaction(() async {
-    final currencyCode = currencyOf.currency!;
-    await into(currency).insert(currencyOf.toCurrency());
+    await into(currency).insert(country.toCurrency());
 
     final allWarehouses = await into(warehouse).insert(
       WarehouseCompanion.insert(name: 'All Locations', isGroup: const Value(1)),
@@ -111,14 +107,10 @@ extension SetupSeed on AppDatabase {
       'store_name': storeName,
       'abbr': abbr,
       'country': country.name,
-      'default_currency': currencyCode,
+      'default_currency': country.currency,
     });
     await writeSingle(SystemSettings.doctype, {
-      'country': country.name,
       'language': language,
-      'date_format': country.dateFormat,
-      'number_format': country.numberFormat,
-      'currency_precision': currencyOf.currencyPrecision,
       'setup_complete': true,
     });
   });
