@@ -125,3 +125,50 @@ Graphify is refreshed.
 
 ( note ):
 already commited
+
+
+## 04-s4-polish-and-documents.md
+Session S4 (polish and documents) is built, and the overhaul is complete. Nothing is committed; it's in the working tree for you.
+
+Checks (all run after the last code change):
+- flutter test: 355 of 355 pass (was 349).
+- flutter analyze, dart fix, dart format: clean.
+- flutter build apk --release: builds, 91.0 MB.
+- Phone and tablet emulators, run the CLAUDE.txt way: no Flutter errors in either log.
+
+What changed:
+- Register: swipe a cart line away and "Removed {item}" offers Undo, which puts it back.
+- On a phone the item detail opens at half height. Drag the bar at the top to make it full height; tap the bar to switch between the two.
+- Haptics: a tick when an item enters the cart, a firmer one when a sale completes, a vibration on a refusal. All were seen in the emulator's vibrator log except the refusal.
+- With Android's "Remove animations" on, pages and sheets fade or appear in place instead of moving.
+- Totals, cart amounts and report number columns use tabular figures.
+- Dashboard: four figures on top (Net Sales, Invoices, Average Sale, Gross Profit). The other four are under "More", which says "Low Stock: n" when stock is low.
+- Charts have "Show as Table" / "Show as Chart" in the card; the dialog is gone.
+- Plan 00 §7 (both copies) now points to this folder and holds the token table.
+- Both reviews (Ponytail, then Flutter standards and spec) ran, and I fixed what they found:
+  - The half-height sheet's grabber didn't resize the sheet.
+  - The sheet closed when it returned to half height.
+  - The Undo message would have stayed and covered Checkout.
+
+Decisions I made for you:
+- "Low Stock: n" on the closed More row, so the alert doesn't hide.
+- The Undo message lasts the default 4 seconds.
+- Sheets also respect "Remove animations", not only pages.
+- Plan 00 §7.1 keeps a short table of the old non-Material rules (child table, number fields, field errors, report).
+
+Not done or still open:
+- P-22 (chart colours) stays open, as you decided.
+- P-23, P-21 unchanged.
+- TalkBack not switched on; no real device; the refusal vibration not triggered on the device.
+
+The session report has a table with the final state of all 23 audit findings, and a brief for the AI testers.
+
+Files are in .claude/:
+- commits/2026-12-03_21-51-50.txt — session report
+- erpnext-planner/system-documentation.md — now issue 23
+- Apple-Design-Overhaul-Plans/progress.txt — S4 done; the overhaul is complete
+
+Graphify is refreshed.
+
+( note ):
+already commited

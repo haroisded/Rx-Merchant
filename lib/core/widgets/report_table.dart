@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../l10n/app_localizations.dart';
 import 'child_table.dart';
+import 'figures.dart';
 import 'spacing.dart';
 import 'window_size.dart';
 
@@ -147,10 +148,13 @@ class _ReportTableState extends State<ReportTable> {
         .map((r) => _text(column, r[column]))
         .fold('', (a, b) => b.length > a.length ? b : a);
     final totals = widget.totals;
+    // Measured as drawn: number cells in tabular figures.
+    final numeric = _isNumeric(column);
+    TextStyle? cells(TextStyle? s) => numeric ? tabular(s) : s;
     final w = [
       width(widget.columns[column], header),
-      width(longest, null),
-      if (totals != null) width(_text(column, totals[column]), header),
+      width(longest, cells(null)),
+      if (totals != null) width(_text(column, totals[column]), cells(header)),
     ].reduce(math.max);
     return (w + 2 * AppSpacing.sm + 1).clamp(
       _minWidth,
@@ -199,7 +203,8 @@ class _ReportTableState extends State<ReportTable> {
         decoration: BoxDecoration(border: Border(bottom: divider)),
         child: Text(
           text,
-          style: style,
+          // Numbers line up digit for digit (finding 23).
+          style: numeric[column] ? tabular(style) : style,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),

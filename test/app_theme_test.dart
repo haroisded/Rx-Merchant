@@ -49,4 +49,50 @@ void main() {
       closeTo(5.99, 0.01),
     );
   });
+
+  // Hard Audit finding 18: "Remove animations" gets a fade, no movement.
+  for (final reduced in [false, true]) {
+    testWidgets('a new page ${reduced ? 'fades in' : 'moves in'} when '
+        '"Remove animations" is ${reduced ? 'on' : 'off'}', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(disableAnimations: reduced);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(builder: (_) => const Text('Next')),
+              ),
+              child: const Text('Go'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Go'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      final moving = find.ancestor(
+        of: find.text('Next'),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is SlideTransition ||
+              w is ScaleTransition ||
+              (w is Transform && !w.transform.isIdentity()),
+        ),
+      );
+      expect(moving, reduced ? findsNothing : findsWidgets);
+      expect(
+        find.ancestor(
+          of: find.text('Next'),
+          matching: find.byType(FadeTransition),
+        ),
+        findsWidgets,
+      );
+    });
+  }
 }

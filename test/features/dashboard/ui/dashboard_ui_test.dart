@@ -9,7 +9,7 @@ import 'package:rx_merchant/core/db/providers.dart';
 import 'package:rx_merchant/core/db/singles.dart';
 import 'package:rx_merchant/core/numbers/format.dart' show toStorage;
 import 'package:rx_merchant/features/dashboard/ui/dashboard_charts.dart'
-    show BarsChart, axisStep;
+    show BarsChart, ChartCard, axisStep;
 import 'package:rx_merchant/features/dashboard/ui/dashboard_screen.dart';
 import 'package:rx_merchant/features/dashboard/ui/sales_report_pages.dart';
 import 'package:rx_merchant/features/pos/data/pos_db.dart';
@@ -198,15 +198,61 @@ void main() {
   ) async {
     await pumpDashboard(tester, width: 1280, target: 200);
     final net = tester.getTopLeft(find.text('Net Sales'));
-    expect(tester.getTopLeft(find.text('Items Sold')).dy, net.dy);
-    expect(
-      tester.getTopLeft(find.text('Gross Profit').first).dy,
-      greaterThan(net.dy),
-    );
+    expect(tester.getTopLeft(find.text('Gross Profit').first).dy, net.dy);
     // DSH-A11 shape: 50 of 200 is 25.0%.
     expect(find.text('Achievement'), findsOneWidget);
     expect(find.text('25.0%'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
+  });
+
+  // Hard Audit finding 8: four figures on top, the other four under More.
+  testWidgets('four figures on top; More shows the other four', (tester) async {
+    await pumpDashboard(tester, width: 1280);
+    for (final f in ['Net Sales', 'Invoices', 'Average Sale']) {
+      expect(find.text(f), findsOneWidget);
+    }
+    expect(find.text('Items Sold'), findsNothing);
+    expect(find.text('Stock Value'), findsNothing);
+    await tester.tap(find.text('More'));
+    await settle(tester);
+    for (final f in ['Items Sold', 'Taxes', 'Refunds', 'Stock Value']) {
+      expect(find.text(f), findsWidgets);
+    }
+  });
+
+  // Hard Audit finding 19: the table was behind a tap on the title, in a
+  // dialog.
+  testWidgets('Show as Table shows the rows in the card; a row opens what '
+      'its bar opens', (tester) async {
+    final tapped = <int>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: ChartCard(
+              title: 'Top Items',
+              rows: const [('SOAP', '50.00'), ('RICE', '20.00')],
+              chart: const SizedBox(key: Key('chart')),
+              onRowTap: tapped.add,
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.byKey(const Key('chart')), findsOneWidget);
+    expect(find.text('RICE'), findsNothing);
+    await tester.tap(find.text('Show as Table'));
+    await tester.pump();
+    expect(find.byKey(const Key('chart')), findsNothing);
+    expect(find.byType(Dialog), findsNothing);
+    await tester.tap(find.text('RICE'));
+    expect(tapped, [1]);
+    await tester.tap(find.text('Show as Chart'));
+    await tester.pump();
+    expect(find.byKey(const Key('chart')), findsOneWidget);
   });
 
   test('axisStep: the axis top is a labelled step at or above the value', () {

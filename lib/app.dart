@@ -294,8 +294,53 @@ abstract final class AppTheme {
         thumbColor: bySelection(t.onFill, t.label2),
       ),
       dividerTheme: DividerThemeData(color: t.separator),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {TargetPlatform.android: _MotionAwareTransitions()},
+      ),
     );
   }
+}
+
+/// Android's default page transition, or a plain fade when "Remove
+/// animations" is on (finding 18; accessibility.md › Cognitive: "Replacing
+/// transitions in x-, y-, and z-axes with fades to avoid motion").
+class _MotionAwareTransitions extends PageTransitionsBuilder {
+  const _MotionAwareTransitions();
+
+  static const _android = PredictiveBackPageTransitionsBuilder();
+
+  @override
+  DelegatedTransitionBuilder? get delegatedTransition {
+    final android = _android.delegatedTransition;
+    if (android == null) return null;
+    return (context, animation, secondary, allowSnapshotting, child) =>
+        MediaQuery.disableAnimationsOf(context)
+        ? child
+        : android(context, animation, secondary, allowSnapshotting, child);
+  }
+
+  @override
+  Duration get transitionDuration => _android.transitionDuration;
+
+  @override
+  Duration get reverseTransitionDuration => _android.reverseTransitionDuration;
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => MediaQuery.disableAnimationsOf(context)
+      ? FadeTransition(opacity: animation, child: child)
+      : _android.buildTransitions(
+          route,
+          context,
+          animation,
+          secondaryAnimation,
+          child,
+        );
 }
 
 class App extends ConsumerWidget {

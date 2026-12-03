@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/providers.dart';
 import '../../../core/numbers/formats.dart';
+import '../../../core/widgets/figures.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../core/widgets/window_size.dart';
 import '../../../l10n/app_localizations.dart';
@@ -103,6 +104,7 @@ class TotalRow extends StatelessWidget {
     final style = strong
         ? Theme.of(context).textTheme.titleMedium
         : Theme.of(context).textTheme.bodyMedium;
+    final figures = tabular(style);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs / 2),
       // At large text the label goes above the amount, not beside it.
@@ -111,13 +113,13 @@ class TotalRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(label, style: style),
-                Text(value, style: style, textAlign: TextAlign.end),
+                Text(value, style: figures, textAlign: TextAlign.end),
               ],
             )
           : Row(
               children: [
                 Expanded(child: Text(label, style: style)),
-                Text(value, style: style),
+                Text(value, style: figures),
               ],
             ),
     );

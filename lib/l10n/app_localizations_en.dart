@@ -1710,6 +1710,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remove => 'Remove';
 
   @override
+  String removedLine(String item) {
+    return 'Removed $item';
+  }
+
+  @override
+  String get undo => 'Undo';
+
+  @override
   String get unsavedChangesTitle => 'Unsaved Changes';
 
   @override
@@ -1898,6 +1906,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noSalesInPeriod => 'No sales in this period.';
+
+  @override
+  String get showAsTable => 'Show as Table';
+
+  @override
+  String get showAsChart => 'Show as Chart';
+
+  @override
+  String get moreFigures => 'More';
 
   @override
   String get firstSaleHint => 'Complete your first sale to see your dashboard';

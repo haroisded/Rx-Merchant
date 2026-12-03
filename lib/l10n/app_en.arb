@@ -930,6 +930,15 @@
   "closeRegister": "Close Register…",
   "applyDiscount": "Apply Discount",
   "remove": "Remove",
+  "removedLine": "Removed {item}",
+  "@removedLine": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "Undo",
   "unsavedChangesTitle": "Unsaved Changes",
   "unsavedChangesBody": "The current sale has changes that are not saved.",
   "saveChanges": "Save Changes",
@@ -1037,6 +1046,9 @@
   "paymentModes": "Payment Methods",
   "other": "Other",
   "noSalesInPeriod": "No sales in this period.",
+  "showAsTable": "Show as Table",
+  "showAsChart": "Show as Chart",
+  "moreFigures": "More",
   "firstSaleHint": "Complete your first sale to see your dashboard",
   "reportSalesAnalytics": "Sales Analytics",
   "reportItemWiseSales": "Sales by Item",

@@ -1,9 +1,11 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/providers.dart';
 import '../../../core/widgets/child_table.dart';
+import '../../../core/widgets/figures.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../core/widgets/window_size.dart';
 import '../../../l10n/app_localizations.dart';
@@ -57,6 +59,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   Submitted? _done;
 
   void _paid(Submitted done) {
+    // The sale is complete (finding 22, playing-haptics.md).
+    HapticFeedback.heavyImpact();
     setState(() {
       _done = done;
       _pane = _Pane.items;
@@ -108,6 +112,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       (context) =>
           ItemDetail(line: line, onClose: () => Navigator.pop(context)),
       leading: true,
+      // Compact: opens at half height, drags up to full (finding 21).
+      detent: true,
     );
   }
 
@@ -330,9 +336,11 @@ class _CartBar extends ConsumerWidget {
           leading: const Icon(Icons.shopping_cart_rounded),
           title: Text(
             '${l.totalQuantity}: ${formats.number(totals?.totalQty ?? 0)}',
+            style: tabular(),
           ),
           subtitle: Text(
             '${l.grandTotal}: ${formats.money(totals?.grandTotal ?? 0)}',
+            style: tabular(),
           ),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: onOpen,

@@ -1,0 +1,396 @@
+RX MERCHANT - SESSION REPORT
+============================
+
+Written:      2026-12-03 21:51 (+08:00)
+Branch:       main
+Based on:     4d9482a "RX MERCHANT - SESSION REPORT" (issue 22, Apple Design
+              Overhaul S3)
+Committed:    nothing. Every change below is in the working tree, for you to commit.
+Covers:       the request in .claude/current-user-prompt.txt: read progress.txt,
+              then "read and do" .claude/Apple-Design-Overhaul-Plans/
+              00-overview-and-decisions.md. progress.txt said S1 to S3 were
+              done and S4 next, so this session built S4 (04-s4-polish-and-
+              documents.md), the last session, with the plan you approved.
+              Then the wrap-up from the CLAUDE file and plan 00 section 7:
+              Ponytail and Flutter reviews, fixes, this report, the system
+              documentation, progress.txt and Graphify.
+
+
+1. SUGGESTED COMMIT MESSAGE
+---------------------------
+
+Apple Design Overhaul S4: polish and documents (overhaul complete)
+
+- Undo after swiping a cart line away ("Removed {item}" / Undo)
+- Haptics: add to cart, sale complete, refusal
+- "Remove animations": pages and sheets fade or appear without moving
+- Tabular figures for totals, the cart, the cart bar and report numbers
+  (core/widgets/figures.dart)
+- Phone item detail opens at half height, with a grabber that resizes it
+- Chart cards: "Show as Table" / "Show as Chart" in the card, no dialog
+- Dashboard: 4 figures on top, Items Sold / Taxes / Refunds / Stock Value
+  under "More" ("Low Stock: n" while closed)
+- Plan 00 section 7 (both copies) points to the overhaul; system
+  documentation issue 23; progress.txt; Graphify
+- Tests: 349 -> 355
+
+
+2. RESULT IN SHORT
+------------------
+
+S4 is built, and the overhaul is complete. Hard Audit findings 8 (the
+dashboard part), 12, 18, 19, 21, 22 and 23 are closed. Section 3.9 gives
+the final state of all 23 findings. Both reviews ran, and their findings
+were either fixed or answered (section 4).
+
+  dart format (check)           142 files, 0 changed
+  flutter analyze               No issues found
+  dart fix --dry-run            Nothing to fix
+  flutter test --timeout 60s    355 of 355 pass (was 349)
+  flutter build apk --release   builds, 91.0 MB
+  Phone emulator                undo, half-height sheet and grabber, sale,
+                                haptics in the vibrator log, Dashboard More
+                                and tables; Remove animations + text 2.0 +
+                                dark + Increase Contrast; no Flutter errors
+  Tablet emulator               undo, sale, Dashboard 4 + More; no Flutter
+                                errors
+
+Not done, stated plainly:
+  - No real device was used.
+  - TalkBack itself was not switched on. Labels were read through
+    uiautomator, and a widget semantics check showed each chart-table row
+    is its own button.
+  - A page transition can't be caught in a screenshot, so the fade under
+    "Remove animations" is covered by a widget test only.
+  - The refusal vibration was not triggered on a device. Its code path is
+    covered.
+  - P-22 (chart colours) stays open, as you decided.
+
+
+3. WHAT WAS DONE
+----------------
+
+3.1 Your decisions this session
+  - Build S4 as written. P-22 stays open and is not part of S4.
+
+3.2 S4-1 Undo after swipe-remove (finding 12)
+  - cart_panel.dart: onDismissed removes the line, then shows a SnackBar
+    "Removed {item}" with Undo.
+  - CartNotifier.restore(from, line, index) puts the same line back at the
+    same index. It does nothing if the cart has moved on to another sale.
+  - persist: false. Flutter 3.50 keeps a SnackBar that has an action until
+    it is dismissed, so it would have covered Checkout. It now uses the
+    default 4-second duration, which is what the plan asks for.
+
+3.3 S4-2 Haptics (finding 22; playing-haptics.md)
+  - selectionClick when ItemSelector._add succeeds.
+  - heavyImpact in PosScreen._paid.
+  - vibrate in attempt()'s two refusal branches.
+  - Nothing else.
+
+3.4 S4-3 Reduced motion (finding 18; accessibility.md > Cognitive)
+  - AppTheme.pageTransitionsTheme uses _MotionAwareTransitions.
+    - When disableAnimations is on, it is a plain FadeTransition.
+    - Otherwise it delegates to Flutter's Android default,
+      PredictiveBackPageTransitionsBuilder (durations and delegated
+      transition too).
+  - showRowEditor: the tablet side sheet fades, and the phone bottom sheet
+    appears without sliding (sheetAnimationStyle noAnimation).
+  - router.dart NoTransitionPage is unchanged.
+
+3.5 S4-4 Tabular figures (finding 23)
+  - New lib/core/widgets/figures.dart: tabular([style]).
+  - Used in TotalRow, the cart line amounts, _CartBar, ReportTable number
+    columns (they also measure their width with it) and the chart tables.
+
+3.6 S4-5 Half-height sheet (finding 21; sheets.md)
+  - showRowEditor(detent: true) opens _DetentSheet:
+    - a DraggableScrollableSheet at 0.5 to 1.0, snapping;
+    - shouldCloseOnMinExtent: false;
+    - the editor scrolls with it through PrimaryScrollController.
+  - Its own grabber drags between half and full height and switches on a
+    tap. TalkBack reads "Expand" or "Collapse".
+  - Only the Register's item detail (_openLine) uses it.
+
+3.7 S4-6 Chart text alternative (finding 19; modality.md)
+  - ChartCard is now stateful. The title has its own line, then an
+    OverflowBar holds the "Show as Table" / "Show as Chart" button and the
+    card's action. They stack at text size 2.0 (bug report 7 #6).
+  - The table is a list of rows inside the card, with the same onRowTap.
+    The dialog is gone.
+  - When the card has no data, the toggle is hidden.
+
+3.8 S4-7 Dashboard trim (finding 8)
+  - On top: Net Sales, Invoices, Average Sale, Gross Profit.
+  - Under an ExpansionTile "More", in the same columns: Items Sold, Taxes,
+    Refunds, Stock Value (with the Low Stock button). The closed row reads
+    "Low Stock: n" while stock is low.
+  - Checked against plan 04: DSH-R3, DSH-R4 and DSH-B5 still hold, and no
+    figure or link was removed.
+
+3.9 The 23 Hard Audit findings, final state
+   1  No Increased Contrast answer             Fixed (S1)
+   2  Dashboard direction for TalkBack         Fixed (S1)
+   3  Out of stock by colour only              Fixed (S1)
+   4  Type below Apple's defaults              Accepted gap (Q3: Material
+                                               scale; 14sp floor and large-
+                                               text layouts built in S1)
+   5  Tablet rail without labels               Fixed (S1)
+   6  Destructive actions as primary           Fixed (S2)
+   7  Validation by alert                      Fixed (S2)
+   8  No point of view                         Fixed: tokens (S1) and
+                                               dashboard trim (S4). By Q23
+                                               the app has no signature
+                                               element: it is a quiet
+                                               utility. Chart colours are
+                                               P-22, still open
+   9  Add in a floating button                 Fixed (S2)
+  10  Delete beside Save                       Fixed (S2)
+  11  Discount dialog "OK"                     Fixed (S2)
+  12  Swipe-remove without undo                Fixed (S4)
+  13  Android overflow menu, mechanism names   Fixed (S2)
+  14  No large titles                          Fixed (S2)
+  15  Error copy shows internals               Fixed (S3)
+  16  Mixed capitalization                     Fixed (S3)
+  17  ERPNext jargon                           Fixed (S3); the seeded names
+                                               and exported cells are P-23
+  18  Reduced motion                           Fixed (S4)
+  19  Hidden chart text alternative            Fixed (S4)
+  20  Outlined tab icons                       Fixed (S2)
+  21  No medium detent                         Fixed (S4), on the Register's
+                                               item detail. Other row
+                                               editors are unchanged, as
+                                               the plan says
+  22  No haptics                               Fixed (S4)
+  23  Money not in tabular figures             Fixed (S4) where the plan
+                                               names it; elsewhere Roboto's
+                                               digits are near-tabular
+
+3.10 Messages
+  - Added: removedLine "Removed {item}", undo "Undo", showAsTable "Show as
+    Table", showAsChart "Show as Chart", moreFigures "More".
+  - 683 messages (was 678). The wording test passes: the labels are Title
+    Case, and "Removed {item}" is a message.
+
+3.11 Tests (349 -> 355)
+  pos_ui_test.dart
+    - Swipe, then Undo: the line is back with the same total.
+    - Phone half height: the grabber drags the sheet to full, and a tap
+      brings it back.
+  dashboard_ui_test.dart
+    - The tablet test now expects Gross Profit on the first row.
+    - Four figures on top, and More shows the other four.
+    - Show as Table shows the rows in the card, a row tap reports its
+      index, and no dialog opens.
+  app_theme_test.dart (2)
+    - With animations on, a new page moves in.
+    - With "Remove animations" on, it only fades.
+
+3.12 Documents (S4-8, Q8)
+  - Plan 00 section 7, in the repo's Foundation-Plans copy and in
+    B:\Development-Projects\erpnext-planner\Plans (byte-identical):
+    - 7.1 is now "Apple HIG on restyled Material widgets": a pointer to
+      Apple-Design-Overhaul-Plans/, the token table, and a short table of
+      the old standard's non-Material rules that still hold.
+    - 7.2: Medium rail with labels.
+    - 7.3: the new words.
+  - system-documentation.md is now issue 23 (section 7 of this report).
+
+
+4. CODE REVIEW RESULTS
+----------------------
+
+4.1 Ponytail review
+  - Taken: the half-height sheet's copy of showModalBottomSheet was folded
+    into a single call (shared body builder). -12 lines.
+  - Taken: a redundant guard in restore() was removed.
+
+4.2 Flutter review (analyze, dart fix, code-review skill: standards and
+    spec reviewers in parallel)
+  Standards. Taken:
+    - Bottom sheets no longer slide up under "Remove animations".
+    - _table renamed _showsTable, and the `w` alias removed.
+  Standards. Left, with the reason:
+    - Tabular figures only where S4-4 names them (Roboto's digits are
+      near-tabular).
+    - The reduced-motion conditional appears twice (one line each).
+    - vibrate() appears in both refusal branches.
+    - "Low Stock: n" joins two strings, as "Total Quantity: n" already
+      does.
+    - The More chevron turns blue when open (it is a control).
+  Spec. Taken:
+    - The grabber only dragged the sheet down. The sheet now has its own
+      grabber (drag and tap), and it no longer closes when it returns to
+      half height. The new widget test found that second bug.
+    - The Undo SnackBar persisted and would have covered Checkout; it now
+      uses the default duration.
+    - Plan 00 section 7.1 had lost its non-Material rules; they are back
+      in a short table.
+  Spec. Left:
+    - Sections 7.2 and 7.3 were also updated, because they described the
+      old standard.
+    - selectionClick on add-to-cart is what the spec asked for.
+
+
+5. VERIFICATION EVIDENCE
+------------------------
+
+All run on 2026-12-03 after the last code change.
+
+  $ dart format --output=none --set-exit-if-changed lib test
+  Formatted 142 files (0 changed)
+  $ flutter analyze
+  No issues found!
+  $ dart fix --dry-run
+  Nothing to fix!
+  $ flutter test --timeout 60s
+  00:40 +355: All tests passed!
+  $ flutter build apk --release
+  Built build\app\outputs\flutter-apk\app-release.apk (91.0MB)
+
+  Phone (Medium_Phone_API_36.1), run the CLAUDE.txt way, store "S4Store",
+  item SOAP (20 at 10, selling 25):
+    - Two taps on Soap gave 2.000 x $ 25.00.
+    - Swiping the line left emptied the cart and showed "Removed Soap" /
+      Undo, which was gone after the default time. Undo restored
+      2.000 x $ 25.00 = $ 50.00.
+    - The item detail opened at half height with its grabber. Dragging it
+      up gave full height ("Collapse"); a tap went back to half
+      ("Expand").
+    - The sale posted as ACC-SINV-2026-00001.
+    - dumpsys vibrator_manager lists app effects at each add
+      (13:39:18, :20, :57, :58) and at completion (13:40:55).
+    - Dashboard: the 4 figures on top. "More, Collapsed" opened to Items
+      Sold 2.000, Taxes, Refunds 0, Stock Value $ 180.00.
+    - Sales Trend's table showed 12/03/2026 $ 50.00. A row of Sales by
+      Category opened Sales by Item.
+    - With Remove animations (all three scales at 0), text 2.0 and dark:
+      Register Settings, and the Dashboard with the toggle stacked and no
+      overflow. Then with Increase Contrast on: the half-height item sheet.
+    - Run log: 0 Flutter errors. Settings were reset afterwards.
+  Tablet (Medium_Tablet, landscape), store "TabS4", item PEAR:
+    - The swipe showed "Removed Pear" / Undo, and Undo restored the line.
+    - The sale posted as ACC-SINV-2026-00001.
+    - Dashboard: the 4 figures in one row; More opened 4 more in one row.
+    - Run log: 0 Flutter errors.
+
+  Note: a failing widget test, killed mid-run, left flutter_tester
+  processes behind that locked build\native_assets\...\sqlite3.dll. I
+  stopped those test processes only.
+
+
+6. DECISIONS MADE ON YOUR BEHALF
+--------------------------------
+
+  1. The More row's subtitle reads "Low Stock: n", so the low-stock alert
+     doesn't disappear when the card moves under More.
+  2. Chart card layout: the title on its own line, then the toggle and
+     the action. They stack at text size 2.0.
+  3. The Undo SnackBar uses the default 4 seconds, not "until dismissed".
+  4. The half-height sheet has its own grabber, which drags and also
+     switches heights on a tap. TalkBack reads "Expand" or "Collapse"
+     (Material's own words).
+  5. The phone bottom sheets and the tablet side sheet also respect
+     "Remove animations", not only the pages.
+  6. Plan 00 section 7.1 keeps a short table of the non-Material rules
+     (child table, mandatory and number fields, field errors, report).
+     Sections 7.2 and 7.3 were updated to match.
+
+
+7. SYSTEM DOCUMENTATION
+-----------------------
+
+.claude/erpnext-planner/system-documentation.md is now issue 23:
+  - Section 0: status and change history row 23.
+  - 2.1: R10 lists this report.
+  - 4.1: C-5 rewritten.
+  - 5.3: figures.dart; 683 messages.
+  - 5.7: D-125 to D-131 (one per S4 step), plus D-132, all 30 overhaul
+    decisions as built.
+  - 6.8: showRowEditor detent; figures.dart.
+  - 6.12: restore and cart.
+  - 6.13: Dashboard and ChartCard.
+  - 8.1: theme (motion, haptics, tabular), the Register (undo, half-height
+    sheet), the Dashboard (4 + More, Show as Table).
+  - 9.5: 4d9482a.
+  - 10: 355 tests, 142 files, 91.0 MB, issue 23 device checks, review.
+  - 11: the user guide for undo, the sheet, More and Show as Table.
+  - 12: P-22 still open.
+  - 13: summary.
+
+
+8. KNOWN PROBLEMS AND OPEN ITEMS
+--------------------------------
+
+  1. P-22: charts still use the accent blue, and the 4th and 5th Sales
+     Analytics series are pale. You chose to leave this open.
+  2. P-23: the seeded record names, and the stored values in exported
+     report cells.
+  3. P-21: faint greyed fields with Android's high-contrast text, and
+     Gross Profit's "Check" column.
+  4. No real device has been tested (P-8), and TalkBack itself was not
+     switched on.
+  5. Tabular figures are not applied app-wide (for example the Dashboard
+     figures and the invoice list). Roboto keeps the digits aligned
+     anyway.
+
+  Tester brief (mobile-agent-testers), to add to AGENT_BRIEF.md:
+    What changed (S4, final session):
+      - Register: swipe a cart line away, then Undo. On a phone the line
+        detail opens at half height; drag or tap the bar at the top.
+      - Haptics on add, sale complete and refusals.
+      - With "Remove animations" on, screens fade instead of sliding.
+      - Dashboard: 4 figures and a "More" row; "Show as Table" on charts.
+    Flows to stress: a full regression of the Register, Invoices, Stock,
+    Dashboard and Setup in the new design.
+      - Undo after a sale is completed, or after a held order is loaded.
+      - The half-height sheet with the keyboard open (Rate and Discount
+        fields).
+      - Show as Table at text size 2.0 and with TalkBack.
+      - More with low stock.
+      - Every screen in light, dark and Increase Contrast, and at text 1.0
+        and 2.0.
+    Known, do not report: chart colours (P-22), seeded names and exported
+    cells (P-23), faint greyed fields (P-21).
+
+
+9. FILES
+--------
+
+Added
+  lib/core/widgets/figures.dart
+  .claude/commits/2026-12-03_21-51-50.txt      this report
+
+Modified - app
+  lib/app.dart
+  lib/core/widgets/child_table.dart
+  lib/core/widgets/report_table.dart
+  lib/features/dashboard/ui/dashboard_charts.dart
+  lib/features/dashboard/ui/dashboard_screen.dart
+  lib/features/pos/ui/cart_panel.dart
+  lib/features/pos/ui/item_selector.dart
+  lib/features/pos/ui/pos_providers.dart
+  lib/features/pos/ui/pos_screen.dart
+  lib/features/pos/ui/pos_widgets.dart
+  lib/features/setup/ui/form_kit.dart
+  lib/l10n/app_en.arb
+  lib/l10n/app_localizations.dart               generated
+  lib/l10n/app_localizations_en.dart            generated
+
+Modified - tests
+  test/app_theme_test.dart
+  test/features/dashboard/ui/dashboard_ui_test.dart
+  test/features/pos/ui/pos_ui_test.dart
+
+Modified - documents and tooling
+  .claude/erpnext-planner/Foundation-Plans/00-overview-and-foundation.md
+  .claude/erpnext-planner/system-documentation.md
+  .claude/Apple-Design-Overhaul-Plans/progress.txt
+  graphify-out/                                 "graphify update .": 2,812 nodes, 4,575
+                                                edges, 134 communities (was 2,785 /
+                                                4,534 / 127); backup in
+                                                graphify-out/2026-12-03/
+
+Outside the repository (no git)
+  B:\Development-Projects\erpnext-planner\Plans\00-overview-and-foundation.md
+                                                identical to the repo copy
