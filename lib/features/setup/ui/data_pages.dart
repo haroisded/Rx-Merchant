@@ -223,12 +223,12 @@ class _DataImportPageState extends ConsumerState<DataImportPage> {
                 ]),
                 'text/csv',
               ),
-              icon: const Icon(Icons.download),
+              icon: const Icon(Icons.download_rounded),
               label: Text(l.downloadTemplate),
             ),
             OutlinedButton.icon(
               onPressed: _chooseFile,
-              icon: const Icon(Icons.upload_file),
+              icon: const Icon(Icons.upload_file_rounded),
               label: Text(l.chooseFile),
             ),
             if (_fileName != null)
@@ -340,7 +340,7 @@ class _DataExportPageState extends ConsumerState<DataExportPage> {
                 );
               }
             },
-            icon: const Icon(Icons.download),
+            icon: const Icon(Icons.download_rounded),
             label: Text(l.export),
           ),
         ),
@@ -404,6 +404,7 @@ class _BackupsPageState extends ConsumerState<BackupsPage> {
           title: l.restoreTitle,
           body: l.restoreBody,
           action: l.restore,
+          destructive: true,
         ) ||
         !mounted) {
       return;
@@ -427,7 +428,7 @@ class _BackupsPageState extends ConsumerState<BackupsPage> {
         Card.filled(
           color: StatusColors.of(context).warningContainer,
           child: ListTile(
-            leading: const Icon(Icons.warning_amber_outlined),
+            leading: const Icon(Icons.warning_amber_rounded),
             title: Text(l.backupWarning),
           ),
         ),
@@ -440,12 +441,12 @@ class _BackupsPageState extends ConsumerState<BackupsPage> {
               onPressed: _busy
                   ? null
                   : () => _run(() => db.takeBackup(), l.backedUp),
-              icon: const Icon(Icons.backup_outlined),
+              icon: const Icon(Icons.backup_rounded),
               label: Text(l.backUpNow),
             ),
             OutlinedButton.icon(
               onPressed: _busy ? null : _restore,
-              icon: const Icon(Icons.restore),
+              icon: const Icon(Icons.restore_rounded),
               label: Text(l.restoreFromFile),
             ),
           ],
@@ -457,20 +458,20 @@ class _BackupsPageState extends ConsumerState<BackupsPage> {
           contentPadding: EdgeInsets.zero,
           title: Text(l.numberOfBackups),
           subtitle: Text('$keep'),
-          trailing: const Icon(Icons.chevron_right),
+          trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => context.go('/setup/system-settings'),
         ),
         SectionHeading(l.backups),
         if (backups.isEmpty) Text(l.noBackups),
         for (final b in backups)
           ListTile(
-            leading: const Icon(Icons.description_outlined),
+            leading: const Icon(Icons.description_rounded),
             title: Text('${formats.date(b.taken)} ${formats.time(b.taken)}'),
             subtitle: Text(
               l.sizeKb(formats.number(b.file.lengthSync() / 1024, 0)),
             ),
             trailing: IconButton(
-              icon: const Icon(Icons.save_alt),
+              icon: const Icon(Icons.save_alt_rounded),
               tooltip: l.export,
               onPressed: () async => saveOutside(
                 b.file.uri.pathSegments.last,

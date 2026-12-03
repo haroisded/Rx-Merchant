@@ -104,7 +104,7 @@ class OrderSummary extends ConsumerWidget {
             children: [
               OutlinedButton.icon(
                 onPressed: () => openPrint(context, sale.id!),
-                icon: const Icon(Icons.print_outlined),
+                icon: const Icon(Icons.print_rounded),
                 label: Text(l.printReceipt),
               ),
               FilledButton(onPressed: onNewOrder, child: Text(l.newOrder)),

@@ -100,7 +100,7 @@ void main() {
   testWidgets('an optional field with a value can be cleared', (tester) async {
     await pumpInApp(tester, field(value: 'Products'));
 
-    await tester.tap(find.byIcon(Icons.clear));
+    await tester.tap(find.byIcon(Icons.clear_rounded));
     await tester.pumpAndSettle();
 
     expect(cleared, isTrue);
@@ -109,6 +109,6 @@ void main() {
   testWidgets('a mandatory field offers no clear button', (tester) async {
     await pumpInApp(tester, field(value: 'Products', mandatory: true));
 
-    expect(find.byIcon(Icons.clear), findsNothing);
+    expect(find.byIcon(Icons.clear_rounded), findsNothing);
   });
 }

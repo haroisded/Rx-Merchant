@@ -191,7 +191,7 @@ class _SerialBatchEditorState extends State<SerialBatchEditor> {
             children: [
               TextButton.icon(
                 onPressed: () => _edit(null),
-                icon: const Icon(Icons.add),
+                icon: const Icon(Icons.add_rounded),
                 label: Text(l.addRow),
               ),
               if (onAutoFetch != null)
@@ -203,7 +203,7 @@ class _SerialBatchEditorState extends State<SerialBatchEditor> {
                       ..addAll(picked);
                     _changed();
                   },
-                  icon: const Icon(Icons.auto_awesome_outlined),
+                  icon: const Icon(Icons.auto_awesome_rounded),
                   label: Text(l.autoFetch),
                 ),
               TextButton.icon(
@@ -211,13 +211,13 @@ class _SerialBatchEditorState extends State<SerialBatchEditor> {
                   final code = await scanBarcode(context);
                   if (code != null) _add(code);
                 },
-                icon: const Icon(Icons.qr_code_scanner),
+                icon: const Icon(Icons.qr_code_scanner_rounded),
                 label: Text(l.scan),
               ),
               if (widget.incoming && widget.hasSerial)
                 TextButton.icon(
                   onPressed: _range,
-                  icon: const Icon(Icons.format_list_numbered),
+                  icon: const Icon(Icons.format_list_numbered_rounded),
                   label: Text(l.createSerialsFromRange),
                 ),
               TextButton.icon(
@@ -226,12 +226,12 @@ class _SerialBatchEditorState extends State<SerialBatchEditor> {
                   for (final e in _entries)
                     [e.serialNo ?? '', e.batchNo ?? '', '${e.qty}'],
                 ]),
-                icon: const Icon(Icons.download),
+                icon: const Icon(Icons.download_rounded),
                 label: Text(l.download),
               ),
               TextButton.icon(
                 onPressed: _upload,
-                icon: const Icon(Icons.upload),
+                icon: const Icon(Icons.upload_rounded),
                 label: Text(l.upload),
               ),
             ],
@@ -252,14 +252,14 @@ class _SerialBatchEditorState extends State<SerialBatchEditor> {
             children: [
               IconButton(
                 onPressed: _page == 0 ? null : () => setState(() => _page--),
-                icon: const Icon(Icons.chevron_left),
+                icon: const Icon(Icons.chevron_left_rounded),
               ),
               Text(l.pageOf(_page + 1, pages)),
               IconButton(
                 onPressed: _page >= pages - 1
                     ? null
                     : () => setState(() => _page++),
-                icon: const Icon(Icons.chevron_right),
+                icon: const Icon(Icons.chevron_right_rounded),
               ),
             ],
           ),

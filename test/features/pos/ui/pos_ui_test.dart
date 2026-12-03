@@ -141,7 +141,7 @@ void main() {
     await settle(tester);
     expect(find.text('Complete Order').hitTestable(), findsOneWidget);
     // The selected mode shows an icon, not only a colour.
-    expect(find.byIcon(Icons.radio_button_checked), findsOneWidget);
+    expect(find.byIcon(Icons.radio_button_checked_rounded), findsOneWidget);
 
     // A mode's card opens its number pad; typed keys replace the amount.
     Future<void> type(String keys) async {
@@ -208,7 +208,7 @@ void main() {
     // in at most half the panel.
     tester.view.physicalSize = const Size(360, 640);
     await settle(tester);
-    expect(find.byIcon(Icons.error_outline).hitTestable(), findsOneWidget);
+    expect(find.byIcon(Icons.error_rounded).hitTestable(), findsOneWidget);
     expect(complete.hitTestable(), findsOneWidget);
   });
 

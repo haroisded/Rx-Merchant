@@ -69,7 +69,7 @@ class ItemDetail extends ConsumerWidget {
               IconButton(
                 tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 onPressed: onClose,
-                icon: const Icon(Icons.close),
+                icon: const Icon(Icons.close_rounded),
               ),
           ],
         ),
@@ -81,7 +81,7 @@ class ItemDetail extends ConsumerWidget {
               onPressed: line.qty > 1
                   ? () => cart.setQty(line, line.qty - 1)
                   : null,
-              icon: const Icon(Icons.remove),
+              icon: const Icon(Icons.remove_rounded),
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
@@ -96,7 +96,7 @@ class ItemDetail extends ConsumerWidget {
             IconButton.outlined(
               tooltip: l.add,
               onPressed: () => cart.setQty(line, line.qty + 1),
-              icon: const Icon(Icons.add),
+              icon: const Icon(Icons.add_rounded),
             ),
           ],
         ),

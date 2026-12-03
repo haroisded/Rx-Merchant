@@ -156,13 +156,9 @@ class _PaymentPanelState extends ConsumerState<PaymentPanel> {
                 children: [
                   Row(
                     children: [
+                      // Its icon follows the theme's chevron (Q16).
                       if (widget.onBack != null)
-                        IconButton(
-                          tooltip: MaterialLocalizations.of(context)
-                              .backButtonTooltip,
-                          onPressed: widget.onBack,
-                          icon: const Icon(Icons.arrow_back),
-                        ),
+                        BackButton(onPressed: widget.onBack),
                       Flexible(
                         child: Text(
                           l.checkout,
@@ -181,8 +177,8 @@ class _PaymentPanelState extends ConsumerState<PaymentPanel> {
                         selected: m.id == _mode,
                         leading: Icon(
                           m.id == _mode
-                              ? Icons.radio_button_checked
-                              : Icons.radio_button_unchecked,
+                              ? Icons.radio_button_checked_rounded
+                              : Icons.radio_button_unchecked_rounded,
                         ),
                         title: Text(m.name),
                         trailing: Text(
@@ -242,7 +238,7 @@ class _PaymentPanelState extends ConsumerState<PaymentPanel> {
                           spacing: AppSpacing.sm,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(Icons.error_outline, color: scheme.error),
+                            Icon(Icons.error_rounded, color: scheme.error),
                             Expanded(
                               child: Text(
                                 l.refusedNonCashOverpaid,

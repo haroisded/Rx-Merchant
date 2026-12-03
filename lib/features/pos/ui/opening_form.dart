@@ -60,6 +60,7 @@ class _OpeningFormState extends ConsumerState<OpeningForm> {
                   title: l.cancelLastClosing(name),
                   body: l.cancelClosingBody,
                   action: l.cancelLastClosing(name),
+                  destructive: true,
                 ) &&
                 context.mounted) {
               await attempt(context, db.cancelLastClosing);

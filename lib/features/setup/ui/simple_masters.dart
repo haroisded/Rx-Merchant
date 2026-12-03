@@ -130,6 +130,7 @@ class NamedMasterForm extends StatefulWidget {
   const NamedMasterForm({
     super.key,
     required this.title,
+    required this.thing,
     required this.listPath,
     required this.name,
     required this.switches,
@@ -140,6 +141,9 @@ class NamedMasterForm extends StatefulWidget {
   });
 
   final String title;
+
+  /// What the record is, for the Delete row.
+  final String thing;
   final String listPath;
   final String name;
   final List<(String label, bool value)> switches;
@@ -177,6 +181,7 @@ class _NamedMasterFormState extends State<NamedMasterForm> {
     final onDelete = widget.onDelete;
     return FormPage(
       title: widget.title,
+      thing: widget.thing,
       onSave: () async {
         final ok = await attempt(
           context,
@@ -199,6 +204,7 @@ class _NamedMasterFormState extends State<NamedMasterForm> {
                 title: l.deleteTitle,
                 body: l.deleteBody(widget.name),
                 action: l.delete,
+                destructive: true,
               );
               if (!yes || !context.mounted) return;
               final ok = await attempt(context, onDelete);
@@ -288,6 +294,7 @@ class ModeOfPaymentPage extends ConsumerWidget {
     final m = recordFor(rows.value ?? [], id, (m) => m.id);
     final db = ref.read(appDatabaseProvider);
     return NamedMasterForm(
+      thing: l.modeOfPayment,
       key: ValueKey(id),
       title: m?.name ?? l.newRecord(l.modeOfPayment),
       listPath: path,
@@ -339,6 +346,7 @@ class TaxPage extends ConsumerWidget {
     final t = recordFor(rows.value ?? [], id, (t) => t.id);
     final db = ref.read(appDatabaseProvider);
     return NamedMasterForm(
+      thing: l.tax,
       key: ValueKey(id),
       title: t?.name ?? l.newRecord(l.tax),
       listPath: path,
@@ -381,6 +389,7 @@ class PriceListPage extends ConsumerWidget {
     final p = recordFor(rows.value ?? [], id, (p) => p.id);
     final db = ref.read(appDatabaseProvider);
     return NamedMasterForm(
+      thing: l.priceList,
       key: ValueKey(id),
       title: p?.name ?? l.newRecord(l.priceList),
       listPath: path,

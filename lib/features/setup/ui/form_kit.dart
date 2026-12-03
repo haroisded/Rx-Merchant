@@ -4,9 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/providers.dart';
 import '../../../core/numbers/formats.dart';
 import '../../../core/widgets/child_table.dart';
-import '../../../core/widgets/list_detail_pane.dart';
+import '../../../core/widgets/large_title_scaffold.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../core/widgets/status_chip.dart';
+import '../../../core/widgets/window_size.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../stock/logic/stock_documents.dart';
 import '../data/refusal.dart';
@@ -203,31 +204,100 @@ Future<bool> attempt(
   return true;
 }
 
-/// An AlertDialog asking to confirm [action]; true when confirmed.
+/// Asks to confirm [action]; true when confirmed, false when cancelled or
+/// dismissed. A [destructive] action never gets the primary role (buttons.md,
+/// Role; Q13): on a phone it is the red row of an action sheet (alerts.md,
+/// Mobile), on wider windows a red TextButton beside Cancel, which has the
+/// focus.
 Future<bool> confirm(
   BuildContext context, {
   required String title,
   required String body,
   required String action,
-}) async =>
-    await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: Text(body),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+  bool destructive = false,
+}) async {
+  final cancel = MaterialLocalizations.of(context).cancelButtonLabel;
+  final error = Theme.of(context).colorScheme.error;
+  if (destructive && WindowSize.of(context) == WindowSize.compact) {
+    return await showModalBottomSheet<bool>(
+          context: context,
+          useRootNavigator: true,
+          useSafeArea: true,
+          showDragHandle: true,
+          builder: (context) => ListView(
+            shrinkWrap: true,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  0,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                ),
+                child: Column(
+                  spacing: AppSpacing.xs,
+                  children: [
+                    Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    Text(
+                      body,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                title: Text(
+                  action,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: error),
+                ),
+                onTap: () => Navigator.pop(context, true),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                title: Text(cancel, textAlign: TextAlign.center),
+                onTap: () => Navigator.pop(context, false),
+              ),
+            ],
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(action),
-          ),
-        ],
-      ),
-    ) ??
-    false;
+        ) ??
+        false;
+  }
+  return await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(title),
+          content: Text(body),
+          actions: [
+            TextButton(
+              autofocus: destructive,
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(cancel),
+            ),
+            if (destructive)
+              TextButton(
+                style: TextButton.styleFrom(foregroundColor: error),
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(action),
+              )
+            else
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(action),
+              ),
+          ],
+        ),
+      ) ??
+      false;
+}
 
 /// P-10: a form that checks its fields before saving and asks before Back
 /// throws away changes. A change is a typed field (`Form.onChanged`) or a row
@@ -243,24 +313,46 @@ mixin DiscardGuard<T extends StatefulWidget> on State<T> {
   /// (bug report 10 #4).
   var _autovalidate = AutovalidateMode.disabled;
 
+  /// The fields in error since a refused Save, shown in the banner; it is
+  /// recounted on every change until it reaches 0.
+  var _errors = 0;
+
   void _changed() {
-    if (!_dirty) setState(() => _dirty = true);
+    final errors = _errors > 0
+        ? formKey.currentState!.validateGranularly().length
+        : 0;
+    if (!_dirty || errors != _errors) {
+      setState(() {
+        _dirty = true;
+        _errors = errors;
+      });
+    }
   }
 
-  /// Saves through [save] once every field is valid; a field that is not
-  /// (such as "Not a number.") stops it and, as ERPNext's scroll_to_field,
-  /// opens the [FormTab] it is on. True from [save] clears the changes.
+  /// Saves through [save] once every field is valid. A field that is not
+  /// (such as "Not a number.") stops it with no dialog (Q9): the fields show
+  /// their errors, a banner counts them, and, as ERPNext's scroll_to_field,
+  /// the first is brought into view on its [FormTab]. True from [save]
+  /// clears the changes.
   Future<void> validateAndSave(Future<bool> Function() save) async {
     final invalid = formKey.currentState!.validateGranularly();
     if (invalid.isNotEmpty) {
-      setState(() => _autovalidate = AutovalidateMode.always);
+      setState(() {
+        _autovalidate = AutovalidateMode.always;
+        _errors = invalid.length;
+      });
       final field = invalid.first.context;
       if (field.findAncestorWidgetOfExactType<FormTab>() case final tab?) {
         DefaultTabController.of(field).animateTo(tab.index);
       }
-      return showProblems(context, [
-        AppLocalizations.of(context).formHasErrors,
-      ]);
+      // Once the banner is laid out; only the field's own list scrolls, so a
+      // tab switch in progress is left alone.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!field.mounted) return;
+        Scrollable.maybeOf(field)?.position
+            .ensureVisible(field.findRenderObject()!);
+      });
+      return;
     }
     if (await save() && mounted) setState(() => _dirty = false);
   }
@@ -277,24 +369,70 @@ mixin DiscardGuard<T extends StatefulWidget> on State<T> {
             title: l.unsavedChangesTitle,
             body: l.unsavedFormBody,
             action: l.discardChanges,
+            destructive: true,
           ) &&
           mounted) {
         Navigator.of(context).pop();
       }
     },
-    child: NotificationListener<FormChanged>(
-      onNotification: (_) {
-        _changed();
-        return true;
-      },
-      child: Form(
-        key: formKey,
-        autovalidateMode: _autovalidate,
-        onChanged: _changed,
-        child: child,
-      ),
+    child: Column(
+      children: [
+        if (_errors > 0) _FixBanner(_errors),
+        Expanded(
+          child: NotificationListener<FormChanged>(
+            onNotification: (_) {
+              _changed();
+              return true;
+            },
+            child: Form(
+              key: formKey,
+              autovalidateMode: _autovalidate,
+              onChanged: _changed,
+              child: child,
+            ),
+          ),
+        ),
+      ],
     ),
   );
+}
+
+/// The count of fields to fix, above a refused form (Q9; feedback.md:
+/// "Consider integrating status feedback into your interface"). TalkBack
+/// reads each change.
+class _FixBanner extends StatelessWidget {
+  const _FixBanner(this.count);
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      liveRegion: true,
+      child: Material(
+        color: scheme.errorContainer,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
+          child: Row(
+            spacing: AppSpacing.sm,
+            children: [
+              Icon(Icons.error_rounded, color: scheme.error),
+              Expanded(
+                child: Text(
+                  AppLocalizations.of(context).fixFieldsToSave(count),
+                  style: TextStyle(color: scheme.onErrorContainer),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Tab [index] of a form in a TabBarView. It stays built while another tab
@@ -321,11 +459,13 @@ class _FormTabState extends State<FormTab> with AutomaticKeepAliveClientMixin {
   }
 }
 
-/// A form view: the title, Delete and a Save FilledButton in the app bar, and
-/// the sections in a scrolling list. [onSave] runs only when every field is
-/// valid and answers whether it saved. [status] shows as a chip above the
-/// sections, as Invoice detail shows it: in the app bar it left the title no
-/// room at text size 2.0 (bug report 10 #3).
+/// A form view: the title and a Save FilledButton in the app bar, and the
+/// sections as grouped inset sections ([groupedChildren]) in a scrolling
+/// list, ending with a red "Delete {[thing]}" row when [onDelete] is set
+/// (Q14). [onSave] runs only when every field is valid and answers whether
+/// it saved. [status] shows as a chip above the sections, as Invoice detail
+/// shows it: in the app bar it left the title no room at text size 2.0 (bug
+/// report 10 #3).
 class FormPage extends StatefulWidget {
   const FormPage({
     super.key,
@@ -333,15 +473,19 @@ class FormPage extends StatefulWidget {
     required this.children,
     this.onSave,
     this.onDelete,
+    this.thing,
     this.formKey,
     this.actions = const [],
     this.status,
-  });
+  }) : assert(onDelete == null || thing != null);
 
   final String title;
   final List<Widget> children;
   final Future<bool> Function()? onSave;
   final VoidCallback? onDelete;
+
+  /// What the record is, such as "Mode of Payment", for the Delete row.
+  final String? thing;
   final GlobalKey<FormState>? formKey;
   final List<Widget> actions;
   final String? status;
@@ -359,17 +503,14 @@ class _FormPageState extends State<FormPage> with DiscardGuard {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final onSave = widget.onSave;
+    final grouped = Theme.of(context).colorScheme.surfaceDim;
     return Scaffold(
+      backgroundColor: grouped,
       appBar: AppBar(
         title: Text(widget.title),
+        backgroundColor: grouped,
         actions: [
           ...widget.actions,
-          if (widget.onDelete != null)
-            IconButton(
-              onPressed: widget.onDelete,
-              icon: const Icon(Icons.delete_outline),
-              tooltip: l.delete,
-            ),
           if (onSave != null)
             Padding(
               padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
@@ -392,9 +533,135 @@ class _FormPageState extends State<FormPage> with DiscardGuard {
               ),
               const SizedBox(height: AppSpacing.md),
             ],
-            ...widget.children,
+            ...groupedChildren(widget.children),
+            if (widget.onDelete case final delete?)
+              DeleteRow(thing: widget.thing!, onDelete: delete),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// A record's red "Delete {[thing]}" row, in its own section at the end of
+/// the form (Q14); [onDelete] confirms first.
+class DeleteRow extends StatelessWidget {
+  const DeleteRow({super.key, required this.thing, required this.onDelete});
+
+  final String thing;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) => GroupedSection(
+    children: [
+      ListTile(
+        title: Text(
+          AppLocalizations.of(context).deleteThing(thing),
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
+        ),
+        onTap: onDelete,
+      ),
+    ],
+  );
+}
+
+/// [children] as grouped inset sections (Q15): each [SectionHeading] starts
+/// a section and becomes its header; what comes before the first heading is
+/// a section with none. A [DeleteRow] is already a section of its own.
+List<Widget> groupedChildren(List<Widget> children) {
+  final out = <Widget>[];
+  String? header;
+  var run = <Widget>[];
+  void close() {
+    if (run.isNotEmpty) {
+      out.add(
+        GroupedSection(
+          header: header,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: run,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    run = [];
+  }
+
+  for (final c in children) {
+    switch (c) {
+      case SectionHeading(:final text):
+        close();
+        header = text;
+      case DeleteRow():
+        close();
+        header = null;
+        out.add(c);
+      default:
+        run.add(c);
+    }
+  }
+  close();
+  return out;
+}
+
+/// A grouped inset section (lists-and-tables.md; Q15, Q29): an optional
+/// [header], then rounded cells on the grouped background, with inset
+/// separators between them.
+class GroupedSection extends StatelessWidget {
+  const GroupedSection({super.key, this.header, required this.children});
+
+  final String? header;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (header case final h?)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.md,
+                AppSpacing.sm,
+                AppSpacing.md,
+                AppSpacing.xs,
+              ),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  h,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ),
+          Material(
+            color: theme.colorScheme.surface,
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(12)),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, c) in children.indexed) ...[
+                  if (i > 0) const Divider(height: 1, indent: AppSpacing.md),
+                  c,
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -404,9 +671,9 @@ class _FormPageState extends State<FormPage> with DiscardGuard {
 /// the scrolling fields so Done is always on screen (bug report 6 #3). Done
 /// checks the fields, then pops the sheet with true after [onDone]; a null
 /// [onDone] disables it. A field in error stops Done as it stops Save: the
-/// field is scrolled into view and the "Cannot save" dialog shows (bug
-/// report 8 #1). From then on the fields are checked as they are typed, as
-/// after a refused Save (bug report 10 #4).
+/// field is scrolled into view (bug report 8 #1) and a banner counts the
+/// fields to fix, with no dialog (Q9). From then on the fields are checked as
+/// they are typed, as after a refused Save (bug report 10 #4).
 class RowEditorBody extends StatefulWidget {
   const RowEditorBody({
     super.key,
@@ -426,18 +693,29 @@ class RowEditorBody extends StatefulWidget {
 }
 
 class _RowEditorBodyState extends State<RowEditorBody> {
+  final _form = GlobalKey<FormState>();
   var _autovalidate = AutovalidateMode.disabled;
+  var _errors = 0;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final RowEditorBody(:children, :onDone, :onDelete, :title) = widget;
     return Form(
+      key: _form,
       autovalidateMode: _autovalidate,
+      onChanged: () {
+        if (_errors > 0) {
+          setState(
+            () => _errors = _form.currentState!.validateGranularly().length,
+          );
+        }
+      },
       child: Builder(
         builder: (context) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (_errors > 0) _FixBanner(_errors),
             Flexible(
               child: ListView(
                 shrinkWrap: true,
@@ -474,7 +752,7 @@ class _RowEditorBodyState extends State<RowEditorBody> {
                         delete();
                         Navigator.pop(context, true);
                       },
-                      icon: const Icon(Icons.delete_outline),
+                      icon: const Icon(Icons.delete_rounded),
                       label: Text(l.delete),
                     ),
                   const Spacer(),
@@ -482,14 +760,14 @@ class _RowEditorBodyState extends State<RowEditorBody> {
                     onPressed: onDone == null
                         ? null
                         : () {
-                            final invalid = Form.of(context)
+                            final invalid = _form.currentState!
                                 .validateGranularly();
                             if (invalid.isNotEmpty) {
-                              setState(
-                                () => _autovalidate = AutovalidateMode.always,
-                              );
+                              setState(() {
+                                _autovalidate = AutovalidateMode.always;
+                                _errors = invalid.length;
+                              });
                               Scrollable.ensureVisible(invalid.first.context);
-                              showProblems(context, [l.formHasErrors]);
                               return;
                             }
                             onDone();
@@ -556,7 +834,7 @@ class LockNote extends StatelessWidget {
     child: Row(
       children: [
         Icon(
-          Icons.lock_outline,
+          Icons.lock_rounded,
           size: 16,
           color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
@@ -567,8 +845,8 @@ class LockNote extends StatelessWidget {
   );
 }
 
-/// The list view of a master: a search bar, the records, an "Add"
-/// FloatingActionButton, and an empty state that offers the same action.
+/// The list view of a master: a large title, "+" in the toolbar (Q12), a
+/// search bar, the records, and an empty state that offers the same action.
 class MasterList<T> extends StatefulWidget {
   const MasterList({
     super.key,
@@ -608,64 +886,63 @@ class _MasterListState<T> extends State<MasterList<T>> {
       for (final r in rows)
         if (widget.labelOf(r).toLowerCase().contains(_query.toLowerCase())) r,
     ];
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.title),
-        automaticallyImplyLeading: !ListDetailPane.besideDetail(context),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: widget.onAdd,
-        tooltip: l.add,
-        child: const Icon(Icons.add),
-      ),
-      body: switch (widget.rows) {
-        AsyncError(:final error) => Center(
-          child: Text(l.unexpectedError('$error')),
+    return LargeTitleScaffold(
+      title: widget.title,
+      actions: [
+        IconButton(
+          onPressed: widget.onAdd,
+          tooltip: l.addThing(widget.title),
+          icon: const Icon(Icons.add_rounded),
         ),
-        AsyncData() when rows.isEmpty => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(l.emptyList),
-              const SizedBox(height: AppSpacing.md),
-              FilledButton.tonalIcon(
-                onPressed: widget.onAdd,
-                icon: const Icon(Icons.add),
-                label: Text(l.add),
-              ),
-            ],
+      ],
+      slivers: switch (widget.rows) {
+        AsyncError(:final error) => [
+          sliverCentered(Text(l.unexpectedError('$error'))),
+        ],
+        AsyncData() when rows.isEmpty => [
+          sliverCentered(
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(l.emptyList),
+                const SizedBox(height: AppSpacing.md),
+                FilledButton.tonalIcon(
+                  onPressed: widget.onAdd,
+                  icon: const Icon(Icons.add_rounded),
+                  label: Text(l.add),
+                ),
+              ],
+            ),
           ),
-        ),
-        _ => Column(
-          children: [
-            Padding(
+        ],
+        _ => [
+          SliverToBoxAdapter(
+            child: Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
               child: SearchBar(
                 hintText: l.search,
-                leading: const Icon(Icons.search),
+                leading: const Icon(Icons.search_rounded),
                 onChanged: (q) => setState(() => _query = q),
               ),
             ),
-            Expanded(
-              child: ListView(
-                children: [
-                  for (final r in shown)
-                    ListTile(
-                      title: Text(widget.labelOf(r)),
-                      subtitle: switch (widget.subtitleOf?.call(r)) {
-                        final s? => Text(s),
-                        null => null,
-                      },
-                      trailing: (widget.isDisabled?.call(r) ?? false)
-                          ? Chip(label: Text(l.disabled))
-                          : widget.trailingOf?.call(r),
-                      onTap: () => widget.onOpen(r),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+          SliverList.list(
+            children: [
+              for (final r in shown)
+                ListTile(
+                  title: Text(widget.labelOf(r)),
+                  subtitle: switch (widget.subtitleOf?.call(r)) {
+                    final s? => Text(s),
+                    null => null,
+                  },
+                  trailing: (widget.isDisabled?.call(r) ?? false)
+                      ? Chip(label: Text(l.disabled))
+                      : widget.trailingOf?.call(r),
+                  onTap: () => widget.onOpen(r),
+                ),
+            ],
+          ),
+        ],
       },
     );
   }

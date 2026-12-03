@@ -91,8 +91,11 @@ void main() {
         ),
         bottomNavigationBar: NavigationBar(
           destinations: const [
-            NavigationDestination(icon: Icon(Icons.home), label: 'One'),
-            NavigationDestination(icon: Icon(Icons.settings), label: 'Two'),
+            NavigationDestination(icon: Icon(Icons.home_rounded), label: 'One'),
+            NavigationDestination(
+              icon: Icon(Icons.settings_rounded),
+              label: 'Two',
+            ),
           ],
         ),
       ),

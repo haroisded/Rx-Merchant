@@ -1,12 +1,14 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/large_title_scaffold.dart';
 import '../../../core/widgets/list_detail_pane.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../invoices/ui/printing_pages.dart';
 import '../../stock/ui/stock_masters_pages.dart';
 import 'data_pages.dart';
+import 'form_kit.dart';
 import 'naming_series_page.dart';
 import 'settings_pages.dart';
 import 'simple_masters.dart';
@@ -66,7 +68,8 @@ class SetupScreen extends StatelessWidget {
   }
 }
 
-/// The workspace: grouped cards of links, as on an ERPNext workspace.
+/// The workspace: grouped inset sections of links (Q15), as on an ERPNext
+/// workspace, under a large title.
 class SetupHome extends StatelessWidget {
   const SetupHome({super.key, this.selected});
 
@@ -122,41 +125,31 @@ class SetupHome extends StatelessWidget {
         ],
       ),
     ];
-    return Scaffold(
-      // The workspace is the root of Setup; beside a page it has no Back.
-      appBar: AppBar(title: Text(l.navSetup), automaticallyImplyLeading: false),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        children: [
-          for (final (title, links) in groups)
-            Card(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.md,
-                      AppSpacing.md,
-                      AppSpacing.md,
-                      AppSpacing.xs,
-                    ),
-                    child: Text(
-                      title,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ),
-                  for (final (slug, label) in links)
-                    ListTile(
-                      title: Text(label),
-                      selected: slug == selected,
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.go('$setupPath/$slug'),
-                    ),
-                ],
-              ),
-            ),
-        ],
-      ),
+    return LargeTitleScaffold(
+      title: l.navSetup,
+      backgroundColor: Theme.of(context).colorScheme.surfaceDim,
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          sliver: SliverList.list(
+            children: [
+              for (final (title, links) in groups)
+                GroupedSection(
+                  header: title,
+                  children: [
+                    for (final (slug, label) in links)
+                      ListTile(
+                        title: Text(label),
+                        selected: slug == selected,
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => context.go('$setupPath/$slug'),
+                      ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

@@ -139,7 +139,7 @@ class _NamingSeriesPageState extends ConsumerState<NamingSeriesPage> {
                 title: Text(p),
                 subtitle: i == 0 ? Text(l.isDefault) : null,
                 trailing: IconButton(
-                  icon: const Icon(Icons.delete_outline),
+                  icon: const Icon(Icons.delete_rounded),
                   tooltip: l.delete,
                   onPressed: () =>
                       setState(() => _patterns = [...patterns]..removeAt(i)),
@@ -160,7 +160,7 @@ class _NamingSeriesPageState extends ConsumerState<NamingSeriesPage> {
             ),
             const SizedBox(width: AppSpacing.sm),
             IconButton.filledTonal(
-              icon: const Icon(Icons.add),
+              icon: const Icon(Icons.add_rounded),
               tooltip: l.add,
               onPressed: () {
                 final p = _newPattern.text.trim();

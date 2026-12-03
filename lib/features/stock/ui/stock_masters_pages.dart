@@ -43,6 +43,7 @@ Future<void> deleteAndLeave(
         title: l.deleteTitle,
         body: l.deleteBody(label),
         action: l.delete,
+        destructive: true,
       ) ||
       !context.mounted) {
     return;
@@ -77,6 +78,7 @@ class UomPage extends ConsumerWidget {
     final u = recordFor(rows.value!, id, (u) => u.id);
     final db = ref.read(appDatabaseProvider);
     return NamedMasterForm(
+      thing: l.uom,
       key: ValueKey(id),
       title: u?.name ?? l.newRecord(l.uom),
       listPath: path,
@@ -124,6 +126,7 @@ class BrandPage extends ConsumerWidget {
     final b = recordFor(rows.value!, id, (b) => b.id);
     final db = ref.read(appDatabaseProvider);
     return NamedMasterForm(
+      thing: l.brand,
       key: ValueKey(id),
       title: b?.name ?? l.newRecord(l.brand),
       listPath: path,
@@ -273,6 +276,7 @@ class _ItemAttributeFormState extends ConsumerState<_ItemAttributeForm> {
     final a = widget.attribute;
     final db = ref.read(appDatabaseProvider);
     return FormPage(
+      thing: l.itemAttribute,
       title: a?.name ?? l.newRecord(l.itemAttribute),
       onSave: _save,
       onDelete: a == null
@@ -520,6 +524,7 @@ class _ItemPriceFormState extends ConsumerState<_ItemPriceForm> {
     String uomName(int id) => uoms.firstWhere((u) => u.id == id).name;
 
     return FormPage(
+      thing: l.itemPrice,
       title: p == null
           ? l.newRecord(l.itemPrice)
           : '${it?.code} · ${formats.money(p.priceListRate)}',
@@ -861,6 +866,7 @@ class _BatchFormState extends ConsumerState<_BatchForm> {
     final db = ref.read(appDatabaseProvider);
     final it = items.where((i) => i.id == _itemId).firstOrNull;
     return FormPage(
+      thing: l.batch,
       title: b?.batchId ?? l.newRecord(l.batch),
       status: b == null ? null : batchStatusText(l, _expiry),
       onSave: () async {
@@ -1047,6 +1053,7 @@ class _SerialFormState extends ConsumerState<_SerialForm> {
         ? const <BatchRow>[]
         : ref.watch(itemBatchesProvider(_itemId!)).value ?? const [];
     return FormPage(
+      thing: l.serialNo,
       title: s?.serialNo ?? l.newRecord(l.serialNo),
       status: s == null ? null : l.serialStatus(s.status),
       onSave: () async {

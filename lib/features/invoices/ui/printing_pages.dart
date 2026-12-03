@@ -222,7 +222,7 @@ class _PrinterPanel extends ConsumerWidget {
           onPressed: printer == null
               ? null
               : () => _test(context, ref, printer),
-          icon: const Icon(Icons.receipt_outlined),
+          icon: const Icon(Icons.receipt_rounded),
           label: Text(l.testPrint),
         ),
       ],
@@ -357,6 +357,7 @@ class _LetterHeadFormState extends ConsumerState<_LetterHeadForm> {
     final db = ref.read(appDatabaseProvider);
     final scheme = Theme.of(context).colorScheme;
     return FormPage(
+      thing: l.letterHead,
       title: h?.name ?? l.newRecord(l.letterHead),
       onSave: () async {
         final ok = await attempt(
@@ -385,6 +386,7 @@ class _LetterHeadFormState extends ConsumerState<_LetterHeadForm> {
                     title: l.deleteTitle,
                     body: l.deleteBody(h.name),
                     action: l.delete,
+                    destructive: true,
                   ) ||
                   !context.mounted) {
                 return;
@@ -421,18 +423,18 @@ class _LetterHeadFormState extends ConsumerState<_LetterHeadForm> {
           children: [
             IconButton.filledTonal(
               tooltip: l.takePhoto,
-              icon: const Icon(Icons.photo_camera_outlined),
+              icon: const Icon(Icons.photo_camera_rounded),
               onPressed: () => _pick(ImageSource.camera),
             ),
             IconButton.filledTonal(
               tooltip: l.choosePhoto,
-              icon: const Icon(Icons.photo_library_outlined),
+              icon: const Icon(Icons.photo_library_rounded),
               onPressed: () => _pick(ImageSource.gallery),
             ),
             if (_image != null)
               IconButton(
                 tooltip: l.delete,
-                icon: const Icon(Icons.delete_outline),
+                icon: const Icon(Icons.delete_rounded),
                 onPressed: () => setState(() => _image = null),
               ),
           ],
@@ -519,6 +521,7 @@ class PrintHeadingPage extends ConsumerWidget {
     final h = recordFor(rows.value ?? [], id, (h) => h.id);
     final db = ref.read(appDatabaseProvider);
     return NamedMasterForm(
+      thing: l.printHeading,
       key: ValueKey(id),
       title: h?.name ?? l.newRecord(l.printHeading),
       listPath: path,
@@ -595,6 +598,7 @@ class _TermsFormState extends ConsumerState<_TermsForm> {
     final db = ref.read(appDatabaseProvider);
     String? mandatory(String? v) => v!.trim().isEmpty ? l.mandatoryField : null;
     return FormPage(
+      thing: l.termsAndConditions,
       title: t?.title ?? l.newRecord(l.termsAndConditions),
       onSave: () async {
         final ok = await attempt(
@@ -620,6 +624,7 @@ class _TermsFormState extends ConsumerState<_TermsForm> {
                     title: l.deleteTitle,
                     body: l.deleteBody(t.title),
                     action: l.delete,
+                    destructive: true,
                   ) ||
                   !context.mounted) {
                 return;

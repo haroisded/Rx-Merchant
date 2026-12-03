@@ -267,10 +267,17 @@ class _StockEntryFormState extends ConsumerState<_StockEntryForm> {
     String title,
     String body,
     String action,
-    Future<void> Function(int id) run,
-  ) async {
+    Future<void> Function(int id) run, {
+    bool destructive = false,
+  }) async {
     final l = AppLocalizations.of(context);
-    if (!await confirm(context, title: title, body: body, action: action) ||
+    if (!await confirm(
+          context,
+          title: title,
+          body: body,
+          action: action,
+          destructive: destructive,
+        ) ||
         !mounted) {
       return;
     }
@@ -322,6 +329,7 @@ class _StockEntryFormState extends ConsumerState<_StockEntryForm> {
     );
 
     return FormPage(
+      thing: l.stockEntry,
       title:
           e?.name ??
           (e == null ? l.newRecord(l.stockEntry) : l.draftNumber(e.id)),
@@ -343,6 +351,7 @@ class _StockEntryFormState extends ConsumerState<_StockEntryForm> {
                     title: l.deleteTitle,
                     body: l.deleteBody(l.draftNumber(e.id)),
                     action: l.delete,
+                    destructive: true,
                   ) ||
                   !context.mounted) {
                 return;
@@ -369,7 +378,7 @@ class _StockEntryFormState extends ConsumerState<_StockEntryForm> {
         if (_docstatus == 1) ...[
           IconButton(
             tooltip: l.reportStockLedger,
-            icon: const Icon(Icons.receipt_long_outlined),
+            icon: const Icon(Icons.receipt_long_rounded),
             onPressed: () => context.go(
               '/stock/stock-ledger?voucher=${Uri.encodeQueryComponent(e!.name!)}',
             ),
@@ -380,6 +389,7 @@ class _StockEntryFormState extends ConsumerState<_StockEntryForm> {
               l.cancelBody,
               l.cancelDocument,
               db.cancelStockEntry,
+              destructive: true,
             ),
             child: Text(l.cancelDocument),
           ),
@@ -455,7 +465,7 @@ class _StockEntryFormState extends ConsumerState<_StockEntryForm> {
             controller: _scan,
             decoration: InputDecoration(
               labelText: l.scanBarcode,
-              prefixIcon: const Icon(Icons.qr_code),
+              prefixIcon: const Icon(Icons.qr_code_rounded),
               suffixIcon: ScanButton(onScanned: _scanned),
             ),
             onSubmitted: _scanned,

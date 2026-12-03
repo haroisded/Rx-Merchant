@@ -145,7 +145,11 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                   MaterialLocalizations.of(context).cancelButtonLabel,
                 ),
               ),
+              // Destructive, so never the primary button (buttons.md, Role).
               TextButton(
+                style: TextButton.styleFrom(
+                  foregroundColor: Theme.of(context).colorScheme.error,
+                ),
                 onPressed: () => Navigator.pop(context, false),
                 child: Text(l.discardChanges),
               ),
@@ -213,20 +217,20 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     builder: (context, menu, _) => IconButton(
       tooltip: MaterialLocalizations.of(context).showMenuTooltip,
       onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-      icon: const Icon(Icons.more_vert),
+      icon: const Icon(Icons.more_horiz_rounded),
     ),
     menuChildren: [
       MenuItemButton(
-        leadingIcon: const Icon(Icons.receipt_long_outlined),
+        leadingIcon: const Icon(Icons.receipt_long_rounded),
         onPressed: () => setState(() {
           _pane = _pane == _Pane.orders ? _Pane.items : _Pane.orders;
           _done = null;
           _cartOpen = false;
         }),
-        child: Text(l.toggleRecentOrders),
+        child: Text(l.recentOrders),
       ),
       MenuItemButton(
-        leadingIcon: const Icon(Icons.save_outlined),
+        leadingIcon: const Icon(Icons.save_rounded),
         onPressed: () => attempt(
           context,
           ref.read(cartProvider.notifier).saveDraft,
@@ -235,9 +239,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         child: Text(l.saveAsDraft),
       ),
       MenuItemButton(
-        leadingIcon: const Icon(Icons.point_of_sale_outlined),
+        leadingIcon: const Icon(Icons.point_of_sale_rounded),
         onPressed: () => context.go('$posPath/closing'),
-        child: Text(l.closeThePos),
+        child: Text(l.closeRegister),
       ),
     ],
   );
@@ -323,14 +327,14 @@ class _CartBar extends ConsumerWidget {
         top: false,
         child: ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          leading: const Icon(Icons.shopping_cart_outlined),
+          leading: const Icon(Icons.shopping_cart_rounded),
           title: Text(
             '${l.totalQuantity}: ${formats.number(totals?.totalQty ?? 0)}',
           ),
           subtitle: Text(
             '${l.grandTotal}: ${formats.money(totals?.grandTotal ?? 0)}',
           ),
-          trailing: const Icon(Icons.chevron_right),
+          trailing: const Icon(Icons.chevron_right_rounded),
           onTap: onOpen,
         ),
       ),

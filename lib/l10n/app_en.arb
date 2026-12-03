@@ -96,7 +96,14 @@
   "description": "Description",
   "preview": "Preview",
   "problemsTitle": "Cannot save",
-  "formHasErrors": "Some fields need attention. Check the messages under them.",
+  "fixFieldsToSave": "{count, plural, =1{Fix 1 field to save.} other{Fix {count} fields to save.}}",
+  "@fixFieldsToSave": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mandatoryField": "This field is mandatory.",
   "notANumber": "Not a number, or too large. Use \"{mark}\" for decimals.",
   "@notANumber": {
@@ -113,6 +120,22 @@
   "@deleteBody": {
     "placeholders": {
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addThing": "Add {thing}",
+  "@addThing": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteThing": "Delete {thing}",
+  "@deleteThing": {
+    "placeholders": {
+      "thing": {
         "type": "String"
       }
     }
@@ -910,9 +933,9 @@
   "newOrder": "New Order",
   "inWords": "In Words",
   "recentOrders": "Recent Orders",
-  "toggleRecentOrders": "Toggle Recent Orders",
   "saveAsDraft": "Save as Draft",
-  "closeThePos": "Close the POS",
+  "closeRegister": "Close Register…",
+  "applyDiscount": "Apply Discount",
   "remove": "Remove",
   "unsavedChangesTitle": "Unsaved changes",
   "unsavedChangesBody": "The current sale has changes that are not saved.",

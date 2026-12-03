@@ -150,7 +150,7 @@ class NumberPad extends ConsumerWidget {
           onPressed: enabled ? () => onKey(k) : null,
           child: k == '⌫'
               ? Icon(
-                  Icons.backspace_outlined,
+                  Icons.backspace_rounded,
                   semanticLabel: AppLocalizations.of(context).remove,
                 )
               : Text(k == '.' ? ref.watch(formatsProvider).decimalMark : k),

@@ -30,22 +30,14 @@ class AdaptiveShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     // Order is fixed by section 7.3 and must match the router's branches.
+    // One filled glyph in both states (tab-bars.md: "Prefer filled symbols");
+    // the accent colour and the label mark the selection.
     final destinations = [
-      (
-        Icons.point_of_sale_outlined,
-        Icons.point_of_sale,
-        l10n.navCashRegister,
-        0,
-      ),
-      (Icons.receipt_long_outlined, Icons.receipt_long, l10n.navInvoices, 0),
-      (
-        Icons.inventory_2_outlined,
-        Icons.inventory_2,
-        l10n.navStock,
-        stockBadge,
-      ),
-      (Icons.dashboard_outlined, Icons.dashboard, l10n.navDashboard, 0),
-      (Icons.settings_outlined, Icons.settings, l10n.navSetup, 0),
+      (Icons.point_of_sale_rounded, l10n.navCashRegister, 0),
+      (Icons.receipt_long_rounded, l10n.navInvoices, 0),
+      (Icons.inventory_2_rounded, l10n.navStock, stockBadge),
+      (Icons.dashboard_rounded, l10n.navDashboard, 0),
+      (Icons.settings_rounded, l10n.navSetup, 0),
     ];
     Widget icon(IconData data, int badge) =>
         badge > 0 ? Badge.count(count: badge, child: Icon(data)) : Icon(data);
@@ -62,12 +54,8 @@ class AdaptiveShell extends StatelessWidget {
               selectedIndex: navigationShell.currentIndex,
               onDestinationSelected: _go,
               destinations: [
-                for (final (outline, selected, label, badge) in destinations)
-                  NavigationDestination(
-                    icon: icon(outline, badge),
-                    selectedIcon: icon(selected, badge),
-                    label: label,
-                  ),
+                for (final (glyph, label, badge) in destinations)
+                  NavigationDestination(icon: icon(glyph, badge), label: label),
               ],
             ),
           ],
@@ -86,10 +74,9 @@ class AdaptiveShell extends StatelessWidget {
               scrollable: true,
               labelType: NavigationRailLabelType.all,
               destinations: [
-                for (final (outline, selected, label, badge) in destinations)
+                for (final (glyph, label, badge) in destinations)
                   NavigationRailDestination(
-                    icon: icon(outline, badge),
-                    selectedIcon: icon(selected, badge),
+                    icon: icon(glyph, badge),
                     label: Text(label),
                   ),
               ],

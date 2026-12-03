@@ -11,7 +11,7 @@ import '../../../core/db/providers.dart';
 import '../../../core/numbers/formats.dart';
 import '../../../core/widgets/child_table.dart';
 import '../../../core/widgets/date_field.dart';
-import '../../../core/widgets/list_detail_pane.dart';
+import '../../../core/widgets/large_title_scaffold.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../core/widgets/status_colors.dart';
 import '../../../core/widgets/window_size.dart';
@@ -120,130 +120,137 @@ class _ItemListState extends ConsumerState<_ItemList> {
     ];
     void add() => context.go('${widget.path}/new');
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l.item),
-        automaticallyImplyLeading: !ListDetailPane.besideDetail(context),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: add,
-        tooltip: l.add,
-        child: const Icon(Icons.add),
-      ),
-      body: rows.hasValue && rows.value!.isEmpty
-          ? Center(
-              child: Wrap(
-                direction: Axis.vertical,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: AppSpacing.md,
-                children: [
-                  Text(l.emptyList),
-                  FilledButton.tonalIcon(
-                    onPressed: add,
-                    icon: const Icon(Icons.add),
-                    label: Text(l.addItem),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () => context.go('/setup/data-import'),
-                    icon: const Icon(Icons.upload_file),
-                    label: Text(l.importItems),
-                  ),
-                ],
+    return LargeTitleScaffold(
+      title: l.item,
+      actions: [
+        IconButton(
+          onPressed: add,
+          tooltip: l.addItem,
+          icon: const Icon(Icons.add_rounded),
+        ),
+      ],
+      slivers: rows.hasValue && rows.value!.isEmpty
+          ? [
+              sliverCentered(
+                Wrap(
+                  direction: Axis.vertical,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: AppSpacing.md,
+                  children: [
+                    Text(l.emptyList),
+                    FilledButton.tonalIcon(
+                      onPressed: add,
+                      icon: const Icon(Icons.add_rounded),
+                      label: Text(l.addItem),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => context.go('/setup/data-import'),
+                      icon: const Icon(Icons.upload_file_rounded),
+                      label: Text(l.importItems),
+                    ),
+                  ],
+                ),
               ),
-            )
-          : Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.md,
-                    AppSpacing.md,
-                    AppSpacing.md,
-                    0,
-                  ),
-                  child: SearchBar(
-                    controller: _search,
-                    hintText: l.searchItems,
-                    leading: const Icon(Icons.search),
-                    onChanged: (_) => setState(() {}),
-                    // STK-R8: a scan finds the item by its barcode.
-                    trailing: [
-                      ScanButton(
-                        onScanned: (code) =>
-                            setState(() => _search.text = code),
+            ]
+          : [
+              SliverToBoxAdapter(
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.md,
+                        AppSpacing.md,
+                        AppSpacing.md,
+                        0,
                       ),
-                    ],
-                  ),
-                ),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  child: Row(
-                    spacing: AppSpacing.sm,
-                    children: [
-                      FilterChip(
-                        label: Text(
-                          _groupId == null
-                              ? l.itemGroup
-                              : groups.firstWhere((g) => g.id == _groupId).name,
-                        ),
-                        selected: _groupId != null,
-                        onSelected: (_) => _pickGroup(groups),
-                      ),
-                      FilterChip(
-                        label: Text(l.disabled),
-                        selected: _disabledOnly,
-                        onSelected: (on) => setState(() => _disabledOnly = on),
-                      ),
-                      FilterChip(
-                        label: Text(l.hasVariants),
-                        selected: _templatesOnly,
-                        onSelected: (on) => setState(() => _templatesOnly = on),
-                      ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: shown.length,
-                    itemBuilder: (context, i) {
-                      final r = shown[i];
-                      return ListTile(
-                        leading: _Thumbnail(item: r),
-                        title: Text(r.name),
-                        // The stock quantity is in the subtitle, which grows
-                        // with large text; a two-line trailing would not.
-                        subtitle: Text.rich(
-                          TextSpan(
-                            text: r.code,
-                            children: [
-                              if (r.stockItem && !r.template) ...[
-                                const TextSpan(text: '  '),
-                                WidgetSpan(
-                                  alignment: PlaceholderAlignment.middle,
-                                  child: Icon(
-                                    Icons.circle,
-                                    size: 10,
-                                    color: r.qty > 0
-                                        ? StatusColors.of(context).success
-                                        : scheme.error,
-                                  ),
-                                ),
-                                TextSpan(text: ' ${formats.number(r.qty)}'),
-                              ],
-                            ],
+                      child: SearchBar(
+                        controller: _search,
+                        hintText: l.searchItems,
+                        leading: const Icon(Icons.search_rounded),
+                        onChanged: (_) => setState(() {}),
+                        // STK-R8: a scan finds the item by its barcode.
+                        trailing: [
+                          ScanButton(
+                            onScanned: (code) =>
+                                setState(() => _search.text = code),
                           ),
-                        ),
-                        trailing: switch (r.price) {
-                          final p? => Text(formats.money(p)),
-                          null => null,
-                        },
-                        onTap: () => context.go('${widget.path}/${r.id}'),
-                      );
-                    },
-                  ),
+                        ],
+                      ),
+                    ),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.all(AppSpacing.sm),
+                      child: Row(
+                        spacing: AppSpacing.sm,
+                        children: [
+                          FilterChip(
+                            label: Text(
+                              _groupId == null
+                                  ? l.itemGroup
+                                  : groups
+                                        .firstWhere((g) => g.id == _groupId)
+                                        .name,
+                            ),
+                            selected: _groupId != null,
+                            onSelected: (_) => _pickGroup(groups),
+                          ),
+                          FilterChip(
+                            label: Text(l.disabled),
+                            selected: _disabledOnly,
+                            onSelected: (on) =>
+                                setState(() => _disabledOnly = on),
+                          ),
+                          FilterChip(
+                            label: Text(l.hasVariants),
+                            selected: _templatesOnly,
+                            onSelected: (on) =>
+                                setState(() => _templatesOnly = on),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              SliverList.builder(
+                itemCount: shown.length,
+                itemBuilder: (context, i) {
+                  final r = shown[i];
+                  return ListTile(
+                    leading: _Thumbnail(item: r),
+                    title: Text(r.name),
+                    // The stock quantity is in the subtitle, which grows
+                    // with large text; a two-line trailing would not.
+                    subtitle: Text.rich(
+                      TextSpan(
+                        text: r.code,
+                        children: [
+                          if (r.stockItem && !r.template) ...[
+                            const TextSpan(text: '  '),
+                            WidgetSpan(
+                              alignment: PlaceholderAlignment.middle,
+                              child: Icon(
+                                Icons.circle_rounded,
+                                size: 10,
+                                color: r.qty > 0
+                                    ? StatusColors.of(context).success
+                                    : scheme.error,
+                              ),
+                            ),
+                            TextSpan(text: ' ${formats.number(r.qty)}'),
+                          ],
+                        ],
+                      ),
+                    ),
+                    trailing: switch (r.price) {
+                      final p? => Text(formats.money(p)),
+                      null => null,
+                    },
+                    onTap: () => context.go('${widget.path}/${r.id}'),
+                  );
+                },
+              ),
+            ],
     );
   }
 }
@@ -557,8 +564,25 @@ class _ItemFormState extends ConsumerState<_ItemForm> with DiscardGuard {
     final old = _old;
     final db = ref.read(appDatabaseProvider);
     final compact = WindowSize.of(context) == WindowSize.compact;
+    final grouped = Theme.of(context).colorScheme.surfaceDim;
     final tabs = [
-      (l.tabDetails, _details()),
+      (
+        l.tabDetails,
+        [
+          ..._details(),
+          // Q14: Delete is the last row of the form, not in the bar.
+          if (old != null)
+            DeleteRow(
+              thing: l.item,
+              onDelete: () => deleteAndLeave(
+                context,
+                old.itemCode,
+                widget.path,
+                () => db.deleteMaster(db.item, old.id),
+              ),
+            ),
+        ],
+      ),
       (l.tabInventory, _inventory()),
       (l.tabVariants, _variants()),
       (l.tabSales, _sales()),
@@ -567,20 +591,11 @@ class _ItemFormState extends ConsumerState<_ItemForm> with DiscardGuard {
     return DefaultTabController(
       length: tabs.length,
       child: Scaffold(
+        backgroundColor: grouped,
         appBar: AppBar(
           title: Text(old?.itemName ?? l.newRecord(l.item)),
+          backgroundColor: grouped,
           actions: [
-            if (old != null)
-              IconButton(
-                onPressed: () => deleteAndLeave(
-                  context,
-                  old.itemCode,
-                  widget.path,
-                  () => db.deleteMaster(db.item, old.id),
-                ),
-                icon: const Icon(Icons.delete_outline),
-                tooltip: l.delete,
-              ),
             Padding(
               padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
               child: FilledButton(
@@ -608,7 +623,7 @@ class _ItemFormState extends ConsumerState<_ItemForm> with DiscardGuard {
                         index: i,
                         child: ListView(
                           padding: const EdgeInsets.all(AppSpacing.md),
-                          children: children,
+                          children: groupedChildren(children),
                         ),
                       ),
                   ],
@@ -645,7 +660,7 @@ class _ItemFormState extends ConsumerState<_ItemForm> with DiscardGuard {
               // STK-R4: Item Codification help.
               suffixIcon: IconButton(
                 tooltip: l.itemCodificationTitle,
-                icon: const Icon(Icons.help_outline),
+                icon: const Icon(Icons.help_rounded),
                 onPressed: () => showDialog<void>(
                   context: context,
                   builder: (context) => AlertDialog(
@@ -779,18 +794,18 @@ class _ItemFormState extends ConsumerState<_ItemForm> with DiscardGuard {
             ),
           IconButton.filledTonal(
             tooltip: l.takePhoto,
-            icon: const Icon(Icons.photo_camera_outlined),
+            icon: const Icon(Icons.photo_camera_rounded),
             onPressed: () => _pickImage(ImageSource.camera),
           ),
           IconButton.filledTonal(
             tooltip: l.choosePhoto,
-            icon: const Icon(Icons.photo_library_outlined),
+            icon: const Icon(Icons.photo_library_rounded),
             onPressed: () => _pickImage(ImageSource.gallery),
           ),
           if (_image != null)
             IconButton(
               tooltip: l.delete,
-              icon: const Icon(Icons.delete_outline),
+              icon: const Icon(Icons.delete_rounded),
               onPressed: () => setState(() => _image = null),
             ),
         ],
@@ -1020,6 +1035,7 @@ class _ItemFormState extends ConsumerState<_ItemForm> with DiscardGuard {
         ListTile(
           title: Text(l.variantOf),
           subtitle: Text('${template.itemCode} · ${template.itemName}'),
+          trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => context.go('${widget.path}/${template.id}'),
         ),
         for (final a in _attributes)
@@ -1216,11 +1232,11 @@ class _Strip extends ConsumerWidget {
               padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
               child: c.stock
                   ? Chip(
-                      avatar: const Icon(Icons.inventory_2_outlined),
+                      avatar: const Icon(Icons.inventory_2_rounded),
                       label: Text('${c.label}: ${formats.number(c.value)}'),
                     )
                   : ActionChip(
-                      avatar: const Icon(Icons.sell_outlined),
+                      avatar: const Icon(Icons.sell_rounded),
                       label: Text('${c.label}: ${formats.money(c.value)}'),
                       onPressed: () =>
                           context.go('/stock/item-price/${c.priceId}'),
@@ -1228,7 +1244,7 @@ class _Strip extends ConsumerWidget {
             ),
           if (!template)
             ActionChip(
-              avatar: const Icon(Icons.add),
+              avatar: const Icon(Icons.add_rounded),
               label: Text(l.addPrice),
               onPressed: () => context.go('/stock/item-price/new?item=$itemId'),
             ),
@@ -1254,6 +1270,7 @@ class _VariantList extends ConsumerWidget {
             ListTile(
               title: Text(r.code),
               subtitle: Text(r.name),
+              trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => context.go('$path/${r.id}'),
             ),
       ],

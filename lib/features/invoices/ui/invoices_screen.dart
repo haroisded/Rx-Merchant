@@ -6,6 +6,7 @@ import '../../../core/db/app_database.dart';
 import '../../../core/db/providers.dart';
 import '../../../core/numbers/format.dart';
 import '../../../core/widgets/date_field.dart' show systemDates;
+import '../../../core/widgets/large_title_scaffold.dart';
 import '../../../core/widgets/list_detail_pane.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../core/widgets/status_chip.dart';
@@ -126,144 +127,152 @@ class _InvoiceListState extends ConsumerState<InvoiceList> {
       query: query ?? f.query,
       session: session ? f.session : null,
     );
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l.navInvoices),
-        automaticallyImplyLeading: false,
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              AppSpacing.sm,
-              AppSpacing.md,
-              0,
-            ),
-            child: SearchBar(
-              controller: _search,
-              hintText: l.search,
-              leading: const Icon(Icons.search),
-              trailing: [
-                ScanButton(
-                  onScanned: (code) => openScanned(context, ref, code, _query),
+    return LargeTitleScaffold(
+      title: l.navInvoices,
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                  AppSpacing.md,
+                  0,
                 ),
-              ],
-              onChanged: (q) => setState(
-                () => _filters = copy(from: f.from, to: f.to, query: q),
-              ),
-            ),
-          ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.all(AppSpacing.sm),
-            child: Row(
-              children: [
-                for (final s in _statuses)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xs,
+                child: SearchBar(
+                  controller: _search,
+                  hintText: l.search,
+                  leading: const Icon(Icons.search_rounded),
+                  trailing: [
+                    ScanButton(
+                      onScanned: (code) =>
+                          openScanned(context, ref, code, _query),
                     ),
-                    child: FilterChip(
-                      label: Text(statusLabel(l, s)),
-                      selected: f.statuses.contains(s),
-                      onSelected: (on) => _set(
-                        copy(
-                          statuses: on
-                              ? {...f.statuses, s}
-                              : ({...f.statuses}..remove(s)),
-                          from: f.from,
-                          to: f.to,
+                  ],
+                  onChanged: (q) => setState(
+                    () => _filters = copy(from: f.from, to: f.to, query: q),
+                  ),
+                ),
+              ),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                child: Row(
+                  children: [
+                    for (final s in _statuses)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xs,
+                        ),
+                        child: FilterChip(
+                          label: Text(statusLabel(l, s)),
+                          selected: f.statuses.contains(s),
+                          onSelected: (on) => _set(
+                            copy(
+                              statuses: on
+                                  ? {...f.statuses, s}
+                                  : ({...f.statuses}..remove(s)),
+                              from: f.from,
+                              to: f.to,
+                            ),
+                          ),
                         ),
                       ),
+                    // The closing entry's link: one POS session's invoices.
+                    if (f.session != null)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xs,
+                        ),
+                        child: InputChip(
+                          label: Text(l.posOpeningEntry),
+                          selected: true,
+                          onDeleted: () => _set(
+                            copy(from: f.from, to: f.to, session: false),
+                          ),
+                        ),
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.xs,
+                      ),
+                      child: InputChip(
+                        avatar: const Icon(Icons.date_range_rounded),
+                        label: Text(
+                          range == null
+                              ? l.dateRange
+                              : '${formats.date(range.start)} – '
+                                    '${formats.date(range.end)}',
+                        ),
+                        selected: range != null,
+                        showCheckmark: false,
+                        onDeleted: range == null
+                            ? null
+                            : () => _set(copy(from: null, to: null)),
+                        onPressed: () async {
+                          final now = DateTime.now();
+                          final picked = await showDateRangePicker(
+                            context: context,
+                            builder: systemDates(formats),
+                            firstDate: DateTime(2000),
+                            lastDate: now,
+                            initialDateRange: range,
+                          );
+                          if (picked != null) {
+                            _set(
+                              copy(
+                                from: day(picked.start),
+                                to: day(picked.end),
+                              ),
+                            );
+                          }
+                        },
+                      ),
                     ),
-                  ),
-                // The closing entry's link: one POS session's invoices.
-                if (f.session != null)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xs,
-                    ),
-                    child: InputChip(
-                      label: Text(l.posOpeningEntry),
-                      selected: true,
-                      onDeleted: () =>
-                          _set(copy(from: f.from, to: f.to, session: false)),
-                    ),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xs,
-                  ),
-                  child: InputChip(
-                    avatar: const Icon(Icons.date_range),
-                    label: Text(
-                      range == null
-                          ? l.dateRange
-                          : '${formats.date(range.start)} – '
-                                '${formats.date(range.end)}',
-                    ),
-                    selected: range != null,
-                    showCheckmark: false,
-                    onDeleted: range == null
-                        ? null
-                        : () => _set(copy(from: null, to: null)),
-                    onPressed: () async {
-                      final now = DateTime.now();
-                      final picked = await showDateRangePicker(
-                        context: context,
-                        builder: systemDates(formats),
-                        firstDate: DateTime(2000),
-                        lastDate: now,
-                        initialDateRange: range,
-                      );
-                      if (picked != null) {
-                        _set(
-                          copy(from: day(picked.start), to: day(picked.end)),
-                        );
-                      }
-                    },
-                  ),
+                  ],
                 ),
-              ],
+              ),
+            ],
+          ),
+        ),
+        ...switch (rows) {
+          AsyncError(:final error) => [
+            sliverCentered(Text(l.unexpectedError('$error'))),
+          ],
+          AsyncData(value: final list) when list.isEmpty => [
+            sliverCentered(
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Text(
+                  filtered ? l.noEntries : l.invoicesEmpty,
+                  textAlign: TextAlign.center,
+                ),
+              ),
             ),
-          ),
-          Expanded(
-            child: switch (rows) {
-              AsyncError(:final error) => Center(
-                child: Text(l.unexpectedError('$error')),
-              ),
-              AsyncData(value: final list) when list.isEmpty => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Text(
-                    filtered ? l.noEntries : l.invoicesEmpty,
-                    textAlign: TextAlign.center,
+          ],
+          AsyncData(value: final list) => [
+            SliverList.builder(
+              itemCount: list.length,
+              itemBuilder: (context, i) {
+                final s = list[i];
+                final at = DateTime.parse(s.postingDatetime);
+                return ListTile(
+                  selected: s.id == widget.selected,
+                  title: Text(s.name ?? l.draftNumber(s.id)),
+                  subtitle: Text(
+                    '${formats.date(at)} ${formats.time(at)}'
+                    '  ·  ${formats.money(s.grandTotal)}',
                   ),
-                ),
-              ),
-              AsyncData(value: final list) => ListView.builder(
-                itemCount: list.length,
-                itemBuilder: (context, i) {
-                  final s = list[i];
-                  final at = DateTime.parse(s.postingDatetime);
-                  return ListTile(
-                    selected: s.id == widget.selected,
-                    title: Text(s.name ?? l.draftNumber(s.id)),
-                    subtitle: Text(
-                      '${formats.date(at)} ${formats.time(at)}'
-                      '  ·  ${formats.money(s.grandTotal)}',
-                    ),
-                    trailing: StatusChip(s.status),
-                    onTap: () => _open(s),
-                  );
-                },
-              ),
-              _ => const Center(child: CircularProgressIndicator()),
-            },
-          ),
-        ],
-      ),
+                  trailing: StatusChip(s.status),
+                  onTap: () => _open(s),
+                );
+              },
+            ),
+          ],
+          _ => [sliverCentered(const CircularProgressIndicator())],
+        },
+      ],
     );
   }
 }
