@@ -189,7 +189,7 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
         ListTile(
           title: Text(languageName(code)),
           selected: code == _language,
-          trailing: code == _language ? const Icon(Icons.check) : null,
+          trailing: code == _language ? const Icon(Icons.check_rounded) : null,
           onTap: () => setState(() => _language = code),
         ),
       // A new device can take an old store's data instead of setting up
@@ -201,7 +201,7 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
       const SizedBox(height: AppSpacing.sm),
       OutlinedButton.icon(
         onPressed: _busy ? null : _restore,
-        icon: const Icon(Icons.restore),
+        icon: const Icon(Icons.restore_rounded),
         label: Text(l.restoreFromBackup),
       ),
     ],
@@ -302,13 +302,13 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
       const SizedBox(height: AppSpacing.lg),
       FilledButton.icon(
         onPressed: _busy ? null : () => _finish('/pos'),
-        icon: const Icon(Icons.point_of_sale),
+        icon: const Icon(Icons.point_of_sale_rounded),
         label: Text(l.openCashRegister),
       ),
       const SizedBox(height: AppSpacing.sm),
       OutlinedButton.icon(
         onPressed: _busy ? null : () => _finish('/stock/item/new'),
-        icon: const Icon(Icons.inventory_2_outlined),
+        icon: const Icon(Icons.inventory_2_rounded),
         label: Text(l.addFirstItem),
       ),
       const SizedBox(height: AppSpacing.sm),

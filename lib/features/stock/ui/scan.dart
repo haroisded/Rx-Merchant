@@ -62,7 +62,7 @@ class ScanButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
     tooltip: AppLocalizations.of(context).scanBarcode,
-    icon: const Icon(Icons.qr_code_scanner),
+    icon: const Icon(Icons.qr_code_scanner_rounded),
     onPressed: () async {
       final code = await scanBarcode(context);
       if (code != null) onScanned(code);

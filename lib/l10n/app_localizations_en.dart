@@ -127,8 +127,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get problemsTitle => 'Cannot save';
 
   @override
-  String get formHasErrors =>
-      'Some fields need attention. Check the messages under them.';
+  String fixFieldsToSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fix $count fields to save.',
+      one: 'Fix 1 field to save.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get mandatoryField => 'This field is mandatory.';
@@ -150,6 +157,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String deleteBody(String name) {
     return 'Delete $name? This cannot be undone.';
+  }
+
+  @override
+  String addThing(String thing) {
+    return 'Add $thing';
+  }
+
+  @override
+  String deleteThing(String thing) {
+    return 'Delete $thing';
   }
 
   @override
@@ -1686,13 +1703,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recentOrders => 'Recent Orders';
 
   @override
-  String get toggleRecentOrders => 'Toggle Recent Orders';
-
-  @override
   String get saveAsDraft => 'Save as Draft';
 
   @override
-  String get closeThePos => 'Close the POS';
+  String get closeRegister => 'Close Register…';
+
+  @override
+  String get applyDiscount => 'Apply Discount';
 
   @override
   String get remove => 'Remove';

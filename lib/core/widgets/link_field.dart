@@ -53,12 +53,12 @@ class LinkField<T extends Object> extends StatelessWidget {
             errorText: errorText,
             suffixIcon: canClear
                 ? IconButton(
-                    icon: const Icon(Icons.clear),
+                    icon: const Icon(Icons.clear_rounded),
                     tooltip: MaterialLocalizations.of(context)
                         .clearButtonTooltip,
                     onPressed: () => onChanged(null),
                   )
-                : const Icon(Icons.arrow_drop_down),
+                : const Icon(Icons.arrow_drop_down_rounded),
           ),
           child: value == null ? null : Text(labelOf(value)),
         ),
@@ -84,7 +84,7 @@ class LinkField<T extends Object> extends StatelessWidget {
             ),
           if (onCreateNew != null)
             ListTile(
-              leading: const Icon(Icons.add),
+              leading: const Icon(Icons.add_rounded),
               title: Text(AppLocalizations.of(context).createNew),
               onTap: () {
                 close();

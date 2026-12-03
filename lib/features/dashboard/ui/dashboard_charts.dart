@@ -105,7 +105,7 @@ class ChartCard extends StatelessWidget {
             children: [
               TextButton.icon(
                 onPressed: () => _table(context),
-                icon: const Icon(Icons.table_rows_outlined),
+                icon: const Icon(Icons.table_rows_rounded),
                 label: Text(
                   title,
                   style: Theme.of(context).textTheme.titleMedium,

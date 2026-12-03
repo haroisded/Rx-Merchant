@@ -30,4 +30,5 @@
 
 
 # user-prompt
+- read "B:\Development-Projects\rx_merchant\.claude\Apple-Design-Overhaul-Plans\progress.txt"
 - read and do "B:\Development-Projects\rx_merchant\.claude\Apple-Design-Overhaul-Plans\00-overview-and-decisions.md"

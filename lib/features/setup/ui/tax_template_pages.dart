@@ -202,6 +202,7 @@ class _SalesTaxesTemplateFormState
         taxes.where((x) => x.id == id).firstOrNull?.name ?? '';
 
     return FormPage(
+      thing: l.salesTaxesTemplate,
       title: t?.title ?? l.newRecord(l.salesTaxesTemplate),
       onSave: _save,
       onDelete: t == null
@@ -213,6 +214,7 @@ class _SalesTaxesTemplateFormState
                     title: l.deleteTitle,
                     body: l.deleteBody(t.title),
                     action: l.delete,
+                    destructive: true,
                   ) ||
                   !context.mounted) {
                 return;
@@ -626,6 +628,7 @@ class _ItemTaxTemplateFormState extends ConsumerState<_ItemTaxTemplateForm> {
         taxes.where((x) => x.id == id).firstOrNull?.name ?? '';
 
     return FormPage(
+      thing: l.itemTaxTemplate,
       title: t?.title ?? l.newRecord(l.itemTaxTemplate),
       onSave: _save,
       onDelete: t == null
@@ -637,6 +640,7 @@ class _ItemTaxTemplateFormState extends ConsumerState<_ItemTaxTemplateForm> {
                     title: l.deleteTitle,
                     body: l.deleteBody(t.title),
                     action: l.delete,
+                    destructive: true,
                   ) ||
                   !context.mounted) {
                 return;

@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/app_database.dart';
 import '../../../core/db/providers.dart';
-import '../../../core/widgets/list_detail_pane.dart';
+import '../../../core/widgets/large_title_scaffold.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../setup/data/setup_queries.dart';
@@ -71,7 +71,7 @@ class _TreeListState extends State<TreeList> {
       }
       return ExpansionTile(
         title: Text(n.name),
-        leading: const Icon(Icons.folder_outlined),
+        leading: const Icon(Icons.folder_rounded),
         initiallyExpanded: n.parentId == null,
         childrenPadding: const EdgeInsetsDirectional.only(start: AppSpacing.lg),
         trailing: Row(
@@ -79,12 +79,12 @@ class _TreeListState extends State<TreeList> {
           children: [
             IconButton(
               tooltip: l.addChild,
-              icon: const Icon(Icons.add),
+              icon: const Icon(Icons.add_rounded),
               onPressed: () => context.go('${widget.path}/new?parent=${n.id}'),
             ),
             IconButton(
               tooltip: l.edit,
-              icon: const Icon(Icons.edit_outlined),
+              icon: const Icon(Icons.edit_rounded),
               onPressed: () => open(n),
             ),
           ],
@@ -93,41 +93,40 @@ class _TreeListState extends State<TreeList> {
       );
     }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.title),
-        automaticallyImplyLeading: !ListDetailPane.besideDetail(context),
-        actions: [
-          IconButton(
-            tooltip: _flat ? l.treeView : l.listView,
-            icon: Icon(_flat ? Icons.account_tree_outlined : Icons.list),
-            onPressed: () => setState(() => _flat = !_flat),
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => context.go('${widget.path}/new'),
-        tooltip: l.add,
-        child: const Icon(Icons.add),
-      ),
-      body: ListView(
-        children: _flat
-            ? [
-                for (final n in [
-                  ...nodes,
-                ]..sort((a, b) => a.name.compareTo(b.name)))
-                  ListTile(
-                    title: Text(n.name),
-                    subtitle: n.isGroup ? Text(l.isGroup) : null,
-                    trailing: disabled(n),
-                    onTap: () => open(n),
-                  ),
-              ]
-            : [
-                for (final n in nodes)
-                  if (n.parentId == null) node(n),
-              ],
-      ),
+    return LargeTitleScaffold(
+      title: widget.title,
+      actions: [
+        IconButton(
+          tooltip: _flat ? l.treeView : l.listView,
+          icon: Icon(_flat ? Icons.account_tree_rounded : Icons.list_rounded),
+          onPressed: () => setState(() => _flat = !_flat),
+        ),
+        IconButton(
+          tooltip: l.addThing(widget.title),
+          icon: const Icon(Icons.add_rounded),
+          onPressed: () => context.go('${widget.path}/new'),
+        ),
+      ],
+      slivers: [
+        SliverList.list(
+          children: _flat
+              ? [
+                  for (final n in [
+                    ...nodes,
+                  ]..sort((a, b) => a.name.compareTo(b.name)))
+                    ListTile(
+                      title: Text(n.name),
+                      subtitle: n.isGroup ? Text(l.isGroup) : null,
+                      trailing: disabled(n),
+                      onTap: () => open(n),
+                    ),
+                ]
+              : [
+                  for (final n in nodes)
+                    if (n.parentId == null) node(n),
+                ],
+        ),
+      ],
     );
   }
 }
@@ -253,12 +252,13 @@ class _WarehouseFormState extends ConsumerState<_WarehouseForm> {
     final w = widget.warehouse;
     final db = ref.read(appDatabaseProvider);
     return FormPage(
+      thing: l.warehouse,
       title: w?.name ?? l.newRecord(l.warehouse),
       actions: [
         if (w != null)
           IconButton(
             tooltip: l.reportStockBalance,
-            icon: const Icon(Icons.inventory_outlined),
+            icon: const Icon(Icons.inventory_rounded),
             onPressed: () =>
                 context.go('/stock/stock-balance?warehouse=${w.id}'),
           ),
@@ -414,6 +414,7 @@ class _ItemGroupFormState extends ConsumerState<_ItemGroupForm> {
     final db = ref.read(appDatabaseProvider);
     final templates = ref.watch(itemTaxTemplatesProvider).value ?? [];
     return FormPage(
+      thing: l.itemGroup,
       title: g?.name ?? l.newRecord(l.itemGroup),
       onSave: () async {
         final ok = await attempt(

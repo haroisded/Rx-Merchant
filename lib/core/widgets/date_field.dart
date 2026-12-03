@@ -67,11 +67,11 @@ class DateField extends StatelessWidget {
           enabled: enabled,
           suffixIcon: v != null && !mandatory && enabled
               ? IconButton(
-                  icon: const Icon(Icons.clear),
+                  icon: const Icon(Icons.clear_rounded),
                   tooltip: MaterialLocalizations.of(context).clearButtonTooltip,
                   onPressed: () => onChanged(null),
                 )
-              : const Icon(Icons.calendar_today_outlined),
+              : const Icon(Icons.calendar_today_rounded),
         ),
         child: shown == null ? null : Text(shown),
       ),

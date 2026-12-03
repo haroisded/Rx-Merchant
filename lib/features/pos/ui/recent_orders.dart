@@ -60,7 +60,7 @@ class _RecentOrdersState extends ConsumerState<RecentOrders> {
           ),
           child: SearchBar(
             hintText: l.search,
-            leading: const Icon(Icons.search),
+            leading: const Icon(Icons.search_rounded),
             trailing: [
               ScanButton(onScanned: (code) => openScanned(context, ref, code)),
             ],
@@ -105,12 +105,12 @@ class _RecentOrdersState extends ConsumerState<RecentOrders> {
                                   IconButton(
                                     tooltip: l.edit,
                                     onPressed: () => widget.onEdit(s.id),
-                                    icon: const Icon(Icons.edit_outlined),
+                                    icon: const Icon(Icons.edit_rounded),
                                   ),
                                   IconButton(
                                     tooltip: l.delete,
                                     onPressed: () => _delete(s),
-                                    icon: const Icon(Icons.delete_outline),
+                                    icon: const Icon(Icons.delete_rounded),
                                   ),
                                 ],
                               )
@@ -121,7 +121,7 @@ class _RecentOrdersState extends ConsumerState<RecentOrders> {
                                   IconButton(
                                     tooltip: l.printReceipt,
                                     onPressed: () => openPrint(context, s.id),
-                                    icon: const Icon(Icons.print_outlined),
+                                    icon: const Icon(Icons.print_rounded),
                                   ),
                                   if (s.docstatus == 1 && s.isReturn == 0)
                                     IconButton(
@@ -129,7 +129,7 @@ class _RecentOrdersState extends ConsumerState<RecentOrders> {
                                       onPressed: () =>
                                           context.go(returnPath(s.id)),
                                       icon: const Icon(
-                                        Icons.assignment_return_outlined,
+                                        Icons.assignment_return_rounded,
                                       ),
                                     ),
                                 ],
@@ -152,6 +152,7 @@ class _RecentOrdersState extends ConsumerState<RecentOrders> {
           title: l.deleteTitle,
           body: l.deleteBody(s.name ?? l.draftName(s.id)),
           action: l.delete,
+          destructive: true,
         ) &&
         mounted) {
       await attempt(context, () async {

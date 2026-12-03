@@ -1,0 +1,420 @@
+RX MERCHANT - SESSION REPORT
+============================
+
+Written:      2026-12-03 15:47 (+08:00)
+Branch:       main
+Based on:     e7433b3 "RX MERCHANT - SESSION REPORT" (issue 20, Apple Design
+              Overhaul S1)
+Committed:    nothing. Every change below is in the working tree, for you to commit.
+Covers:       the request in .claude/current-user-prompt.txt: read progress.txt,
+              then "read and do" .claude/Apple-Design-Overhaul-Plans/
+              00-overview-and-decisions.md. progress.txt said S1 was done and
+              S2 next, so this session built S2 only (02-s2-platform-
+              conventions.md), with the plan you approved. Then the wrap-up the
+              CLAUDE file and plan 00 section 7 ask for (Flutter and Ponytail
+              reviews, Ponytail fixes, this report, the system documentation,
+              progress.txt, Graphify).
+
+
+1. SUGGESTED COMMIT MESSAGE
+---------------------------
+
+Apple Design Overhaul S2: platform conventions
+
+- Icons: Material Rounded and filled everywhere; chevron Back
+  (ActionIconTheme); horizontal ellipsis for More; one glyph per tab
+- LargeTitleScaffold: large titles that collapse on scroll on Invoices,
+  Stock, Dashboard, Setup and every master list (standard bar at large
+  text; no implied Back beside an open record)
+- "+" in the toolbar ("Add {Thing}") instead of floating action buttons
+- confirm(destructive: true): action sheet on phones, red TextButton
+  dialog on tablets, for Delete, Discard, Void, Restore, Cancel Last
+  Closing and stock Cancel
+- Inline validation: a "Fix {n} fields to save." banner instead of the
+  "Cannot save" dialog for field errors (business rules keep the dialog)
+- Red "Delete {Thing}" row at the end of forms; grouped inset sections
+  (GroupedSection, groupedChildren) on Setup, Stock, settings and forms
+- Copy: Apply Discount, Recent Orders, Close Register…
+- System documentation issue 21; progress.txt; graphify refreshed
+- Tests: 338 -> 345
+
+
+2. RESULT IN SHORT
+------------------
+
+S2 is built. Hard Audit findings 6, 7, 9, 10, 11, 13, 14 and 20 are
+closed. Two reviews ran and their findings were taken or answered.
+
+  dart format (check)           138 files, 0 changed
+  flutter analyze               No issues found
+  dart fix --dry-run            Nothing to fix
+  flutter test --timeout 60s    345 of 345 pass (was 338)
+  flutter build apk --release   builds, 90.8 MB
+  Phone emulator                icons, large titles, "+", action sheets,
+                                banner, Delete row, grouped sections, menu,
+                                text 1.3 and 2.0, dark; no Flutter errors
+  Tablet emulator               dialog with red action, one Back beside a
+                                list, grouped forms, portrait at 2.0; no
+                                Flutter errors
+
+Not done, stated plainly:
+  - No real device was used.
+  - TalkBack itself was not switched on. The labels ("Add Mode of
+    Payment", "Fix 1 field to save.", the sheet rows) were read through
+    uiautomator, which shows what TalkBack reads.
+  - Increase Contrast was not re-checked on the new grouped screens (its
+    tokens did not change since issue 20).
+  - "Remove animations" belongs to S4.
+
+
+3. WHAT WAS DONE
+----------------
+
+3.1 Your decisions this session
+  - The plan as approved (build S2 only).
+
+3.2 S2-1 Icons (Q16, finding 20)
+  - Every Icons.x / x_outlined / x_outline in lib/ became Icons.x_rounded
+    (69 names, 34 files; each checked to exist in material_ui 1.11.0).
+    more_vert -> more_horiz_rounded (Register menu, invoice).
+  - app.dart: ActionIconThemeData(backButtonIconBuilder) draws
+    arrow_back_ios_new_rounded, so every BackButton is a chevron. The
+    Checkout panel's own back icon became a BackButton (review fix).
+  - adaptive_shell.dart: one glyph per destination, no selectedIcon.
+
+3.3 S2-2 Large titles (Q11, finding 14)
+  - New lib/core/widgets/large_title_scaffold.dart: LargeTitleScaffold
+    (CustomScrollView: SliverAppBar.large, or a pinned SliverAppBar at
+    largeText; automaticallyImplyLeading = !besideDetail) and
+    sliverCentered(child) for empty, loading and error states.
+  - Used by InvoiceList, StockHome, DashboardScreen (its body is now a
+    sliver), SetupHome, MasterList, the Item list and TreeList.
+  - Change from the plan: the plan said NestedScrollView with each
+    screen's box body. A pinned bar inside a NestedScrollView hides the
+    top 64dp of a box body once collapsed (it needs the overlap
+    absorber/injector, which needs slivers anyway), so the screens hand
+    over slivers. Side effect: search bars and filter chips scroll away
+    with the rows, as a search field under an iOS large title does.
+
+3.4 S2-3 Add in the toolbar (Q12, finding 9)
+  - MasterList, the Item list and TreeList: the FAB is gone; a "+"
+    IconButton in the toolbar with the tooltip "Add {Thing}" (addThing;
+    the Item list keeps "Add Item"). Empty states keep their Add button.
+
+3.5 S2-4 Confirmations (Q13, finding 6)
+  - confirm(..., destructive: true): Compact, a bottom sheet on the root
+    navigator (drag handle, safe area, scrolls at large text) with the
+    title and body centred, a red action row and a Cancel row. Wider, an
+    AlertDialog with the action as a red TextButton and Cancel focused.
+    Dismissing is Cancel. Non-destructive: the FilledButton, as before.
+  - destructive: true from deleteAndLeave (7 delete flows), the other
+    deletes (simple_masters, tax_template_pages x2, printing_pages x2,
+    recent_orders, stock_entry, stock_reconciliation), DiscardGuard,
+    invoice Void (Cancel), Restore, Cancel Last Closing, and the Cancel of
+    Stock Entry and Stock Reconciliation (_act(..., destructive: true)).
+    Submit, Post (return form) and the closing entry stay as they were.
+  - pos_screen _replaceCart: Discard Changes is a red TextButton.
+
+3.6 S2-5 Inline validation (Q9, finding 7) - CHANGED ON PURPOSE
+  - DiscardGuard.validateAndSave and RowEditorBody's Done no longer open
+    "Cannot save" for field errors. They keep AutovalidateMode.always,
+    count the fields in error into a banner above the form ("Fix {n}
+    fields to save.", error tint, TalkBack live region), recount on every
+    change until 0, open the first error's FormTab and scroll it into view
+    in its own list.
+  - This replaces the dialog that bug report 8 #1 and bug report 10 #4
+    defined (issues 15 and 17). The field errors under the fields and the
+    "check as you type after a refusal" behaviour stay.
+  - attempt() and showProblems() stay for business-rule refusals,
+    RefusedAll and unexpected errors. formHasErrors is deleted.
+
+3.7 S2-6 Delete row (Q14, finding 10)
+  - FormPage: no Delete in the app bar. New `thing` (the record type);
+    with onDelete the form ends with DeleteRow, a red centred "Delete
+    {Thing}" row in its own section. Every FormPage with onDelete (12)
+    and NamedMasterForm (6 callers) pass it.
+  - Item form: Delete left the app bar; "Delete Item" ends the Details
+    tab.
+
+3.8 S2-7 Grouped inset sections (Q15, Q29)
+  - form_kit.dart: GroupedSection (optional header in titleSmall label 2,
+    a semantics header; rounded cells on surfaceDim; inset separators)
+    and groupedChildren (each SectionHeading starts a section; a
+    DeleteRow stays its own section).
+  - FormPage and the Item form's tabs group their children, so every
+    record form, SinglesForm and settings page is grouped with no caller
+    change. Setup and Stock workspaces: grouped rows with chevrons.
+  - Data lists stay plain. Chevrons added to the Item form's "Variant Of"
+    and variant rows (spec review).
+
+3.9 S2-8 Copy (findings 11, 13)
+  - Discount dialog: "Apply Discount". Register menu: "Recent Orders",
+    "Close Register…"; "Save as Draft" kept.
+
+3.10 Messages (659, was 657)
+  Added addThing "Add {thing}", deleteThing "Delete {thing}",
+  fixFieldsToSave (plural), applyDiscount, closeRegister. Removed
+  formHasErrors, toggleRecentOrders, closeThePos. Other values untouched
+  (S3).
+
+3.11 Tests (338 -> 345)
+  New   test/features/setup/ui/form_kit_test.dart (7): destructive confirm
+        on a phone (sheet, red action, Cancel false, action true); on a
+        tablet (dialog, red TextButton, tap outside false); non-destructive
+        keeps the FilledButton; FormPage banner 2 -> 1 -> none, then saves;
+        the Delete row last and red, no Delete in the bar; MasterList with
+        no FAB, "Add Brand", large title at 1.0 and standard bar at 2.0.
+  Changed  number_field_test.dart and stock_ui_test.dart: the refused
+        Done / Save tests expect the banner, not "Cannot save" (on
+        purpose, 3.6); "Add Stock Entry" / "Add $document" tooltips;
+        app_test.dart: title finders accept the large title's two copies;
+        icon finders for the app's own icons use the rounded names (the
+        date picker's edit and SegmentedButton's check are Flutter's own
+        and were left as they were).
+
+3.12 Documents
+  .claude/erpnext-planner/system-documentation.md  issue 21 (section 7)
+  .claude/Apple-Design-Overhaul-Plans/progress.txt  S2 done, S3 next
+  graphify-out/  "graphify update ." (section 9)
+
+
+4. CODE REVIEW RESULTS
+----------------------
+
+4.1 Ponytail review (ponytail-review skill, on the diff)
+  "Lean already. Ship." The two SliverAppBar branches are different
+  constructors; the DeleteRow case in groupedChildren is what lets the
+  Item form end a tab with it; the banner recount lives in two form
+  owners (3 lines each).
+
+4.2 Flutter review (analyze, dart fix, code-review skill: standards +
+    spec reviewers)
+  Standards. Taken:
+    - payment_panel.dart hard-coded the chevron: now a BackButton, so it
+      follows ActionIconTheme.
+  Left, with the reason:
+    - R1 section 6.1 says Submit and Cancel confirm in an AlertDialog. Q13
+      replaces that with an action sheet on phones; plans stay history
+      (Q8); recorded in D-119.
+    - GroupedSection/DeleteRow/groupedChildren live in form_kit.dart,
+      beside FormPage and MasterList (16 files import the kit).
+    - SetupHome and StockHome build near-identical sections: the shape was
+      already duplicated before; Stock's carries a badge.
+    - surfaceDim is named in four places: it is the documented grouped
+      background role (D-113).
+    - The nine delete confirmations: only the destructive flag changed;
+      S3 rewrites their messages.
+    - `thing` beside onDelete, and the name `thing`: it matches the
+      "Add {Thing}" / "Delete {Thing}" messages of the decision log.
+  Spec. Taken:
+    - Chevrons on the Item form's "Variant Of" and variant rows.
+    - Checked on the phone: a two-line large title at text 1.3 (Android's
+      last step below 1.5) is not cut. No change needed.
+  Left:
+    - Search bar and chips scroll away (3.3, D-118).
+    - A section's fields share one padded cell, so there are no
+      separators between fields and a switch row is inset twice (D-121).
+    - The Low Stock row keeps its count badge instead of a chevron.
+    - The first error is scrolled into view in its own list only, so a
+      tab switch in progress is not disturbed.
+    - No widget tests for the red Discard in _replaceCart and the menu
+      wording; checked on the phone.
+
+
+5. VERIFICATION EVIDENCE
+------------------------
+
+All run on 2026-12-03, after the last code change.
+
+  $ dart format --output=none --set-exit-if-changed lib test
+  Formatted 138 files (0 changed)
+  $ flutter analyze
+  No issues found!
+  $ dart fix --dry-run
+  Nothing to fix!
+  $ flutter test --timeout 60s
+  00:35 +345: All tests passed!
+  $ flutter build apk --release
+  Built build\app\outputs\flutter-apk\app-release.apk (90.8MB)
+
+  Phone (Medium_Phone_API_36.1). CLAUDE.txt flow: -no-snapshot-load,
+  uninstall, flutter run --no-enable-impeller. United States, "S2Store".
+    - Tab bar: one filled rounded icon per tab, accent on the selected.
+    - Setup: large title, collapses into the bar on scroll; grouped
+      sections with headers and chevrons.
+    - Mode of Payment: chevron Back, "+" read as "Add Mode of Payment",
+      no FAB. Wire Transfer: grouped fields, red "Delete Mode of Payment"
+      last, nothing in the bar but Save.
+    - Delete: action sheet over the tab bar (Delete?, body, red Delete,
+      Cancel). Swiped down: dismissed, record kept.
+    - Name emptied, Save: no dialog; "Fix 1 field to save." and "This
+      field is mandatory."; typing removed the banner.
+    - Back with changes: "Unsaved changes" sheet, red Discard Changes;
+      Cancel kept the form; Discard Changes left it.
+    - Text 1.3: "Sales Taxes and Charges Template" on two lines in the
+      expanded bar, not cut. Text 2.0: the standard bar ("Sales Taxes and
+      Ch…"); grouped rows grow.
+    - Register: compact bar; the ellipsis menu lists Recent Orders, Save
+      as Draft, Close Register….
+    - Invoices, Dashboard: large titles. Dark: black grouped background,
+      #1C1C1E cells.
+    - Item APPL (50 at 2.00, sells at 25.00): grouped Item form, "Delete
+      Item" at the end of Details. A sale ACC-SINV-2026-00001; Checkout's
+      Back is the themed chevron. Invoice › ellipsis › Cancel: action
+      sheet; Cancel left it Paid.
+    - Run log: no Flutter errors.
+  Tablet (Medium_Tablet), same flow, "TabStore":
+    - Landscape: Setup workspace (large title, grouped, no Back) beside a
+      two-column grouped form with the Delete row. Delete: dialog with a
+      red Delete TextButton and Cancel; a tap outside and Back both close
+      it with no change.
+    - Stock › Item › Add Item: the Item list beside the form has a large
+      title and "+"; one Back only (the form's).
+    - Portrait at text 2.0: grouped form, Delete row whole.
+    - Run log: no Flutter errors.
+  Both emulators were reset (text 1.0, light, rotation auto) and shut
+  down.
+
+
+6. DECISIONS MADE ON YOUR BEHALF
+--------------------------------
+
+  1. At text 1.5 and up the large title falls back to the standard bar.
+  2. The Stock workspace, the Item list and the Warehouse and Item Group
+     trees got the large title, "+" and grouping like Setup and
+     MasterList.
+  3. The Item form's "Delete Item" row ends its Details tab.
+  4. Chevrons only on grouped navigation rows (and the Item form's
+     variant rows); data lists stay plain.
+  5. The fields-to-fix banner is pinned above the scrolling form.
+  6. Screens give LargeTitleScaffold slivers (3.3); search bars and
+     filter chips scroll with the list.
+  7. The banner wording "Fix 1 field to save." / "Fix {n} fields to save."
+     and the action sheet layout (title and body centred, red action,
+     Cancel).
+
+
+7. SYSTEM DOCUMENTATION
+-----------------------
+
+.claude/erpnext-planner/system-documentation.md is now issue 21, in the
+same ISO/IEC/IEEE 15289 structure. What changed:
+  - Section 0: status and change history (issue 21).
+  - Section 2.1: R10 lists this report.
+  - Section 5.3: folder map (large_title_scaffold.dart, form_kit); 659
+    messages.
+  - Section 5.7: new D-117 (icons), D-118 (large titles, toolbar Add),
+    D-119 (confirmations), D-120 (inline validation), D-121 (Delete row,
+    grouped sections).
+  - Sections 6.8 (LargeTitleScaffold) and 6.9 (form_kit).
+  - Section 8.1: destinations' icons, Register menu, Setup workspace,
+    large titles, forms, confirmations.
+  - Section 9.5: e7433b3; issue 21 in the working tree.
+  - Section 10: summary, tests (345), issue 21 device checks, review.
+  - Section 11: Recent Orders, Close Register…, Apply Discount.
+  - Section 13: summary.
+
+
+8. KNOWN PROBLEMS AND OPEN ITEMS
+--------------------------------
+
+  1. The Void sheet reads "Cancel ACC-SINV-…" above "Cancel". S3 renames
+     the action "Void" (glossary).
+  2. P-22 (charts in the accent blue, pale 4th and 5th Sales Analytics
+     series) and P-21 (faint greyed fields) are unchanged; S4 and your
+     decision.
+  3. Plan 00 section 7 (both copies) still describes the teal Material 3
+     theme and the "Cannot save" dialog; R12 Q8 updates it in S4.
+  4. No real device has been tested.
+  5. In a test file, one failing widget test still makes the following
+     tests in the same file hang until a 10-minute timeout (seen in
+     app_test.dart and stock_ui_test.dart this session). It slows a
+     failing run only.
+
+  Tester brief (mobile-agent-testers), to add to AGENT_BRIEF.md:
+    What changed:
+      - Rounded filled icons; Back is a chevron; More is "…".
+      - Large titles on Invoices, Stock, Dashboard, Setup and every list
+        (they collapse on scroll; normal bar at text 1.5 and up).
+      - Add is "+" in the top bar; no floating button.
+      - Delete, Discard Changes, Void (Cancel), Restore, Cancel Last
+        Closing, stock Cancel: an action sheet on phones, a dialog with a
+        red button on tablets.
+      - A field error shows "Fix {n} fields to save." above the form, no
+        dialog.
+      - Delete is the red last row of a form.
+      - Setup, Stock and every form are grouped sections.
+    Flows to stress:
+      - Delete, discard and void: Cancel, swipe down, tap outside, Back.
+      - Failed saves: several bad fields, the count going down, fields on
+        another Item tab, row editors (Stock Entry rows, barcodes).
+      - Setup navigation: large titles collapsing, the list beside a
+        record on a tablet (one Back), text 1.3 and 2.0.
+    Known, do not report:
+      - "Cancel ACC-SINV-…" wording (S3), chart colours (P-22), faint
+        greyed fields (P-21).
+
+
+9. FILES
+--------
+
+Added
+  lib/core/widgets/large_title_scaffold.dart
+  test/features/setup/ui/form_kit_test.dart
+  .claude/commits/2026-12-03_15-47-56.txt      this report
+
+Modified - app
+  lib/app.dart
+  lib/core/widgets/adaptive_shell.dart
+  lib/features/dashboard/ui/dashboard_screen.dart
+  lib/features/invoices/ui/invoice_detail.dart
+  lib/features/invoices/ui/invoices_screen.dart
+  lib/features/invoices/ui/printing_pages.dart
+  lib/features/pos/ui/cart_panel.dart
+  lib/features/pos/ui/opening_form.dart
+  lib/features/pos/ui/payment_panel.dart
+  lib/features/pos/ui/pos_screen.dart
+  lib/features/pos/ui/recent_orders.dart
+  lib/features/setup/ui/data_pages.dart
+  lib/features/setup/ui/form_kit.dart
+  lib/features/setup/ui/setup_screen.dart
+  lib/features/setup/ui/simple_masters.dart
+  lib/features/setup/ui/tax_template_pages.dart
+  lib/features/stock/ui/item_pages.dart
+  lib/features/stock/ui/stock_entry_page.dart
+  lib/features/stock/ui/stock_masters_pages.dart
+  lib/features/stock/ui/stock_reconciliation_page.dart
+  lib/features/stock/ui/stock_screen.dart
+  lib/features/stock/ui/tree_masters.dart
+  lib/l10n/app_en.arb
+  lib/l10n/app_localizations.dart              generated
+  lib/l10n/app_localizations_en.dart           generated
+  Icon renames only: lib/core/widgets/child_table.dart, date_field.dart,
+  link_field.dart, report_table.dart; lib/features/dashboard/ui/
+  dashboard_charts.dart, sales_report_pages.dart; lib/features/invoices/
+  ui/print_page.dart, return_form.dart; lib/features/pos/ui/
+  item_detail.dart, item_selector.dart, order_summary.dart,
+  pos_widgets.dart; lib/features/setup/ui/naming_series_page.dart,
+  wizard_screen.dart; lib/features/stock/ui/report_pages.dart, scan.dart,
+  serial_batch_editor.dart
+
+Modified - tests
+  test/app_test.dart
+  test/core/widgets/child_table_test.dart
+  test/core/widgets/link_field_test.dart
+  test/features/invoices/ui/invoices_ui_test.dart
+  test/features/pos/ui/pos_ui_test.dart
+  test/features/setup/ui/number_field_test.dart
+  test/features/stock/ui/stock_ui_test.dart
+
+Modified - documents and tooling
+  .claude/erpnext-planner/system-documentation.md
+  .claude/Apple-Design-Overhaul-Plans/progress.txt
+  graphify-out/                                "graphify update .": 2,761
+                                               nodes, 4,501 edges, 128
+                                               communities (was 2,728 /
+                                               4,450 / 134); backup in
+                                               graphify-out/2026-12-03/
+
+Changed by you, not by me
+  .claude/current-user-prompt.txt

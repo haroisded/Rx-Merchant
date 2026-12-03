@@ -60,19 +60,19 @@ class _Detail extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: l.print,
-            icon: const Icon(Icons.print_outlined),
+            icon: const Icon(Icons.print_rounded),
             onPressed: () => openPrint(context, inv.id),
           ),
           if (canReturn)
             MenuAnchor(
               builder: (context, menu, _) => TextButton.icon(
                 onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-                icon: const Icon(Icons.arrow_drop_down),
+                icon: const Icon(Icons.arrow_drop_down_rounded),
                 label: Text(l.create),
               ),
               menuChildren: [
                 MenuItemButton(
-                  leadingIcon: const Icon(Icons.assignment_return_outlined),
+                  leadingIcon: const Icon(Icons.assignment_return_rounded),
                   onPressed: () => context.go(returnPath(inv.id)),
                   child: Text(l.returnCreditNote),
                 ),
@@ -82,11 +82,11 @@ class _Detail extends ConsumerWidget {
             builder: (context, menu, _) => IconButton(
               tooltip: MaterialLocalizations.of(context).showMenuTooltip,
               onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-              icon: const Icon(Icons.more_vert),
+              icon: const Icon(Icons.more_horiz_rounded),
             ),
             menuChildren: [
               MenuItemButton(
-                leadingIcon: const Icon(Icons.list_alt_outlined),
+                leadingIcon: const Icon(Icons.list_alt_rounded),
                 onPressed: inv.name == null || !inv.updateStock
                     ? null
                     : () => context.go(
@@ -96,7 +96,7 @@ class _Detail extends ConsumerWidget {
                 child: Text(l.reportStockLedger),
               ),
               MenuItemButton(
-                leadingIcon: const Icon(Icons.cancel_outlined),
+                leadingIcon: const Icon(Icons.cancel_rounded),
                 onPressed: submitted ? () => _cancel(context, ref) : null,
                 child: Text(l.cancelDocument),
               ),
@@ -233,7 +233,7 @@ class _Detail extends ConsumerWidget {
 
   Widget _link(BuildContext context, InvoiceRef r) => ListTile(
     contentPadding: EdgeInsets.zero,
-    leading: const Icon(Icons.receipt_long_outlined),
+    leading: const Icon(Icons.receipt_long_rounded),
     title: Text(r.name),
     trailing: StatusChip(r.status),
     onTap: () => context.go(invoicePath(r.id)),
@@ -246,6 +246,7 @@ class _Detail extends ConsumerWidget {
           title: l.cancelTitle,
           body: l.cancelInvoiceBody,
           action: '${l.cancelDocument} ${inv.name}',
+          destructive: true,
         ) ||
         !context.mounted) {
       return;

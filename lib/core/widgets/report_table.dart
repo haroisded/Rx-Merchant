@@ -267,7 +267,7 @@ class _ReportTableState extends State<ReportTable> {
               Expanded(child: widget.filters ?? const SizedBox.shrink()),
               IconButton(
                 tooltip: AppLocalizations.of(context).exportCsv,
-                icon: const Icon(Icons.download),
+                icon: const Icon(Icons.download_rounded),
                 onPressed: _export,
               ),
             ],
@@ -304,7 +304,7 @@ class ReportFilters extends StatelessWidget {
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: ActionChip(
-        avatar: const Icon(Icons.filter_list),
+        avatar: const Icon(Icons.filter_list_rounded),
         label: Text(AppLocalizations.of(context).filters),
         onPressed: () => showRowEditor<void>(
           context,

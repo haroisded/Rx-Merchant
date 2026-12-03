@@ -1,21 +1,21 @@
 # Graph Report - rx_merchant  (2026-12-03)
 
 ## Corpus Check
-- 138 files · ~110,319 words
+- 140 files · ~112,070 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 2687 nodes · 4392 edges · 125 communities (116 shown, 6 thin omitted)
+- 2728 nodes · 4450 edges · 134 communities (123 shown, 8 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2508d95b`
+- Built from commit: `bd6710da`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- Singles Settings Fields
+- singles.dart
 - report_table.dart
 - router.dart
 - Invoice Model
@@ -53,7 +53,7 @@
 - sales_report_pages.dart
 - AppDatabase
 - stock_masters_pages.dart
-- package:material_ui/material_ui.dart
+- l10n/app_localizations.dart
 - stock_reconciliation_page.dart
 - appDatabaseProvider
 - stock_logic_test.dart
@@ -75,17 +75,17 @@
 - app_test.dart
 - stock_reconciliation_db.dart
 - Stock List Queries
-- pump.dart
+- status_chip_test.dart
 - stock_ui_test.dart
 - date_field.dart
 - dashboard_screen.dart
 - POS Sale Database
 - build
-- VoidCallback?
+- pos_closing_db.dart
 - returns_db.dart
 - build
 - cart_panel.dart
-- list_detail_pane.dart
+- _PrintPageState
 - Serial Number Ranges
 - dashboard_charts.dart
 - pos_providers.dart
@@ -96,7 +96,7 @@
 - pos_screen.dart
 - pos_widgets.dart
 - pos_db_test.dart
-- package:flutter_riverpod/flutter_riverpod.dart
+- ../../../core/widgets/spacing.dart
 - item_selector.dart
 - dart:io
 - closing_page.dart
@@ -104,7 +104,7 @@
 - dashboard_providers.dart
 - Float Rounding
 - batch_table.dart
-- setup_screen.dart
+- invoices_ui_test.dart
 - ../../../core/db/app_database.dart
 - receipt_text.dart
 - dashboard_db.dart
@@ -117,7 +117,7 @@
 - Item Tax Row Editor
 - SalesTaxesTemplatePage
 - invoices_screen.dart
-- Invoice PDF Rendering
+- invoice_pdf.dart
 - _ValueEditor
 - returns.dart
 - invoice_db.dart
@@ -125,21 +125,30 @@
 - invoice_detail.dart
 - backup.dart
 - return_form.dart
-- _return
+- ../../../core/numbers/flt.dart
 - setup_db_test.dart
 - formatsProvider
 - print_layout_test.dart
 - invoice_pdf_test.dart
 - package:drift/drift.dart
 - Batches
-- _ItemPriceFormState
+- refusal.dart
 - build
 - String?
-- providers.dart
+- _return
 - Tax Row Editor
+- package:material_ui/material_ui.dart
+- status_colors.dart
+- app_theme_test.dart
+- systemSettingsProvider
+- StatusColors
+- _SystemDates
+- build
+- _SystemDateTexts
+- DataExportPage
 
 ## God Nodes (most connected - your core abstractions)
-1. `formatsProvider` - 92 edges
+1. `formatsProvider` - 93 edges
 2. `appDatabaseProvider` - 81 edges
 3. `warehousesProvider` - 28 edges
 4. `AppDatabase` - 27 edges
@@ -153,27 +162,27 @@
 ## Surprising Connections (you probably didn't know these)
 - `DashboardDb` --extends--> `AppDatabase`  [EXTRACTED]
   lib/features/dashboard/data/dashboard_db.dart → lib/core/db/app_database.dart
+- `InvoiceDb` --extends--> `AppDatabase`  [EXTRACTED]
+  lib/features/invoices/data/invoice_db.dart → lib/core/db/app_database.dart
 - `PrintMasters` --extends--> `AppDatabase`  [EXTRACTED]
   lib/features/invoices/data/print_masters.dart → lib/core/db/app_database.dart
 - `PosClosingDb` --extends--> `AppDatabase`  [EXTRACTED]
   lib/features/pos/data/pos_closing_db.dart → lib/core/db/app_database.dart
 - `Backups` --extends--> `AppDatabase`  [EXTRACTED]
   lib/features/setup/data/backup.dart → lib/core/db/app_database.dart
-- `DataImportDb` --extends--> `AppDatabase`  [EXTRACTED]
-  lib/features/setup/data/data_import_db.dart → lib/core/db/app_database.dart
 
 ## Import Cycles
 - None detected.
 
-## Communities (125 total, 6 thin omitted)
+## Communities (134 total, 8 thin omitted)
 
-### Community 0 - "Singles Settings Fields"
+### Community 0 - "singles.dart"
 Cohesion: 0.03
-Nodes (75): abbr, actionOnNewInvoice, addDraftHeading, allowDiscountChange, allowNegativeStock, allowPrintForCancelled, allowPrintForDraft, allowRateChange (+67 more)
+Nodes (76): abbr, actionOnNewInvoice, addDraftHeading, allowDiscountChange, allowNegativeStock, allowPrintForCancelled, allowPrintForDraft, allowRateChange (+68 more)
 
 ### Community 1 - "report_table.dart"
-Cohesion: 0.07
-Nodes (29): child_table.dart, _body, build, columns, createState, dispose, emptyText, _export (+21 more)
+Cohesion: 0.05
+Nodes (42): child_table.dart, InheritedWidget, _BesideDetail, build, detail, list, ListDetailPane, _listWidth (+34 more)
 
 ### Community 2 - "router.dart"
 Cohesion: 0.10
@@ -184,8 +193,8 @@ Cohesion: 0.04
 Nodes (46): DateTime, against, amount, batches, changeAmount, description, discountAmount, discountPercentage (+38 more)
 
 ### Community 4 - "formats.dart"
-Cohesion: 0.12
-Nodes (16): CurrencyData?, ../db/singles.dart, flt.dart, format.dart, GlobalDefaults, currency, date, decimalMark (+8 more)
+Cohesion: 0.11
+Nodes (18): CurrencyData?, ../db/singles.dart, flt.dart, format.dart, GlobalDefaults, SystemSettings, currency, date (+10 more)
 
 ### Community 5 - "format.dart"
 Cohesion: 0.07
@@ -226,7 +235,7 @@ Nodes (51): barcode, barcodes, barcodeType, brand, brands, Col, ColumnKind, colu
 
 ### Community 18 - "settings_pages.dart"
 Cohesion: 0.06
-Nodes (32): Iterable, createState, dateFormats, db, doctype, _enabledPriceListsProvider, _field, FieldKind (+24 more)
+Nodes (33): Iterable, createState, dateFormats, db, doctype, _enabledPriceListsProvider, _field, FieldKind (+25 more)
 
 ### Community 19 - "tax_template_pages.dart"
 Cohesion: 0.05
@@ -246,7 +255,7 @@ Nodes (17): _align, _ascii, _bold, cut, drawer, escCut, escDrawer, escInit (+9 m
 
 ### Community 23 - "data_pages.dart"
 Cohesion: 0.06
-Nodes (37): ../data/backup.dart, ../data/data_import_db.dart, ImportRecordType, ImportType, _backupsProvider, _body, build, _busy (+29 more)
+Nodes (32): ../data/backup.dart, ../data/data_import_db.dart, ImportRecordType, ImportType, _body, _busy, _chooseFile, copy (+24 more)
 
 ### Community 24 - "setup_queries.dart"
 Cohesion: 0.10
@@ -254,15 +263,15 @@ Nodes (20): addCurrency, _checkPriceLists, _defaultPriceListName, deleteMaster, 
 
 ### Community 25 - "form_kit.dart"
 Cohesion: 0.05
-Nodes (39): ../data/refusal.dart, GlobalKey, a, actions, attempt, _autovalidate, build, _changed (+31 more)
+Nodes (40): AutomaticKeepAliveClientMixin, ../data/refusal.dart, GlobalKey, a, actions, attempt, _autovalidate, build (+32 more)
 
 ### Community 26 - "tax_template.dart"
 Cohesion: 0.10
 Nodes (20): bool get, ChargeType, description, effectiveRate, included, isPreviousRow, method, of (+12 more)
 
 ### Community 27 - "wizard_screen.dart"
-Cohesion: 0.08
-Nodes (24): ../../../core/widgets/link_field.dart, ../data/country_info.dart, _abbr, _abbrEdited, build, _busy, _canGoOn, _country (+16 more)
+Cohesion: 0.05
+Nodes (41): ../../../core/widgets/link_field.dart, ../../../core/widgets/list_detail_pane.dart, ../data/country_info.dart, data_pages.dart, ../../invoices/ui/printing_pages.dart, build, id, page (+33 more)
 
 ### Community 28 - "Naming Series Page"
 Cohesion: 0.10
@@ -285,51 +294,48 @@ Cohesion: 0.04
 Nodes (51): int? _from,, _act, _allowZero, _amount, _costs, createState, db, _description (+43 more)
 
 ### Community 33 - "State"
-Cohesion: 0.12
-Nodes (24): AutomaticKeepAliveClientMixin, ReportTable, _ReportTableState, DiscardGuard, FormPage, _FormPageState, FormTab, _FormTabState (+16 more)
+Cohesion: 0.13
+Nodes (23): LiveNumberField, _LiveNumberFieldState, DiscardGuard, FormPage, _FormPageState, MasterList, _MasterListState, RowEditorBody (+15 more)
 
 ### Community 34 - "ConsumerState"
 Cohesion: 0.09
-Nodes (29): ConsumerState, ConsumerStatefulWidget, _LetterHeadForm, _LetterHeadFormState, _TermsForm, _TermsFormState, _ClosingPageState, BackupsPage (+21 more)
+Nodes (31): ConsumerState, ConsumerStatefulWidget, _LetterHeadForm, _LetterHeadFormState, _TermsForm, _TermsFormState, _ClosingPageState, BackupsPage (+23 more)
 
 ### Community 35 - "Sale Cart Model"
 Cohesion: 0.05
 Nodes (40): additionalDiscountPercentage, addToSale, againstLineId, batchNo, dirty, discountAmount, discountOnNetTotal, discountPercentage (+32 more)
 
 ### Community 36 - "StatelessWidget"
-Cohesion: 0.12
-Nodes (16): DateField, ReportFilters, StatusChip, ChartCard, _FirstSale, InvoicesScreen, _Labelled, TotalRow (+8 more)
+Cohesion: 0.13
+Nodes (15): DateField, ReportFilters, StatusChip, ChartCard, _FirstSale, InvoicesScreen, _Labelled, TotalRow (+7 more)
 
 ### Community 37 - "app.dart"
-Cohesion: 0.15
-Nodes (14): App, AppTheme, build, dark, _from, light, _seed, systemSettingsProvider (+6 more)
+Cohesion: 0.09
+Nodes (22): Brightness, Color chart2,, Color error, success,, ../../../core/widgets/status_colors.dart, accent, AppTheme, brightness, chart3 (+14 more)
 
 ### Community 38 - "sales_report_pages.dart"
 Cohesion: 0.08
 Nodes (24): ../../../core/widgets/report_table.dart, ../data/sales_reports.dart, Future, _changed, _chart, _Col, createState, _data (+16 more)
 
 ### Community 39 - "AppDatabase"
-Cohesion: 0.09
-Nodes (23): _, @DriftDatabase, ../db/app_database.dart, AppDatabase, SinglesAccess, counter, DefaultSeries, NamingSeries (+15 more)
+Cohesion: 0.10
+Nodes (21): _, @DriftDatabase, ../db/app_database.dart, AppDatabase, SinglesAccess, counter, DefaultSeries, NamingSeries (+13 more)
 
 ### Community 40 - "stock_masters_pages.dart"
 Cohesion: 0.05
 Nodes (43): BatchRow?, BrandData, ItemAttributeData?, ItemPriceData?, _abbr, attribute, batch, _batchId (+35 more)
 
-### Community 41 - "package:material_ui/material_ui.dart"
-Cohesion: 0.11
-Nodes (16): compact,
-
-  
-  medium,, l10n/app_localizations.dart, AdaptiveShell, build, _go, navigationShell, stockBadge, build (+8 more)
+### Community 41 - "l10n/app_localizations.dart"
+Cohesion: 0.14
+Nodes (12): l10n/app_localizations.dart, AdaptiveShell, build, _go, navigationShell, stockBadge, build, status (+4 more)
 
 ### Community 42 - "stock_reconciliation_page.dart"
 Cohesion: 0.05
 Nodes (39): ../data/stock_entry_db.dart, ../data/stock_reconciliation_db.dart, _act, _at, createState, _csvHeader, _currentQty, _currentRate (+31 more)
 
 ### Community 43 - "appDatabaseProvider"
-Cohesion: 0.19
-Nodes (25): AsyncNotifier, appDatabaseProvider, dbTickProvider, CartNotifier, _inventory, _load, _save, build (+17 more)
+Cohesion: 0.14
+Nodes (37): AsyncNotifier, appDatabaseProvider, dbTickProvider, build, ItemDetail, CartNotifier, sellingSettingsProvider, PriceListPage (+29 more)
 
 ### Community 44 - "stock_logic_test.dart"
 Cohesion: 0.12
@@ -374,15 +380,15 @@ Nodes (24): _checkBarcodes, _checkDefaultWarehouse, _checkItemChange, createVari
 
 ### Community 54 - "stock_reports.dart"
 Cohesion: 0.08
-Nodes (23): batchBalanceReport, batchId, from, itemGroupId, itemId, itemPriceStockReport, _lowStock, lowStockReport (+15 more)
+Nodes (24): batchBalanceReport, batchId, from, itemGroupId, itemId, itemPriceStockReport, _lowStock, lowStockReport (+16 more)
 
 ### Community 55 - "stock_providers.dart"
 Cohesion: 0.11
 Nodes (17): dart:typed_data, ../data/stock_lists.dart, ../data/stock_reports.dart, StockSettings, b, db, i, it (+9 more)
 
 ### Community 56 - "stock_rules.dart"
-Cohesion: 0.06
-Nodes (30): all, args, detail, _foreignKey, _primaryKey, reason, Refusal, toString (+22 more)
+Cohesion: 0.10
+Nodes (19): base, BatchStatus, best, defaultExpiry, given, isWhole, itemTaxTemplateFor, left (+11 more)
 
 ### Community 57 - "Stock Ledger Posting"
 Cohesion: 0.11
@@ -390,7 +396,7 @@ Nodes (17): cancelLedger, Chain, Changes, checkNotFrozen, _never, _passOnTransfe
 
 ### Community 58 - "printing_pages.dart"
 Cohesion: 0.06
-Nodes (36): ../data/print_masters.dart, LetterHeadData?, build, createState, db, _default, _disabled, dispose (+28 more)
+Nodes (33): ../data/print_masters.dart, LetterHeadData?, createState, db, _default, _disabled, dispose, _footer (+25 more)
 
 ### Community 59 - "recent_orders.dart"
 Cohesion: 0.18
@@ -398,27 +404,27 @@ Nodes (10): ../../../core/widgets/status_chip.dart, ../../invoices/ui/invoice_pr
 
 ### Community 60 - "app_test.dart"
 Cohesion: 0.07
-Nodes (28): ListTile, NavigationDestination, NavigationRail, package:drift/native.dart, package:rx_merchant/core/db/app_database.dart, package:rx_merchant/core/db/providers.dart, package:rx_merchant/core/db/singles.dart, package:rx_merchant/core/naming/naming_series.dart (+20 more)
+Nodes (29): ListTile, NavigationDestination, NavigationRail, package:drift/native.dart, package:rx_merchant/core/db/app_database.dart, package:rx_merchant/core/db/providers.dart, package:rx_merchant/core/db/singles.dart, package:rx_merchant/core/naming/naming_series.dart (+21 more)
 
 ### Community 61 - "stock_reconciliation_db.dart"
-Cohesion: 0.08
-Nodes (25): ../../../core/naming/naming_series.dart, ../../../core/numbers/flt.dart, cancellableClosing, cancelLastClosing, changeModeOf, ClosingDraft, _heldOrders, PosClosingDb (+17 more)
+Cohesion: 0.14
+Nodes (13): amendStockReconciliation, cancelStockReconciliation, fetchItems, fillCurrent, reconciliationLines, saveStockReconciliation, StockReconciliationDb, stockReconciliationType (+5 more)
 
 ### Community 62 - "Stock List Queries"
 Cohesion: 0.14
 Nodes (13): BatchListRow, idByName, ItemRow, PriceRow, SerialListRow, StockLists, StripChip, valuationMethodLocked (+5 more)
 
-### Community 63 - "pump.dart"
-Cohesion: 0.14
-Nodes (12): Chip, package:rx_merchant/app.dart, package:rx_merchant/core/widgets/status_chip.dart, package:rx_merchant/l10n/app_localizations.dart, height, pumpAndSettle, pumpInApp, pumpWidget (+4 more)
+### Community 63 - "status_chip_test.dart"
+Cohesion: 0.29
+Nodes (6): Chip, package:rx_merchant/core/widgets/status_chip.dart, expected, main, scheme, status
 
 ### Community 64 - "stock_ui_test.dart"
-Cohesion: 0.08
-Nodes (25): ../data/stock_db_test.dart, FilledButton, package:rx_merchant/features/stock/data/stock_masters.dart, ../../pos/ui/pos_ui_test.dart, ScrollableState, ../../setup/data/setup_db_test.dart, db, height (+17 more)
+Cohesion: 0.13
+Nodes (14): ../data/stock_db_test.dart, package:rx_merchant/features/stock/data/stock_masters.dart, ../../pos/ui/pos_ui_test.dart, ScrollableState, db, height, main, newRow (+6 more)
 
 ### Community 65 - "date_field.dart"
-Cohesion: 0.07
-Nodes (27): DefaultMaterialLocalizations, build, dateHelpText, enabled, firstDayOfWeekIndex, formatCompactDate, formats, invalidDate (+19 more)
+Cohesion: 0.09
+Nodes (22): build, dateHelpText, enabled, firstDayOfWeekIndex, formatCompactDate, formats, invalidDate, invalidDateFormatLabel (+14 more)
 
 ### Community 66 - "dashboard_screen.dart"
 Cohesion: 0.09
@@ -432,25 +438,25 @@ Nodes (31): ../../../core/numbers/in_words.dart, _batchIdOf, _checkSaleEntries, 
 Cohesion: 0.18
 Nodes (15): singleProvider, dashboardProvider, periodProvider, _BodyState, build, DashboardScreen, build, countryInfoProvider (+7 more)
 
-### Community 69 - "VoidCallback?"
-Cohesion: 0.20
-Nodes (9): build, errorText, label, LinkField, mandatory, onChanged, onCreateNew, value (+1 more)
+### Community 69 - "pos_closing_db.dart"
+Cohesion: 0.15
+Nodes (12): ../../../core/naming/naming_series.dart, cancellableClosing, cancelLastClosing, changeModeOf, ClosingDraft, _heldOrders, PosClosingDb, posClosingType (+4 more)
 
 ### Community 70 - "returns_db.dart"
-Cohesion: 0.13
-Nodes (14): _batchesFit, cancelInvoice, _returnable, ReturnDraft, _returned, returnProblems, salesReturnType, _serialsAvailable (+6 more)
+Cohesion: 0.14
+Nodes (13): _batchesFit, cancelInvoice, _returnable, ReturnDraft, _returned, returnProblems, salesReturnType, _serialsAvailable (+5 more)
 
 ### Community 71 - "build"
 Cohesion: 0.13
-Nodes (26): ItemTaxTemplatePage, itemTaxTemplatesProvider, build, _details, _ItemFormState, ItemPage, _Tax, _batchesProvider (+18 more)
+Nodes (23): ItemTaxTemplatePage, itemTaxTemplatesProvider, build, _details, _ItemFormState, ItemPage, _Tax, _batchesProvider (+15 more)
 
 ### Community 72 - "cart_panel.dart"
 Cohesion: 0.10
 Nodes (19): byPercent, createState, didUpdateWidget, _discountDialog, _field, formats, _key, l (+11 more)
 
-### Community 73 - "list_detail_pane.dart"
-Cohesion: 0.17
-Nodes (11): InheritedWidget, _BesideDetail, build, detail, list, ListDetailPane, _listWidth, updateShouldNotify (+3 more)
+### Community 73 - "_PrintPageState"
+Cohesion: 0.19
+Nodes (13): build, InvoiceDetail, invoiceViewProvider, build, pdfFontsProvider, printAfterSale, _PrintPageState, printSettingsProvider (+5 more)
 
 ### Community 74 - "Serial Number Ranges"
 Cohesion: 0.29
@@ -473,28 +479,28 @@ Cohesion: 0.11
 Nodes (18): bucketsOf, dayIndex, dayOf, first, lengthOf, out, parseDay, Period (+10 more)
 
 ### Community 80 - "typedef"
-Cohesion: 0.22
-Nodes (8): openSystemSettings, Printer, PrinterState, sendRaw, _settings, package:flutter/services.dart, package:print_bluetooth_thermal/print_bluetooth_thermal.dart, typedef
+Cohesion: 0.25
+Nodes (7): openSystemSettings, Printer, PrinterState, sendRaw, _settings, package:print_bluetooth_thermal/print_bluetooth_thermal.dart, typedef
 
 ### Community 81 - "pos_screen.dart"
 Cohesion: 0.07
 Nodes (29): closing_page.dart, item_detail.dart, item_selector.dart, Submitted, _cartOpen, _checkout, _compact, createState (+21 more)
 
 ### Community 82 - "pos_widgets.dart"
-Cohesion: 0.09
-Nodes (22): build, createState, didUpdateWidget, dispose, enabled, _error, _focus, formats (+14 more)
+Cohesion: 0.10
+Nodes (20): build, createState, didUpdateWidget, dispose, enabled, _error, _focus, formats (+12 more)
 
 ### Community 83 - "pos_db_test.dart"
 Cohesion: 0.10
 Nodes (18): Map, package:rx_merchant/core/numbers/format.dart, package:rx_merchant/features/pos/data/pos_closing_db.dart, package:rx_merchant/features/stock/data/stock_entry_db.dart, main, cart, db, invoice (+10 more)
 
-### Community 84 - "package:flutter_riverpod/flutter_riverpod.dart"
+### Community 84 - "../../../core/widgets/spacing.dart"
 Cohesion: 0.07
-Nodes (35): app.dart, cart_panel.dart, ../../../core/widgets/spacing.dart, ../data/pos_closing_db.dart, ../data/pos_db.dart, ../../invoices/ui/print_page.dart, Sale, SaleLine (+27 more)
+Nodes (33): cart_panel.dart, ../../../core/widgets/spacing.dart, ../data/pos_closing_db.dart, ../data/pos_db.dart, ../../invoices/ui/print_page.dart, Sale, SaleLine, line (+25 more)
 
 ### Community 85 - "item_selector.dart"
-Cohesion: 0.12
-Nodes (16): dart:async, RegisterItem, _add, _autoAdd, _clear, createState, _descendants, dispose (+8 more)
+Cohesion: 0.07
+Nodes (25): dart:async, build, errorText, label, LinkField, mandatory, onChanged, onCreateNew (+17 more)
 
 ### Community 86 - "dart:io"
 Cohesion: 0.40
@@ -502,7 +508,7 @@ Nodes (4): dart:convert, dart:io, package:rx_merchant/features/setup/ui/settings
 
 ### Community 87 - "closing_page.dart"
 Cohesion: 0.12
-Nodes (16): Color, core/widgets/window_size.dart, ../../invoices/data/invoice_db.dart, build, ClosingPage, compact, _counted, createState (+8 more)
+Nodes (15): core/widgets/window_size.dart, ../../invoices/data/invoice_db.dart, build, ClosingPage, compact, _counted, createState, _draft (+7 more)
 
 ### Community 88 - "_SalesReportPageState"
 Cohesion: 0.40
@@ -520,9 +526,9 @@ Nodes (11): dart:math, flt, fromSetting, method, _relativeError, rounded, Roundi
 Cohesion: 0.13
 Nodes (14): IntColumn get, batchId, createdAt, disabled, expiryDate, id, itemId, manufacturingDate (+6 more)
 
-### Community 92 - "setup_screen.dart"
-Cohesion: 0.12
-Nodes (16): ../../../core/widgets/list_detail_pane.dart, data_pages.dart, ../../invoices/ui/printing_pages.dart, build, id, page, path, selected (+8 more)
+### Community 92 - "invoices_ui_test.dart"
+Cohesion: 0.15
+Nodes (12): package:rx_merchant/features/pos/data/pos_db.dart, package:rx_merchant/features/pos/ui/pos_widgets.dart, ../../pos/data/pos_db_test.dart, ../../stock/data/stock_db_test.dart, main, name, _openInvoices, runAsync (+4 more)
 
 ### Community 93 - "../../../core/db/app_database.dart"
 Cohesion: 0.12
@@ -541,12 +547,12 @@ Cohesion: 0.11
 Nodes (17): int get, bytes, code, CountryInfo, currency, currencyName, currencyPrecision, dateFormat (+9 more)
 
 ### Community 97 - "dashboard_ui_test.dart"
-Cohesion: 0.07
-Nodes (28): package:rx_merchant/features/dashboard/ui/dashboard_charts.dart, package:rx_merchant/features/dashboard/ui/dashboard_screen.dart, package:rx_merchant/features/dashboard/ui/sales_report_pages.dart, package:rx_merchant/features/pos/data/pos_db.dart, package:rx_merchant/features/pos/ui/pos_widgets.dart, package:rx_merchant/router.dart, ../../pos/data/pos_db_test.dart, ../../stock/data/stock_db_test.dart (+20 more)
+Cohesion: 0.08
+Nodes (24): package:rx_merchant/app.dart, package:rx_merchant/features/dashboard/ui/dashboard_charts.dart, package:rx_merchant/features/dashboard/ui/dashboard_screen.dart, package:rx_merchant/features/dashboard/ui/sales_report_pages.dart, package:rx_merchant/l10n/app_localizations.dart, package:rx_merchant/router.dart, height, pumpAndSettle (+16 more)
 
 ### Community 98 - "posSettingsProvider"
-Cohesion: 0.12
-Nodes (31): build, _ReturnFormState, build, _LinePadState, build, ItemDetail, _changed, _ItemSelectorState (+23 more)
+Cohesion: 0.13
+Nodes (27): build, _ReturnFormState, build, _LinePadState, _changed, _ItemSelectorState, _shown, _submit (+19 more)
 
 ### Community 99 - "ValueChanged"
 Cohesion: 0.18
@@ -564,9 +570,9 @@ Nodes (23): package:rx_merchant/features/dashboard/data/dashboard_db.dart, packa
 Cohesion: 0.08
 Nodes (28): core/db/providers.dart, ../../../core/widgets/date_field.dart, ../data/invoice_db.dart, invoice_detail.dart, db, invoiceListProvider, invoicePath, invoicesLink (+20 more)
 
-### Community 105 - "Invoice PDF Rendering"
+### Community 105 - "invoice_pdf.dart"
 Cohesion: 0.10
-Nodes (19): bold, doc, footer, header, invoiceDocument, loadPdfFonts, logo, of (+11 more)
+Nodes (20): bold, doc, footer, header, invoiceDocument, loadPdfFonts, logo, of (+12 more)
 
 ### Community 107 - "returns.dart"
 Cohesion: 0.14
@@ -574,7 +580,7 @@ Nodes (13): f, method, need, out, ReturnBasis, returned, scaleReturn, share (+5 
 
 ### Community 108 - "invoice_db.dart"
 Cohesion: 0.11
-Nodes (17): from, hashCode, InvoiceFilters, invoiceIdByName, invoiceView, _line, of, operator (+9 more)
+Nodes (18): from, hashCode, InvoiceDb, InvoiceFilters, invoiceIdByName, invoiceView, _line, of (+10 more)
 
 ### Community 109 - "package:flutter_test/flutter_test.dart"
 Cohesion: 0.09
@@ -592,17 +598,17 @@ Nodes (15): File, backupDirectory, Backups, checkRestorable, close, databasePath
 Cohesion: 0.11
 Nodes (18): _apply, createState, _draft, _error, initState, _line, _lines, _name (+10 more)
 
-### Community 113 - "_return"
+### Community 113 - "../../../core/numbers/flt.dart"
 Cohesion: 0.25
-Nodes (7): _return, AttributeValue, combinations, numericValues, plainNumber, r, variantCode
+Nodes (7): ../../../core/numbers/flt.dart, AttributeValue, combinations, numericValues, plainNumber, r, variantCode
 
 ### Community 114 - "setup_db_test.dart"
 Cohesion: 0.15
 Nodes (12): Exception, RefusedAll, RefusedException, package:rx_merchant/features/setup/data/country_info.dart, package:rx_merchant/features/setup/data/seed.dart, package:rx_merchant/features/setup/data/setup_queries.dart, completeSetup, db (+4 more)
 
 ### Community 115 - "formatsProvider"
-Cohesion: 0.08
-Nodes (41): ConsumerWidget, formatsProvider, BarsChart, LinesChart, _GoalCard, _NumberCard, _PeriodBar, _FilterBar (+33 more)
+Cohesion: 0.10
+Nodes (33): ConsumerWidget, formatsProvider, BarsChart, LinesChart, _GoalCard, _NumberCard, _PeriodBar, _FilterBar (+25 more)
 
 ### Community 116 - "print_layout_test.dart"
 Cohesion: 0.20
@@ -620,9 +626,9 @@ Nodes (6): ../../features/stock/data/batch_table.dart, migration, schemaVersion,
 Cohesion: 0.67
 Nodes (3): @DataClassName, Batches, Table
 
-### Community 120 - "_ItemPriceFormState"
-Cohesion: 0.29
-Nodes (8): PriceListPage, priceListsProvider, _FilterBar, _ItemPriceForm, _ItemPriceFormState, _SerialForm, _SerialFormState, itemBatchesProvider
+### Community 120 - "refusal.dart"
+Cohesion: 0.17
+Nodes (11): all, args, detail, _foreignKey, _primaryKey, reason, Refusal, toString (+3 more)
 
 ### Community 121 - "build"
 Cohesion: 0.29
@@ -632,29 +638,60 @@ Nodes (7): storeCurrencyProvider, totalsRows, build, _CurrencyPageState, taxesPr
 Cohesion: 0.20
 Nodes (9): package:rx_merchant/core/widgets/link_field.dart, String?, cleared, created, field, groups, main, picked (+1 more)
 
-### Community 123 - "providers.dart"
-Cohesion: 0.25
-Nodes (7): app_database.dart, code, db, SystemSettings, Formats, ../numbers/formats.dart, singles.dart
+### Community 123 - "_return"
+Cohesion: 0.11
+Nodes (17): app_database.dart, FilledButton, code, db, _return, ../numbers/formats.dart, ../../setup/data/setup_db_test.dart, singles.dart (+9 more)
+
+### Community 125 - "package:material_ui/material_ui.dart"
+Cohesion: 0.18
+Nodes (9): app.dart, compact,
+
+  
+  medium,, expanded, largeText, of, WindowSize, main, package:flutter_riverpod/flutter_riverpod.dart (+1 more)
+
+### Community 126 - "status_colors.dart"
+Cohesion: 0.22
+Nodes (8): Color, copyWith, lerp, of, success, successContainer, warning, warningContainer
+
+### Community 127 - "app_theme_test.dart"
+Cohesion: 0.29
+Nodes (6): package:rx_merchant/core/widgets/status_colors.dart, contrast, main, themes, x, y
+
+### Community 128 - "systemSettingsProvider"
+Cohesion: 0.40
+Nodes (6): App, build, systemSettingsProvider, build, _LoadingScreen, routerProvider
+
+### Community 129 - "StatusColors"
+Cohesion: 1.00
+Nodes (3): @immutable, StatusColors, ThemeExtension
+
+### Community 130 - "_SystemDates"
+Cohesion: 0.67
+Nodes (3): _SystemDates, LocalizationsDelegate, MaterialLocalizations
+
+### Community 131 - "build"
+Cohesion: 0.67
+Nodes (3): _backupsProvider, build, Route /setup/system-settings
 
 ## Knowledge Gaps
-- **1787 isolated node(s):** `AppTheme`, `_seed`, `light`, `dark`, `_from` (+1782 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1977 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **1816 isolated node(s):** `_Tokens`, `AppTheme`, `brightness`, `accent`, `onFill` (+1811 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2011 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `_return` connect `_return` to `router.dart`, `in_words.dart`, `Data Import Columns`, `escpos.dart`, `form_kit.dart`, `tax_template.dart`, `Stock Document Lines`, `stock_db_test.dart`, `stock_providers.dart`, `stock_rules.dart`, `stock_ui_test.dart`, `pos_providers.dart`, `periods.dart`, `pos_db_test.dart`, `package:flutter_riverpod/flutter_riverpod.dart`, `item_selector.dart`, `receipt_text.dart`, `dashboard_ui_test.dart`, `Invoice PDF Rendering`, `returns.dart`, `setup_db_test.dart`, `providers.dart`?**
-  _High betweenness centrality (0.070) - this node is a cross-community bridge._
-- **Why does `_int` connect `sales_reports.dart` to `Singles Settings Fields`, `stock_entry_page.dart`, `Sale Cart Model`, `invoices_screen.dart`, `stock_masters_pages.dart`, `stock_reconciliation_page.dart`, `invoice_db.dart`, `Stock Document Lines`, `pos_screen.dart`, `pos_widgets.dart`, `tax_template_pages.dart`, `package:flutter_riverpod/flutter_riverpod.dart`, `item_selector.dart`, `stock_reports.dart`, `report_pages.dart`, `tree_masters.dart`, `tax_template.dart`, `item_pages.dart`?**
-  _High betweenness centrality (0.038) - this node is a cross-community bridge._
-- **Why does `AppDatabase` connect `AppDatabase` to `app_test.dart`, `backup.dart`, `../../../core/db/app_database.dart`, `package:drift/drift.dart`, `providers.dart`, `../../../core/numbers/format.dart`, `stock_reconciliation_db.dart`, `Stock List Queries`, `dashboard_db.dart`?**
-  _High betweenness centrality (0.016) - this node is a cross-community bridge._
-- **What connects `AppTheme`, `_seed`, `light` to the rest of the system?**
-  _1787 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Singles Settings Fields` be split into smaller, more focused modules?**
-  _Cohesion score 0.02631578947368421 - nodes in this community are weakly interconnected._
+- **Why does `_return` connect `_return` to `router.dart`, `in_words.dart`, `Data Import Columns`, `escpos.dart`, `form_kit.dart`, `tax_template.dart`, `Stock Document Lines`, `stock_db_test.dart`, `stock_providers.dart`, `stock_rules.dart`, `stock_ui_test.dart`, `pos_providers.dart`, `periods.dart`, `pos_db_test.dart`, `../../../core/widgets/spacing.dart`, `item_selector.dart`, `invoices_ui_test.dart`, `receipt_text.dart`, `dashboard_ui_test.dart`, `invoice_pdf.dart`, `returns.dart`, `../../../core/numbers/flt.dart`, `setup_db_test.dart`?**
+  _High betweenness centrality (0.071) - this node is a cross-community bridge._
+- **Why does `_int` connect `sales_reports.dart` to `singles.dart`, `stock_entry_page.dart`, `Sale Cart Model`, `invoices_screen.dart`, `stock_masters_pages.dart`, `stock_reconciliation_page.dart`, `invoice_db.dart`, `Stock Document Lines`, `pos_screen.dart`, `pos_widgets.dart`, `tax_template_pages.dart`, `../../../core/widgets/spacing.dart`, `item_selector.dart`, `stock_reports.dart`, `report_pages.dart`, `tree_masters.dart`, `tax_template.dart`, `item_pages.dart`?**
+  _High betweenness centrality (0.032) - this node is a cross-community bridge._
+- **Why does `formatsProvider` connect `formatsProvider` to `build`, `settings_pages.dart`, `item_pages.dart`, `ConsumerState`, `appDatabaseProvider`, `printing_pages.dart`, `build`, `build`, `cart_panel.dart`, `_PrintPageState`, `dashboard_charts.dart`, `pos_providers.dart`, `closing_page.dart`, `_SalesReportPageState`, `posSettingsProvider`, `invoices_screen.dart`, `return_form.dart`, `build`, `_return`?**
+  _High betweenness centrality (0.013) - this node is a cross-community bridge._
+- **What connects `_Tokens`, `AppTheme`, `brightness` to the rest of the system?**
+  _1816 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `singles.dart` be split into smaller, more focused modules?**
+  _Cohesion score 0.025974025974025976 - nodes in this community are weakly interconnected._
 - **Should `report_table.dart` be split into smaller, more focused modules?**
-  _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.04756871035940803 - nodes in this community are weakly interconnected._
 - **Should `router.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.09523809523809523 - nodes in this community are weakly interconnected._

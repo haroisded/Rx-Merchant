@@ -400,7 +400,7 @@ class _SalesReportPageState extends ConsumerState<SalesReportPage> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      Icons.circle,
+                      Icons.circle_rounded,
                       size: 10,
                       color: colors[i % colors.length],
                     ),

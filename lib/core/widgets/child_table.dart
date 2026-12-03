@@ -133,7 +133,7 @@ class ChildTable<T> extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
               onPressed: () => _edit(context, null),
-              icon: const Icon(Icons.add),
+              icon: const Icon(Icons.add_rounded),
               label: Text(AppLocalizations.of(context).addRow),
             ),
           ),

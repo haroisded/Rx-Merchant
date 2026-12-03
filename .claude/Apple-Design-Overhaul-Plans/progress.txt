@@ -1,6 +1,6 @@
 # Apple Design Overhaul — progress
 
-## S-1
+## 01-s1-accessibility-and-tokens.md
 I built session S1 of the Apple Design overhaul (accessibility and tokens), as you chose, and left P-21 #2 alone. Nothing is committed; it's all in the working tree for you.
 
 Checks (all run after the last code change):
@@ -44,5 +44,45 @@ Files are in .claude/:
 
 Graphify is refreshed.
 
-## note
+( note ):
+already commited
+
+
+## 02-s2-platform-conventions.md
+Session S2 (platform conventions) is built. Nothing is committed; it's in the working tree for you.
+
+Checks (all run after the last code change):
+- flutter test: 345 of 345 pass (was 338).
+- flutter analyze, dart fix, dart format: clean.
+- flutter build apk --release: builds.
+- Phone and tablet emulators, run the CLAUDE.txt way: no Flutter errors in either log.
+
+What changed:
+- Icons: every icon is rounded and filled, Back is a chevron, More is a horizontal ellipsis, and tab icons look the same selected or not.
+- Large titles on Invoices, Stock, Dashboard, Setup and every master list. They collapse on scroll; at text 1.5× and up the bar is the normal one.
+- Add is a "+" in the toolbar ("Add {Thing}" for TalkBack); the floating buttons are gone.
+- Delete, Discard, Void, Restore, Cancel Last Closing and stock Cancel: an action sheet on phones, a dialog with a red button on tablets.
+- A field error no longer opens "Cannot save": a banner says "Fix {n} fields to save." and counts down. Business-rule refusals still use the dialog.
+- Delete moved out of the app bar to a red "Delete {Thing}" row at the end of each form.
+- Setup and Stock workspaces, settings pages and record forms are grouped inset sections.
+- "Apply Discount", "Recent Orders", "Close Register…".
+
+Decisions I made for you:
+- At text 1.5× and up the large title falls back to the normal bar (checked on the phone: 1.3× still fits).
+- The Stock workspace, the Item list and the Warehouse/Item Group trees got the same treatment.
+- The Item form's "Delete Item" ends its Details tab.
+- Search bars and filter chips now scroll away with the list, under the large title.
+
+Not done or still open:
+- TalkBack itself wasn't switched on (labels read through uiautomator).
+- "Cancel ACC-SINV-…" beside "Cancel" in the Void sheet reads oddly until S3 renames it "Void".
+
+Files are in .claude/:
+- commits/2026-12-03_15-47-56.txt — session report
+- erpnext-planner/system-documentation.md — now issue 21
+- Apple-Design-Overhaul-Plans/progress.txt — S2 done, S3 next
+
+Graphify is refreshed.
+
+( note ):
 already commited

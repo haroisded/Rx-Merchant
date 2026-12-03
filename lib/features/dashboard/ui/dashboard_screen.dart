@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/providers.dart';
 import '../../../core/db/singles.dart';
 import '../../../core/widgets/date_field.dart' show systemDates;
+import '../../../core/widgets/large_title_scaffold.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../core/widgets/status_colors.dart';
 import '../../../core/widgets/window_size.dart';
@@ -41,22 +42,21 @@ class DashboardScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final dashboard = ref.watch(dashboardProvider);
     final d = dashboard.value;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l.navDashboard),
-        automaticallyImplyLeading: false,
-      ),
-      body: switch (d) {
-        null when dashboard.hasError => Center(
-          child: Text(
-            '${l.dashboardLoadError}\n${dashboard.error}',
-            textAlign: TextAlign.center,
+    return LargeTitleScaffold(
+      title: l.navDashboard,
+      slivers: [
+        switch (d) {
+          null when dashboard.hasError => sliverCentered(
+            Text(
+              '${l.dashboardLoadError}\n${dashboard.error}',
+              textAlign: TextAlign.center,
+            ),
           ),
-        ),
-        null => const Center(child: CircularProgressIndicator()),
-        _ when !d.anySale => const _FirstSale(),
-        _ => _Body(d: d),
-      },
+          null => sliverCentered(const CircularProgressIndicator()),
+          _ when !d.anySale => sliverCentered(const _FirstSale()),
+          _ => _Body(d: d),
+        },
+      ],
     );
   }
 }
@@ -68,21 +68,19 @@ class _FirstSale extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Center(
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(l.firstSaleHint, textAlign: TextAlign.center),
-              const SizedBox(height: AppSpacing.md),
-              FilledButton(
-                onPressed: () => context.go(posPath),
-                child: Text(l.openCashRegister),
-              ),
-            ],
-          ),
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(l.firstSaleHint, textAlign: TextAlign.center),
+            const SizedBox(height: AppSpacing.md),
+            FilledButton(
+              onPressed: () => context.go(posPath),
+              child: Text(l.openCashRegister),
+            ),
+          ],
         ),
       ),
     );
@@ -184,7 +182,7 @@ class _BodyState extends ConsumerState<_Body> {
                 onPressed: () => go('$stockPath/${StockReport.lowStock.slug}'),
                 icon: Badge.count(
                   count: low,
-                  child: const Icon(Icons.inventory_2_outlined),
+                  child: const Icon(Icons.inventory_2_rounded),
                 ),
                 label: Text(l.reportLowStock),
               ),
@@ -204,12 +202,12 @@ class _BodyState extends ConsumerState<_Body> {
           segments: [
             ButtonSegment(
               value: false,
-              icon: const Icon(Icons.payments_outlined),
+              icon: const Icon(Icons.payments_rounded),
               label: Text(l.value),
             ),
             ButtonSegment(
               value: true,
-              icon: const Icon(Icons.numbers),
+              icon: const Icon(Icons.numbers_rounded),
               label: Text(l.quantity),
             ),
           ],
@@ -277,7 +275,7 @@ class _BodyState extends ConsumerState<_Body> {
             alignment: AlignmentDirectional.topStart,
             child: TextButton.icon(
               onPressed: () => go('$setupPath/store-profile'),
-              icon: const Icon(Icons.flag_outlined),
+              icon: const Icon(Icons.flag_rounded),
               label: Text(l.setSalesTarget),
             ),
           )
@@ -289,43 +287,45 @@ class _BodyState extends ConsumerState<_Body> {
           for (final r in SalesReport.values)
             ListTile(
               title: Text(r.title(l)),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => go(reportLink(r, span)),
             ),
         ],
       ),
     );
 
-    return ListView(
+    return SliverPadding(
       padding: const EdgeInsets.all(AppSpacing.sm),
-      children: [
-        const _PeriodBar(),
-        const SizedBox(height: AppSpacing.sm),
-        // At large text a figure needs the width: fewer columns.
-        ..._grid(cards, switch (size) {
-          WindowSize.compact => largeText(context) ? 1 : 2,
-          WindowSize.medium => largeText(context) ? 2 : 4,
-          WindowSize.expanded => 4,
-        }),
-        ...switch (size) {
-          WindowSize.compact => [goal, trendChart, ...charts],
-          WindowSize.medium => [
-            goal,
-            ..._grid([trendChart, ...charts], 2),
-          ],
-          // Without a target the goal is one link; beside the chart it
-          // would leave an empty half row.
-          WindowSize.expanded => [
-            if (target == 0) ...[
+      sliver: SliverList.list(
+        children: [
+          const _PeriodBar(),
+          const SizedBox(height: AppSpacing.sm),
+          // At large text a figure needs the width: fewer columns.
+          ..._grid(cards, switch (size) {
+            WindowSize.compact => largeText(context) ? 1 : 2,
+            WindowSize.medium => largeText(context) ? 2 : 4,
+            WindowSize.expanded => 4,
+          }),
+          ...switch (size) {
+            WindowSize.compact => [goal, trendChart, ...charts],
+            WindowSize.medium => [
               goal,
-              trendChart,
-            ] else
-              ..._grid([goal, trendChart], 2),
-            ..._grid(charts, 3),
-          ],
-        },
-        reports,
-      ],
+              ..._grid([trendChart, ...charts], 2),
+            ],
+            // Without a target the goal is one link; beside the chart it
+            // would leave an empty half row.
+            WindowSize.expanded => [
+              if (target == 0) ...[
+                goal,
+                trendChart,
+              ] else
+                ..._grid([goal, trendChart], 2),
+              ..._grid(charts, 3),
+            ],
+          },
+          reports,
+        ],
+      ),
     );
   }
 }
@@ -455,13 +455,13 @@ class _NumberCard extends ConsumerWidget {
       null || 0 => ('', null, theme.colorScheme.onSurfaceVariant, amount),
       > 0 => (
         '+',
-        Icons.arrow_upward,
+        Icons.arrow_upward_rounded,
         StatusColors.of(context).success,
         l.changeUp(amount),
       ),
       _ => (
         '−',
-        Icons.arrow_downward,
+        Icons.arrow_downward_rounded,
         theme.colorScheme.error,
         l.changeDown(amount),
       ),

@@ -138,7 +138,7 @@ class _ItemSelectorState extends ConsumerState<ItemSelector> {
           child: SearchBar(
             controller: _search,
             hintText: l.searchItemHint,
-            leading: const Icon(Icons.search),
+            leading: const Icon(Icons.search_rounded),
             trailing: [ScanButton(onScanned: _submit)],
             onChanged: _changed,
             onSubmitted: _submit,
@@ -170,7 +170,7 @@ class _ItemSelectorState extends ConsumerState<ItemSelector> {
                       if (_query.trim().isNotEmpty)
                         TextButton.icon(
                           onPressed: () => context.go('$stockPath/item/new'),
-                          icon: const Icon(Icons.add),
+                          icon: const Icon(Icons.add_rounded),
                           label: Text(l.addItem),
                         ),
                     ],

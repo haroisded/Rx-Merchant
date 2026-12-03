@@ -289,10 +289,17 @@ class _ReconciliationFormState extends ConsumerState<_ReconciliationForm> {
     String title,
     String body,
     String action,
-    Future<void> Function(int) run,
-  ) async {
+    Future<void> Function(int) run, {
+    bool destructive = false,
+  }) async {
     final l = AppLocalizations.of(context);
-    if (!await confirm(context, title: title, body: body, action: action) ||
+    if (!await confirm(
+          context,
+          title: title,
+          body: body,
+          action: action,
+          destructive: destructive,
+        ) ||
         !mounted) {
       return;
     }
@@ -321,6 +328,7 @@ class _ReconciliationFormState extends ConsumerState<_ReconciliationForm> {
         items.where((i) => i.id == id).firstOrNull?.code ?? '';
 
     return FormPage(
+      thing: l.stockReconciliation,
       title:
           d?.name ??
           (d == null
@@ -344,6 +352,7 @@ class _ReconciliationFormState extends ConsumerState<_ReconciliationForm> {
                     title: l.deleteTitle,
                     body: l.deleteBody(l.draftNumber(d.id)),
                     action: l.delete,
+                    destructive: true,
                   ) ||
                   !context.mounted) {
                 return;
@@ -376,6 +385,7 @@ class _ReconciliationFormState extends ConsumerState<_ReconciliationForm> {
               l.cancelBody,
               l.cancelDocument,
               db.cancelStockReconciliation,
+              destructive: true,
             ),
             child: Text(l.cancelDocument),
           ),
@@ -452,7 +462,7 @@ class _ReconciliationFormState extends ConsumerState<_ReconciliationForm> {
             children: [
               FilledButton.tonalIcon(
                 onPressed: _warehouseId == null ? null : _fetch,
-                icon: const Icon(Icons.download_for_offline_outlined),
+                icon: const Icon(Icons.download_for_offline_rounded),
                 label: Text(l.fetchItems),
               ),
               OutlinedButton.icon(
@@ -466,12 +476,12 @@ class _ReconciliationFormState extends ConsumerState<_ReconciliationForm> {
                       '${x.rate}',
                     ],
                 ]),
-                icon: const Icon(Icons.download),
+                icon: const Icon(Icons.download_rounded),
                 label: Text(l.download),
               ),
               OutlinedButton.icon(
                 onPressed: _upload,
-                icon: const Icon(Icons.upload),
+                icon: const Icon(Icons.upload_rounded),
                 label: Text(l.upload),
               ),
             ],
@@ -481,7 +491,7 @@ class _ReconciliationFormState extends ConsumerState<_ReconciliationForm> {
             controller: _scan,
             decoration: InputDecoration(
               labelText: l.scanBarcode,
-              prefixIcon: const Icon(Icons.qr_code),
+              prefixIcon: const Icon(Icons.qr_code_rounded),
               suffixIcon: ScanButton(onScanned: _scanned),
             ),
             onSubmitted: _scanned,

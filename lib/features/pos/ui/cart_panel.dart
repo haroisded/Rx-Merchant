@@ -63,7 +63,7 @@ class CartPanel extends ConsumerWidget {
                             alignment: AlignmentDirectional.centerEnd,
                             child: Padding(
                               padding: EdgeInsets.all(AppSpacing.md),
-                              child: Icon(Icons.delete_outline),
+                              child: Icon(Icons.delete_rounded),
                             ),
                           ),
                         ),
@@ -200,7 +200,7 @@ Future<void> _discountDialog(
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(MaterialLocalizations.of(context).okButtonLabel),
+            child: Text(l.applyDiscount),
           ),
         ],
       ),
@@ -305,7 +305,7 @@ class _LinePadState extends ConsumerState<_LinePad> {
                 onPressed: line == null
                     ? null
                     : () => ref.read(cartProvider.notifier).remove(line),
-                icon: const Icon(Icons.delete_outline),
+                icon: const Icon(Icons.delete_rounded),
               ),
             ],
           ),

@@ -102,7 +102,7 @@ void main() {
     await tester.tap(find.text('Return / Credit Note'));
     await settle(tester);
     expect(find.text('Still returnable: 3.000'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.remove));
+    await tester.tap(find.byIcon(Icons.remove_rounded));
     await settle(tester);
     // Two come back: 50.00 refunded in Cash, the default mode.
     expect(find.text('₱\u00a0-50.00'), findsWidgets);

@@ -177,14 +177,19 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    // A negative Opening Stock: the error shows under the field; closing
-    // the "Cannot save" dialog leaves the keyboard closed.
+    // A field error stops Save with a banner, not a dialog (S2, Q9).
+    Future<void> saveRefused() async {
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('Fix 1 field to save.'), findsOneWidget);
+      expect(find.text('Cannot save'), findsNothing);
+    }
+
+    // A negative Opening Stock: the error shows under the field.
     await tester.enterText(opening, '-5');
     await tester.pump();
     expect(find.text('Opening Stock cannot be negative.'), findsOneWidget);
-    expect(tester.testTextInput.isVisible, isTrue);
-    await saveAndExpect('Some fields need attention.');
-    expect(tester.testTextInput.isVisible, isFalse);
+    await saveRefused();
 
     await tester.enterText(opening, 'abc-5');
     await tester.pump();
@@ -193,12 +198,12 @@ void main() {
       find.text('Not a number, or too large. Use "." for decimals.'),
       findsOneWidget,
     );
-    await saveAndExpect('Some fields need attention.');
+    await saveRefused();
     // Still refused from another tab: the Details tab stays built.
     await tester.ensureVisible(find.text('Sales'));
     await tester.tap(find.text('Sales'));
     await tester.pumpAndSettle();
-    await saveAndExpect('Some fields need attention.');
+    await saveRefused();
     await tester.ensureVisible(find.text('Details'));
     await tester.tap(find.text('Details'));
     await tester.pumpAndSettle();
@@ -221,7 +226,7 @@ void main() {
       find.text('Max Discount (%) must be between 0 and 100.'),
       findsOneWidget,
     );
-    await saveAndExpect('Some fields need attention.');
+    await saveRefused();
     expect(await tester.runAsync(() => db.select(db.item).get()), isEmpty);
     // Bug report 5 #2: emptied, Max Discount reads as 0, with no error.
     await tester.enterText(
@@ -271,8 +276,7 @@ void main() {
 
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
+    expect(find.text('Fix 1 field to save.'), findsOneWidget);
     expect(tab(), 3);
     expect(
       find.text('Max Discount (%) must be between 0 and 100.').hitTestable(),
@@ -290,7 +294,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Stock Entry'));
     await settle(tester);
-    await tester.tap(find.byTooltip('Add'));
+    await tester.tap(find.byTooltip('Add Stock Entry'));
     await settle(tester);
     expect(tester.takeException(), isNull);
     expect(find.byType(SegmentedButton<StockPurpose>), findsNothing);
@@ -311,7 +315,7 @@ void main() {
     await pumpStock(tester);
     await tester.tap(find.text(document));
     await settle(tester);
-    await tester.tap(find.byTooltip('Add'));
+    await tester.tap(find.byTooltip('Add $document'));
     await settle(tester);
     await tester.ensureVisible(find.text('Add Row').first);
     await tester.tap(find.text('Add Row').first);
@@ -570,16 +574,14 @@ void main() {
     await pumpStock(tester);
     await tester.tap(find.text('Stock Entry'));
     await settle(tester);
-    await tester.tap(find.byTooltip('Add'));
+    await tester.tap(find.byTooltip('Add Stock Entry'));
     await settle(tester);
     await tester.ensureVisible(find.text('Add Row').last);
     await tester.tap(find.text('Add Row').last);
     await settle(tester);
     await tester.tap(find.text('Done'));
     await settle(tester);
-    expect(find.text('Cannot save'), findsOneWidget);
-    await tester.tap(find.text('OK'));
-    await settle(tester);
+    expect(find.text('Fix 1 field to save.'), findsOneWidget);
     expect(find.text('This field is mandatory.'), findsOneWidget);
 
     await tester.enterText(
@@ -603,8 +605,7 @@ void main() {
     await tester.enterText(name, '');
     await tester.tap(find.text('Save'));
     await settle(tester);
-    await tester.tap(find.text('OK'));
-    await settle(tester);
+    expect(find.text('Fix 1 field to save.'), findsOneWidget);
     expect(find.text('This field is mandatory.'), findsOneWidget);
 
     await tester.enterText(name, 'Rx Corner Shop');
@@ -639,6 +640,7 @@ void main() {
     expect(find.text('Conversion Factor must be above zero.'), findsOneWidget);
     await tester.tap(find.text('Done'));
     await settle(tester);
-    expect(find.text('Cannot save'), findsOneWidget);
+    expect(find.text('Fix 1 field to save.'), findsOneWidget);
+    expect(find.text('Cannot save'), findsNothing);
   });
 }

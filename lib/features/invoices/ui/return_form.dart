@@ -247,7 +247,7 @@ class _ReturnFormState extends ConsumerState<ReturnForm> {
                     onPressed: qty <= 0
                         ? null
                         : () => _setQty(line, qty - 1 < 0 ? 0 : qty - 1),
-                    icon: const Icon(Icons.remove),
+                    icon: const Icon(Icons.remove_rounded),
                   ),
                   Text(formats.number(qty)),
                   IconButton(
@@ -255,7 +255,7 @@ class _ReturnFormState extends ConsumerState<ReturnForm> {
                     onPressed: qty >= left
                         ? null
                         : () => _setQty(line, qty + 1 > left ? left : qty + 1),
-                    icon: const Icon(Icons.add),
+                    icon: const Icon(Icons.add_rounded),
                   ),
                   const Spacer(),
                   Text('× ${formats.money(line.rate)}'),

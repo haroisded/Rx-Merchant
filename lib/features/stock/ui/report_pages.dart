@@ -523,7 +523,7 @@ class _QuickStockBalanceState extends ConsumerState<_QuickStockBalance> {
               onPressed: () => context.go(
                 '/stock/stock-balance?item=$_itemId&warehouse=$_warehouseId&to=$_date',
               ),
-              icon: const Icon(Icons.open_in_new),
+              icon: const Icon(Icons.open_in_new_rounded),
               label: Text(l.reportStockBalance),
             ),
           ],

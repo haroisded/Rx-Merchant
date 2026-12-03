@@ -114,7 +114,8 @@ void main() {
       await tester.scrollUntilVisible(find.text('Mode of Payment'), -200);
       await tester.tap(find.text('Mode of Payment'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(AppBar, 'Mode of Payment'), findsOneWidget);
+      // A large title: the bar holds its expanded and collapsed copies.
+      expect(find.widgetWithText(AppBar, 'Mode of Payment'), findsWidgets);
       expect(find.text('Store Profile'), findsNothing);
     });
 
@@ -126,7 +127,7 @@ void main() {
       await tester.tap(find.text('Tax'));
       await tester.pumpAndSettle();
 
-      expect(find.widgetWithText(AppBar, 'Tax'), findsOneWidget);
+      expect(find.widgetWithText(AppBar, 'Tax'), findsWidgets);
       expect(find.text('Store Profile'), findsOneWidget);
     });
 
@@ -266,7 +267,7 @@ void main() {
       await tester.tap(find.text('Stock'));
       await tester.pumpAndSettle();
 
-      expect(find.widgetWithText(AppBar, 'Stock'), findsOneWidget);
+      expect(find.widgetWithText(AppBar, 'Stock'), findsWidgets);
       expect(find.widgetWithText(AppBar, 'Cash Register'), findsNothing);
     });
 

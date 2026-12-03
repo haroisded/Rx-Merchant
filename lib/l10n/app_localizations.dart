@@ -328,11 +328,11 @@ abstract class AppLocalizations {
   /// **'Cannot save'**
   String get problemsTitle;
 
-  /// No description provided for @formHasErrors.
+  /// No description provided for @fixFieldsToSave.
   ///
   /// In en, this message translates to:
-  /// **'Some fields need attention. Check the messages under them.'**
-  String get formHasErrors;
+  /// **'{count, plural, =1{Fix 1 field to save.} other{Fix {count} fields to save.}}'**
+  String fixFieldsToSave(int count);
 
   /// No description provided for @mandatoryField.
   ///
@@ -369,6 +369,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete {name}? This cannot be undone.'**
   String deleteBody(String name);
+
+  /// No description provided for @addThing.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {thing}'**
+  String addThing(String thing);
+
+  /// No description provided for @deleteThing.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {thing}'**
+  String deleteThing(String thing);
 
   /// No description provided for @newRecord.
   ///
@@ -3101,23 +3113,23 @@ abstract class AppLocalizations {
   /// **'Recent Orders'**
   String get recentOrders;
 
-  /// No description provided for @toggleRecentOrders.
-  ///
-  /// In en, this message translates to:
-  /// **'Toggle Recent Orders'**
-  String get toggleRecentOrders;
-
   /// No description provided for @saveAsDraft.
   ///
   /// In en, this message translates to:
   /// **'Save as Draft'**
   String get saveAsDraft;
 
-  /// No description provided for @closeThePos.
+  /// No description provided for @closeRegister.
   ///
   /// In en, this message translates to:
-  /// **'Close the POS'**
-  String get closeThePos;
+  /// **'Close Register…'**
+  String get closeRegister;
+
+  /// No description provided for @applyDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Discount'**
+  String get applyDiscount;
 
   /// No description provided for @remove.
   ///

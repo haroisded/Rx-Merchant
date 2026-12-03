@@ -276,13 +276,13 @@ class _PrintPageState extends ConsumerState<PrintPage> {
           FilledButton.icon(
             onPressed: () =>
                 Printing.layoutPdf(name: file, onLayout: (_) => pdf()),
-            icon: const Icon(Icons.print_outlined),
+            icon: const Icon(Icons.print_rounded),
             label: Text(l.print),
           ),
           OutlinedButton.icon(
             onPressed: () async =>
                 Printing.sharePdf(bytes: await pdf(), filename: file),
-            icon: const Icon(Icons.share_outlined),
+            icon: const Icon(Icons.share_rounded),
             label: Text(l.share),
           ),
           if (rawReady(p))
@@ -291,7 +291,7 @@ class _PrintPageState extends ConsumerState<PrintPage> {
                 context,
                 printRaw(inv, p, f, l, letterHead: _letterHead),
               ),
-              icon: const Icon(Icons.receipt_outlined),
+              icon: const Icon(Icons.receipt_rounded),
               label: Text(l.receiptPrinter),
             ),
         ],

@@ -236,6 +236,11 @@ abstract final class AppTheme {
 
     return theme.copyWith(
       scaffoldBackgroundColor: t.cell,
+      // A chevron for Back (Q16).
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (_) =>
+            const Icon(Icons.arrow_back_ios_new_rounded),
+      ),
       // Material 3 draws a list row's trailing text (a line amount, a
       // quantity) in labelSmall; it reads at body size, like the totals.
       listTileTheme: ListTileThemeData(
