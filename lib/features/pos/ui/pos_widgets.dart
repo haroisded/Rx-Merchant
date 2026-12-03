@@ -1,7 +1,5 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/db/providers.dart';
 import '../../../core/numbers/formats.dart';
 import '../../../core/widgets/figures.dart';
 import '../../../core/widgets/spacing.dart';
@@ -87,7 +85,7 @@ class _LiveNumberFieldState extends State<LiveNumberField> {
     onChanged: (t) {
       final v = widget.formats.parse(t);
       final error = v == null
-          ? AppLocalizations.of(context).notANumber(widget.formats.decimalMark)
+          ? AppLocalizations.of(context).notANumber
           : widget.check?.call(v);
       setState(() => _error = error);
       if (v != null && error == null) widget.onChanged(v);
@@ -131,9 +129,8 @@ class TotalRow extends StatelessWidget {
 }
 
 /// The number pad of ERPNext's POS: digits, a decimal point and backspace.
-/// [onKey] gets '0'-'9', '.' or '⌫'; the decimal key shows the Number
-/// Format's mark.
-class NumberPad extends ConsumerWidget {
+/// [onKey] gets '0'-'9', '.' or '⌫'.
+class NumberPad extends StatelessWidget {
   const NumberPad({super.key, required this.onKey, this.enabled = true});
 
   final ValueChanged<String> onKey;
@@ -142,7 +139,7 @@ class NumberPad extends ConsumerWidget {
   static final _keys = '123456789.0⌫'.split('');
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => GridView.count(
+  Widget build(BuildContext context) => GridView.count(
     crossAxisCount: 3,
     shrinkWrap: true,
     physics: const NeverScrollableScrollPhysics(),
@@ -159,7 +156,7 @@ class NumberPad extends ConsumerWidget {
                   Icons.backspace_rounded,
                   semanticLabel: AppLocalizations.of(context).remove,
                 )
-              : Text(k == '.' ? ref.watch(formatsProvider).decimalMark : k),
+              : Text(k),
         ),
     ],
   );

@@ -257,12 +257,12 @@ unless Print Taxes with Zero Amount is on. (Print Settings, 2.7; Disable Rounded
 **INV-R19 In Words.** Spells the amount to pay: the currency code, the whole part in words, then the
 fractional part counted in the currency's Fraction Units with the Fraction name, then "only".
 108.00 is "USD One Hundred And Eight only." 754.90 is "USD Seven Hundred And Fifty Four and Ninety
-Cents only." The number format `#,##,###.##` switches the words to lakh and crore. English is the
+Cents only." Words count in thousands and millions (D-138: no lakh and crore). English is the
 only language built. (Invoice rounding issue; Currency.)
 
-**INV-R20 Amount display.** The currency symbol is printed before the amount, or after it when Show
-Currency Symbol on Right Side is on, and not at all with Hide Currency Symbol. Amounts use the Number
-Format and Currency Precision.
+**INV-R20 Amount display.** The currency symbol is printed before the amount (D-138), and not at all
+with Hide Currency Symbol. Amounts use `#,###.##` and Currency Precision (2); times print as
+`h:mm a`.
 
 **INV-R21 Output of a PDF.** The print screen shows a preview and offers Print (Android's print
 dialog, which reaches Wi-Fi and USB printers through the device's print services) and Share (the PDF

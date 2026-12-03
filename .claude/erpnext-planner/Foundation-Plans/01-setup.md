@@ -40,21 +40,23 @@ behaves.
 
 | ERPNext element | In the app | Status | Reason |
 |---|---|---|---|
-| Setup wizard and recommended setup order | First-run wizard: language, country, currency, store name | Kept | |
+| Setup wizard and recommended setup order | First-run wizard: language, country (the currency follows), store name | Kept | |
 | Company | **Store Profile**, one record | Adapted | Multi-company excluded |
 | Company: Is Group, Parent Company, Reporting Currency | none | Dropped | Multi-company excluded |
 | Company: chart of accounts, root cost center | none | Dropped | Accounts and cost centers excluded |
 | Company: default warehouses created on save | One warehouse tree seeded by the wizard | Kept | |
 | Company: Monthly Sales Target, Total Monthly Sales | On Store Profile; shown on the dashboard | Kept | |
-| Country record | Bundled `country_info.json`, read by the wizard | Adapted | Reference data only; no table needed |
-| System Settings: Country, Language, Date Format, Time Format, Number Format, First Day of the Week, Float Precision, Currency Precision, Rounding Method, Number of Backups | Same fields | Kept | |
+| Country record | Bundled `country_info.json`: the Philippines and the United States only | Adapted | Reference data only; no table needed. Two countries (D-138) |
+| System Settings: Language, Float Precision, Rounding Method, Number of Backups | Same fields | Kept | |
+| System Settings: Country, Date Format, Time Format, Number Format, First Day of the Week, Currency Precision | none; fixed at `mm/dd/yyyy`, `h:mm a`, `#,###.##`, Sunday, 2 | Dropped | Two countries with the same norms (D-138); the country lives on Store Profile |
 | System Settings: Time Zone | Shown read-only from the device | Adapted | One device, one clock |
 | System Settings: sessions, login, passwords, two-factor, email, file upload, sharing, telemetry | none | Dropped | No users, no network |
 | Global Defaults: Default Currency, Hide Currency Symbol, Disable Rounded Total, Disable In Words | Same fields | Kept | |
 | Global Defaults: Default Company, Default Country, Default Distance Unit, Demo Company | none | Dropped | Single store |
 | Global Defaults: Use Posting Datetime for Naming Documents | Always on | Adapted | One less switch; names follow the posting date |
-| Currency: Fraction, Fraction Units, Smallest Currency Fraction Value, Symbol, Show Currency Symbol on Right Side | Same fields, for the store's one currency | Kept | |
-| Currency: Number Format | Lives on System Settings only | Adapted | With one currency there is one format |
+| Currency: Smallest Currency Fraction Value | Same field, for the store's one currency | Kept | |
+| Currency: Fraction, Fraction Units, Symbol | From `country_info.json`, not editable | Adapted | Fixed for PHP and USD (D-138) |
+| Currency: Show Currency Symbol on Right Side, Number Format | none; the symbol is always on the left, the format is `#,###.##` | Dropped | Neither PHP nor USD needs another (D-138) |
 | Currency Exchange, multi-currency | none | Dropped | Needs foreign-currency accounts and parties |
 | Naming Series: prefixes, default series, current value | Same | Kept | |
 | Naming Series: `.FY.` token | `.YYYY.` only | Adapted | No Fiscal Year |
@@ -107,7 +109,7 @@ CREATE TABLE currency (
   fraction_units INTEGER NOT NULL DEFAULT 100,
   smallest_currency_fraction_value REAL NOT NULL DEFAULT 0.01,
   symbol TEXT,
-  symbol_on_right INTEGER NOT NULL DEFAULT 0
+  symbol_on_right INTEGER NOT NULL DEFAULT 0  -- unused since D-138; dropped at the next schema bump
 );
 
 CREATE TABLE naming_series_option (
@@ -190,26 +192,25 @@ CREATE TABLE price_list (
 |---|---|---|---|
 | Store Name | `store_name` | from wizard | Mandatory |
 | Abbreviation | `abbr` | initials of the name | Used in backup file names |
-| Country | `country` | from wizard | |
-| Default Currency | `default_currency` | from wizard | Locked by SET-R2 |
+| Country | `country` | from wizard | Philippines or United States. Locked by SET-R2 |
+| Default Currency | `default_currency` | the country's | Read-only: follows the Country ("Follows the Country."). Locked by SET-R2 |
 | Monthly Sales Target | `monthly_sales_target` | 0 | 0 switches the goal off |
 
 **System Settings**
 
 | Label | Key | Default | Options |
 |---|---|---|---|
-| Country | `country` | from wizard | |
 | Language | `language` | `en` | Languages shipped with the app |
 | Time Zone | none | device | Read-only, with the note "From the device's settings." |
-| Date Format | `date_format` | from country | `yyyy-mm-dd`, `dd-mm-yyyy`, `dd/mm/yyyy`, `dd.mm.yyyy`, `mm/dd/yyyy`, `mm-dd-yyyy` |
-| Time Format | `time_format` | `HH:mm:ss` | `HH:mm:ss`, `HH:mm` |
-| Number Format | `number_format` | from country | `#,###.##`, `#.###,##`, `# ###.##`, `#,##,###.##`, `#,###`, `#.###` |
-| First Day of the Week | `first_day_of_week` | Monday | Seven days |
 | Float Precision | `float_precision` | 3 | 2 to 9 |
-| Currency Precision | `currency_precision` | 2 | 0 to 9. Locked by SET-R2 |
 | Rounding Method | `rounding_method` | Banker's Rounding | Banker's Rounding, Commercial Rounding |
 | Number of Backups | `number_of_backups` | 3 | |
 | Setup Complete | `setup_complete` | 0 | Set by the wizard; not editable |
+
+Locked, not settings (D-138): Number Format `#,###.##`, Date Format `mm/dd/yyyy`, Time Format `h:mm a`,
+First Day of the Week Sunday, Currency Precision 2. Keys an older store saved for them
+(`date_format`, `time_format`, `number_format`, `first_day_of_week`, `currency_precision`, System
+Settings `country`) are ignored.
 
 **Global Defaults**
 
@@ -266,8 +267,8 @@ CREATE TABLE price_list (
 wizard writes all seed data in one transaction and sets it to 1. (Setting Up: "A good setup begins
 with the decisions that affect every transaction.")
 
-**SET-R2 Decisions that lock.** Default Currency and Currency Precision become read-only once any
-document has been submitted. The form shows why, and a page already open locks as soon as a
+**SET-R2 Decisions that lock.** The Country and the Default Currency that follows it become read-only
+once any document has been submitted. The form shows why, and a page already open locks as soon as a
 document is submitted (bug report 11 #2). (Setting Up: changing currency after transactions
 exist "can be disruptive"; Currency: a Currency record "does not convert historical accounting data".)
 
@@ -275,7 +276,7 @@ exist "can be disruptive"; Currency: a Currency record "does not convert histori
 
 | Seeded | Records |
 |---|---|
-| Currency | The chosen one, with symbol, fraction, fraction units and smallest fraction from `country_info.json` |
+| Currency | The country's (PHP or USD), with symbol, fraction, fraction units and smallest fraction from `country_info.json` |
 | Warehouse | "All Warehouses" (group) containing "Stores" |
 | Item Group | "All Item Groups" (group) containing "Products", "Services", "Consumable" |
 | UoM | Nos, Unit, Box, Carton, Pack, Pair, Set, Dozen (Must be Whole Number on); Kg, Gram, Litre, Millilitre, Meter (off) |
@@ -294,9 +295,10 @@ midpoint to the nearest even digit (2.345 to 2.34, 2.355 to 2.36). Commercial Ro
 away from zero (2.345 to 2.35). The helper corrects for binary float error before deciding whether a
 value is a midpoint. (System Settings: Rounding Method.)
 
-**SET-R5 Number and date formats** affect display and typing only. `#,###.##` shows 12345.67 as
-12,345.67; `#.###,##` shows it as 12.345,67. Stored values never change. (System Settings; Currency:
-"A number format changes presentation".)
+**SET-R5 Number and date formats** affect display and typing only. They are fixed (D-138): numbers
+`#,###.##` (12345.67 shows as 12,345.67, typed with a point for decimals), dates `mm/dd/yyyy`, times
+`h:mm a`, weeks from Sunday, the currency symbol on the left. Stored values never change. (System
+Settings; Currency: "A number format changes presentation".)
 
 **SET-R6 Naming series resolution.**
 1. Split the pattern on `.`. `YYYY`, `YY`, `MM`, `DD` become parts of the document's posting date. A
@@ -431,8 +433,9 @@ a POS session is open.
 Three steps and a finish screen, one `Stepper`-style flow.
 
 1. **Language.** List of shipped languages.
-2. **Region.** Country (`SearchAnchor`), Currency (pre-filled from the country, changeable), and a
-   read-only preview of the date and number format.
+2. **Region.** Country (a two-entry `DropdownMenu`: Philippines, United States), preselected from the
+   device's region when it is one of them, else the United States; the currency is shown under it
+   ("PHP · Philippine Peso") and follows the country.
 3. **Store.** Store Name, Abbreviation (suggested from the initials, editable).
 4. **Done.** "Add your first item" and "Open Cash Register" buttons.
 
@@ -457,8 +460,9 @@ left pane and the chosen page fills the right pane.
 ### Settings pages (Store Profile, System Settings, Global Defaults, Selling Settings, POS Settings, Currency)
 
 One form each, sections with a heading, a Save `FilledButton`. Locked and read-only fields show a lock icon and a
-one-line reason (where the value comes from, for a read-only field; bug report 11 #3). System Settings shows a live preview line: today's date and `1234567.891` in the
-chosen formats. POS Settings has three sections in the POS Profile's order: Payment Methods (Default
+one-line reason (where the value comes from, for a read-only field; bug report 11 #3). Store Profile's
+Default Currency changes as the Country is changed, before Save. Currency shows the code, Smallest
+Currency Fraction Value and a preview of an amount. POS Settings has three sections in the POS Profile's order: Payment Methods (Default
 Mode of Payment); Configurations (the eight switches, Action on New Invoice and Apply Discount On);
 Print Settings (Print Format, Print Heading and Terms and Conditions, the last two with a "None" entry).
 
@@ -495,8 +499,8 @@ the validation problems in a dialog and keeps the form contents.
 | Step | Work | Runnable result |
 |---|---|---|
 | SET-B1 | `country_info.json`, wizard screens, seed transaction (SET-R1, R3) | A fresh install walks through the wizard and lands on the shell |
-| SET-B2 | Store Profile, System Settings, Global Defaults forms; formats applied app-wide (SET-R2, R4, R5) | Changing Date Format or Number Format changes the preview and every list |
-| SET-B3 | Currency form, Price List list and form (SET-R13) | Symbol and symbol position change how amounts print |
+| SET-B2 | Store Profile, System Settings, Global Defaults forms; formats applied app-wide (SET-R2, R4, R5) | Changing the Country before any posting changes the Default Currency |
+| SET-B3 | Currency form, Price List list and form (SET-R13) | Smallest Currency Fraction Value changes the Rounded Total |
 | SET-B4 | Naming Series screen (SET-R6, R7) | A test document takes the next number; Update Series moves it |
 | SET-B5 | Mode of Payment list and form (SET-R8) | Modes can be added, disabled |
 | SET-B6 | Tax, Sales Taxes and Charges Template with the "Try it" panel, Item Tax Template (SET-R9 to R12) | The panel reproduces the worked examples |
@@ -515,7 +519,7 @@ Unit tests:
 | SET-A1 `flt(2.345, 2)` and `flt(2.355, 2)` under Banker's Rounding | 2.34 and 2.36 |
 | SET-A2 `flt(2.345, 2)` under Commercial Rounding | 2.35 |
 | SET-A3 `flt(1.005, 2)` under Commercial Rounding (binary float trap) | 1.01 |
-| SET-A4 Format 12345.67 with `#,###.##` and with `#.###,##` | `12,345.67` and `12.345,67` |
+| SET-A4 Format 12345.67; a date; a time | `12,345.67`; `11/05/2026`; `3:45 PM` |
 | SET-A5 Resolve `ACC-SINV-.YYYY.-` for a 2026 date, three times | `…-00001`, `…-00002`, `…-00003` |
 | SET-A6 Resolve the same pattern for a 2027 date | `ACC-SINV-2027-00001` |
 | SET-A7 Resolve `INV12.####` | `INV120001` |
@@ -529,7 +533,7 @@ Database and manual checks:
 | Check | Expected |
 |---|---|
 | SET-A12 Finish the wizard | Every record in SET-R3 exists; `setup_complete` is 1 |
-| SET-A13 Submit any document, then open Store Profile | Default Currency and Currency Precision are locked |
+| SET-A13 Submit any document, then open Store Profile | Country and Default Currency are locked |
 | SET-A14 Disable or delete the Default Price List, also while another list is enabled | Refused |
 | SET-A15 Make a second template default | The first is no longer default |
 | SET-A16 Rename the Default Price List | Selling Settings holds the new name |
@@ -545,6 +549,7 @@ Database and manual checks:
 | Users, roles, permissions, login, app lock | A second person starts using the device and needs restricted access |
 | POS Profile: several register setups, payment modes per register, Allow in Returns, Item Groups per register | A second counter or device starts selling and needs its own warehouse, prices or payment modes |
 | Multi-currency, Currency Exchange | The store prices or accepts payment in a second currency |
+| Countries other than the Philippines and the United States, other number, date and time formats, another week start, Money Decimals, symbol on the right (D-138) | The app is sold in a country whose norms differ |
 | Fiscal Year and the `.FY.` naming token | Numbering must follow a non-calendar tax year |
 | Tax Category, Tax Rule | Customers are added and tax depends on who is buying |
 | Pricing Rule, Promotional Scheme, Coupon Code, and "Ignore Pricing Rule" | The owner wants automatic promotions such as buy one get one |

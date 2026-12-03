@@ -37,7 +37,6 @@ Future<AppDatabase> pumpStock(
     () => db.completeSetup(
       language: 'en',
       country: philippines,
-      currencyOf: philippines,
       storeName: 'Rx Corner Store',
       abbr: 'RCS',
     ),

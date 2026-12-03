@@ -1,0 +1,408 @@
+RX MERCHANT - SESSION REPORT
+============================
+
+Written:      2026-12-04 04:19 (+08:00)
+Branch:       main
+Based on:     1ffdbeb "RX MERCHANT - SESSION REPORT" (issue 24, P-21 to P-23)
+Committed:    nothing. Every change below is in the working tree, for you to commit.
+Covers:       the request in .claude/current-user-prompt.txt: "read and do"
+              .claude/Multi-Country-Currency-Removal-Plan/
+              multi-country-currency-removal-plan.md (your grilled plan, 14
+              decisions): limit the app to the Philippines and the United
+              States. Then the wrap-up from the CLAUDE file: Ponytail and
+              Flutter reviews, fixes, emulator runs, this report, the system
+              documentation and Graphify.
+
+
+1. SUGGESTED COMMIT MESSAGE
+---------------------------
+
+Limit the app to the Philippines and the United States
+
+- country_info.json keeps PH and US; the currency follows the country
+  (PHP or USD), with no currency picker
+- Formats locked: #,###.##, symbol left, mm/dd/yyyy, h:mm a, weeks from
+  Sunday, Money Decimals 2; System Settings loses those fields and Country
+- Wizard Region: a two-entry Country dropdown, the device's country when
+  it is PH or US, else US
+- Store Profile: Default Currency read-only, follows a changed Country,
+  locks with it after the first posting (SET-R2)
+- Currency page keeps only Smallest Currency Fraction Value
+- Time picker 12-hour on every device; date picker starts on Sunday
+- Engine trimmed: no format arguments, no decimalMarkOf, symbolOnRight or
+  lakh/crore; no migration (old keys ignored)
+- P-19 closed ("US Dollar", not "Dolar estadounidense")
+- Plans 00, 01, 04, 05 (both copies), system documentation issue 25,
+  Graphify
+- Tests: 363 -> 364
+
+
+2. RESULT IN SHORT
+------------------
+
+The app now knows two countries. Both reviews ran; their findings were
+fixed or answered (section 4). One real bug came out of the spec review and
+was fixed with a test first.
+
+  dart format (check)           142 files, 0 changed
+  flutter analyze               No issues found
+  dart fix --dry-run            Nothing to fix
+  flutter test --timeout 60s    364 of 364 pass (was 363)
+  flutter build apk --release   builds, 90.9 MB
+  Phone emulator                wizard, lock, settings, sale, receipt,
+                                pickers as planned; no Flutter errors
+  Tablet emulator               wizard (US), P-19 gone, Store Profile
+                                currency follows the Country; no Flutter
+                                errors
+
+Not done, stated plainly:
+  - The 0.25 cash rounding was not seen on a sale. Add Discount is off by
+    default and 1,234.50 is already a multiple of 0.25. The rounding code
+    was not touched and has its tests.
+  - On the phone I set the emulator to 24-hour before opening the time
+    picker. The status bar still read "8:13" afterwards, so I cannot say
+    the setting had reached the app. The picker did show AM/PM; a widget
+    test covers the 24-hour case.
+  - No store with pre-change data was run on a device. A widget test
+    covers Philippines with USD.
+  - No real device was used.
+
+
+3. WHAT WAS DONE
+----------------
+
+3.1 Your decisions (from the plan's grilling, unchanged)
+  Q1 two countries; Q2 currency fixed by country; Q3 formats locked; Q4 no
+  migration; Q5 device country else US; Q6 the locked values; Q7 no tax
+  seed; Q8 testers repo untouched; Q9 Country locks with the currency;
+  Q10 Money Decimals 2; Q11 Currency page keeps only the fraction value;
+  Q12 Hide Currency Symbol stays; Q13 System Settings' Country deleted;
+  Q14 wizard preview deleted.
+
+3.2 Where I departed from the plan's wording (approved plan, "Corrections")
+  - SystemSettings' number, date and time format getters were deleted, not
+    made constants: nothing reads them once format.dart takes no format.
+    firstDayOfWeek ('Sunday') and currencyPrecision (2) stay as constants
+    (about 40 callers).
+  - CountryInfo lost dateFormat, numberFormat and currencyPrecision (no
+    reader left). The JSON lines are unchanged apart from the brackets.
+  - completeSetup lost its currencyOf argument; the currency is the
+    country's.
+  - systemDates became a plain builder function (it read only the formats
+    it no longer needs).
+  - SinglesForm's info fields read the edited values, so Store Profile's
+    Default Currency changes as soon as the Country does. Its note before a
+    posting is a new message, "Follows the Country."
+  - NumberPad became a StatelessWidget (it read the provider only for the
+    decimal mark).
+  - Data Import also used notANumber (the plan's list missed it in
+    data_pages.dart); fixed.
+
+3.3 Code
+  Data
+    assets/country_info.json      2 lines (PH, US), as in the original
+    pubspec.yaml                  asset comment
+    setup/data/country_info.dart  fields trimmed; currencyLabel ("PHP ·
+                                  Philippine Peso"); loadString(cache:
+                                  false), see 4.2
+  Engine
+    core/numbers/format.dart      #,###.##, symbol left, MM/dd/yyyy, h:mm a;
+                                  parseNumber with "." only (group check and
+                                  1e12 kept); no format arguments
+    core/numbers/formats.dart     no decimalMark, no symbolOnRight
+    core/numbers/in_words.dart    lakh/crore path deleted
+    core/db/singles.dart          locked getters (section 3.2)
+    core/widgets/date_field.dart  Sunday first, mm/dd/yyyy hint, 12-hour
+                                  time picker (MediaQuery
+                                  alwaysUse24HourFormat: false)
+    pos/data/pos_db.dart          In Words without the flag
+    pos/ui/pos_widgets.dart       pad key "."; NumberPad stateless
+  Setup interface
+    settings_pages.dart           System Settings trimmed (no preview);
+                                  Store Profile Country with lock, Default
+                                  Currency read-only; Global Defaults label
+    wizard_screen.dart            Region: Country DropdownMenu + currency
+                                  text; preselect PH/US else US
+    simple_masters.dart           Currency: code, fraction value, preview
+    data_pages.dart, tax_template_pages.dart   notANumber without {mark}
+    seed.dart                     no format keys; System Settings keeps
+                                  language and setup_complete
+  Comments brought up to date: dashboard_charts.dart, print_page.dart,
+  dashboard_providers.dart, periods.dart, tax_template_pages.dart.
+  Schema: no change (version 2). setup.drift: a ponytail note on
+  currency.symbol_on_right, to drop at the next schema bump.
+  Messages: 9 removed (dateFormat, timeFormat, numberFormat,
+  firstDayOfWeek, currencyPrecision, symbolOnRight, symbol, fraction,
+  fractionUnits), followsCountry added, notANumber's placeholder dropped.
+  676 messages (was 684).
+  Net in lib/, test/, assets and pubspec: 591 lines added, 1,015 removed
+  (generated files excluded).
+
+3.4 Tests (363 -> 364; +6, -5)
+  Added
+    - The wizard preselects the Philippines on an en_PH device and the
+      United States on ja_JP (2 runs).
+    - Store Profile: the Country sets the currency until a posting, then
+      both lock.
+    - Store Profile keeps an older store's currency on Save (Philippines
+      with USD).
+    - Locked formats ignore stored currency_precision and
+      first_day_of_week.
+    - The time picker is 12-hour on a 24-hour device.
+  Rewritten
+    format_test, country_info_test, the date picker test (stored dd.mm.yyyy
+    and Monday ignored), SET-B1, SET-A12, singles defaults.
+  Removed
+    The other formats' cases, symbol on the right, decimalMarkOf,
+    lakh/crore, the 248 countries' data checks.
+  Each new test failed on the old code first.
+
+3.5 Documents
+  Plans 00, 01, 04, 05 (repo Foundation-Plans copy, then copied to
+  B:\Development-Projects\erpnext-planner\Plans; all six identical).
+  Plan 03 had nothing about formats.
+  system-documentation.md: issue 25 (section 7).
+  graphify-out: "graphify update .": 2,801 nodes, 4,558 edges, 123
+  communities. Graphify kept a backup in graphify-out/2026-12-04/.
+
+
+4. CODE REVIEW RESULTS
+----------------------
+
+4.1 Ponytail review
+  - Taken: dateFormatHint (one reader) inlined.
+  - Left:
+    - firstDayOfWeekProvider and weekStart's weekday parameter always carry
+      Sunday now; your plan says to leave them.
+    - The Currency page preview stays (the plan keeps it, and it is the
+      page's only sight of the symbol).
+
+4.2 Flutter review
+  flutter analyze, dart fix, and the code-review skill: a standards
+  reviewer and a spec reviewer, in parallel.
+
+  Standards: no hard violations.
+    Taken:
+      - "CODE · Name" was built in 3 places; it is now
+        CountryInfo.currencyLabel plus one lookup.
+      - Stale comments.
+      - A test wrote a value it never checked.
+    Left, with the reason:
+      - systemDates / _SystemDates keep their names ("the app's picker
+        settings").
+      - Formats.date/time stay thin wrappers (every screen goes through
+        Formats).
+      - beforeSave adds default_currency to the saved values (commented).
+      - The 'US' fallback literal (the asset test pins the data).
+      - "Locked: documents have been posted in this currency." under
+        Country too (the plan: "the same as currency").
+
+  Spec:
+    Taken (a real bug):
+      - Store Profile showed the Country's currency, and on any Save before
+        a posting wrote it. This was true even for a store set up before
+        this change that had picked another currency (Philippines with
+        USD).
+      - Now the currency follows the Country only when the Country is
+        changed; otherwise the stored one stays and is shown.
+      - Test first (it failed), then the fix.
+    Left:
+      - The plan's verification grep also finds the deliberate "old keys
+        are ignored" comment and tests.
+
+  Found by the test suite:
+    - rootBundle.loadString caches its Future across tests.
+    - A Future from one widget test never completes in the next, so
+      settings pages spun forever (4 tests).
+    - loadCountryInfo now passes cache: false (countryInfoProvider keeps
+      the list anyway).
+
+
+5. VERIFICATION EVIDENCE
+------------------------
+
+All run on 2026-12-04 after the last code change.
+
+  $ dart format --output=none --set-exit-if-changed lib test
+  Formatted 142 files (0 changed)
+  $ flutter analyze
+  No issues found!
+  $ dart fix --dry-run
+  Nothing to fix!
+  $ flutter test --timeout 60s
+  00:48 +364: All tests passed!
+  $ flutter build apk --release
+  Built build\app\outputs\flutter-apk\app-release.apk (90.9MB)
+  $ rg (the plan's pattern) lib test
+  only singles.dart's "ignored keys" comment and the tests that prove
+  old keys are ignored (plus generated drift code)
+
+  Phone (Medium_Phone_API_36.1), run the CLAUDE.txt way, store "PHStore":
+    - Wizard:
+      - United States preselected (en-US device), "USD · US Dollar".
+      - The dropdown lists only Philippines and United States.
+      - Picking Philippines shows "PHP · Philippine Peso".
+    - Item SOAP: opening stock 10 at 4; selling rate typed "1,234.5" reads
+      as ₱ 1,234.50.
+    - After that posting, Store Profile's Country and Default Currency are
+      greyed with the lock note.
+    - System Settings: Language, Time Zone, Quantity Decimals, Rounding
+      Method, Number of Backups, Increase Contrast.
+    - Currency: code, Smallest Currency Fraction Value (0.25 saved),
+      preview ₱ 1,234.50.
+    - Sale ACC-SINV-2026-00001:
+      - Every amount reads ₱ 1,234.50.
+      - Receipt: "12/03/2026 8:11 PM" and "PHP One Thousand, Two Hundred
+        And Thirty-Four and Fifty Centavo only."
+    - Stock Movement date: calendar from Sunday, typed "12/03/2026"; the
+      time picker shows AM/PM.
+    - Run log: 0 Flutter errors.
+  Tablet (Medium_Tablet, landscape), store "USStore":
+    - Wizard US; Store Defaults "USD · US Dollar".
+    - Store Profile: picking Philippines shows "PHP · Philippine Peso" at
+      once ("Follows the Country.").
+    - After Save, Store Defaults reads PHP.
+    - Run log: 0 Flutter errors.
+
+
+6. DECISIONS MADE ON YOUR BEHALF
+--------------------------------
+
+  1. An older store keeps its stored currency until its Country is
+     changed. Cost: one that picked USD with the Philippines stays that way
+     until the owner re-picks the Country, before any posting.
+  2. The Country lock reuses "Locked: documents have been posted in this
+     currency." Cost: the sentence names the currency under Country.
+  3. New message "Follows the Country." under Store Profile's Default
+     Currency before a posting.
+  4. The wizard shows the currency in a plain read-only box (as the
+     Currency page's code), not a greyed field.
+  5. The getters that nothing reads were deleted (section 3.2).
+
+
+7. SYSTEM DOCUMENTATION
+-----------------------
+
+.claude/erpnext-planner/system-documentation.md is now issue 25:
+  - 0: date, status, change history row 25.
+  - 2.1: R10 lists this report.
+  - 2.2: glossary (Money Decimals).
+  - 4.2 and 4.3: SET-R2, R3, R5, DSH-R3, R11, INV-R17 to R20, SET-A13,
+    DSH-A18.
+  - 5.3 and 5.4: folder map (676 messages, 364 tests), country data.
+  - 5.7:
+    - D-7, D-15, D-16, D-66, D-86 and D-89 superseded or amended.
+    - New D-138.
+  - 6.3, 6.6 (rewritten), 6.8, 6.9, 6.13.
+  - 7.6: settings keys; locked values.
+  - 7.7: no migration at issue 25.
+  - 9.5: 1ffdbeb.
+  - 10: 364 tests; issue 25 rows; device checks; review.
+  - 11: user guide (formats fixed; changing the country).
+  - 12: P-19 closed.
+  - 13: summary.
+
+
+8. KNOWN PROBLEMS AND OPEN ITEMS
+--------------------------------
+
+  1. Old data (Q4, no migration):
+     - A store or backup from before this change keeps its stored keys,
+       which are now ignored.
+     - Such a store set up in a third country shows a blank Country and
+       keeps its currency code.
+     - Clear app data on devices that ran an earlier build, as the plan
+       says.
+  2. currency.symbol_on_right is unused; drop it at the next schema bump
+     (ponytail note in setup.drift).
+  3. No real device has been tested (P-8).
+  4. Other open items unchanged: P-18 thermal printer, P-20 pad labels at
+     text 2.0 on the tablet.
+
+  Tester brief (if you rerun mobile-agent-testers; the testers repo was
+  not touched, Q8):
+    What changed:
+      - Only the Philippines and the United States.
+      - Fixed formats: 1,234.50, 12/04/2026, 3:45 PM, weeks from Sunday.
+      - No format fields in System Settings.
+      - Currency page has one field.
+    Flows to stress:
+      - Store Profile Country switch before and after the first posting.
+      - Typing amounts with commas.
+      - Date and time pickers on a 24-hour device.
+    Known, do not report: P-20.
+
+
+9. FILES
+--------
+
+Added
+  .claude/commits/2026-12-04_04-19-40.txt          this report
+
+Modified - app
+  assets/country_info.json
+  pubspec.yaml
+  lib/core/db/app_database.g.dart                  generated (comment only)
+  lib/core/db/singles.dart
+  lib/core/numbers/format.dart
+  lib/core/numbers/formats.dart
+  lib/core/numbers/in_words.dart
+  lib/core/widgets/date_field.dart
+  lib/features/dashboard/logic/periods.dart        comment
+  lib/features/dashboard/ui/dashboard_charts.dart  comments
+  lib/features/dashboard/ui/dashboard_providers.dart  comment
+  lib/features/dashboard/ui/dashboard_screen.dart
+  lib/features/invoices/ui/invoices_screen.dart
+  lib/features/invoices/ui/print_page.dart         comment
+  lib/features/pos/data/pos_db.dart
+  lib/features/pos/ui/pos_widgets.dart
+  lib/features/setup/data/country_info.dart
+  lib/features/setup/data/seed.dart
+  lib/features/setup/data/setup.drift             ponytail note
+  lib/features/setup/ui/data_pages.dart
+  lib/features/setup/ui/settings_pages.dart
+  lib/features/setup/ui/simple_masters.dart
+  lib/features/setup/ui/tax_template_pages.dart
+  lib/features/setup/ui/wizard_screen.dart
+  lib/l10n/app_en.arb
+  lib/l10n/app_localizations.dart                  generated
+  lib/l10n/app_localizations_en.dart               generated
+
+Modified - tests
+  test/app_test.dart
+  test/core/db/singles_test.dart
+  test/core/numbers/format_test.dart
+  test/core/numbers/in_words_test.dart
+  test/core/widgets/date_field_test.dart
+  test/features/dashboard/ui/dashboard_ui_test.dart
+  test/features/pos/ui/pos_ui_test.dart
+  test/features/setup/data/country_info_test.dart
+  test/features/setup/data/setup_db_test.dart
+  test/features/stock/ui/stock_ui_test.dart
+
+Modified - documents and tooling
+  .claude/erpnext-planner/Foundation-Plans/00-overview-and-foundation.md
+  .claude/erpnext-planner/Foundation-Plans/01-setup.md
+  .claude/erpnext-planner/Foundation-Plans/04-sales-dashboard.md
+  .claude/erpnext-planner/Foundation-Plans/05-invoices-and-receipts.md
+  .claude/erpnext-planner/system-documentation.md
+  graphify-out/                                    "graphify update ."; a
+                                                   backup in
+                                                   graphify-out/2026-12-04/
+
+Outside the repository (no git)
+  B:\Development-Projects\erpnext-planner\Plans\ 00, 01, 04, 05
+                                                   overwritten with the
+                                                   edited plans
+
+Changed by you, not by me
+  .claude/current-user-prompt.txt, and the untracked .claude/AI-response.txt,
+  .claude/run-user-prompt.txt, .claude/Multi-Country-Currency-Removal-Plan/
+
+
+10. BEFORE YOU COMMIT
+---------------------
+
+  - Clear the app's data on any device that ran an earlier build (Q4).
+  - graphify-out/2026-12-04/ is a backup Graphify made; delete it if you do
+    not want it in the repository.

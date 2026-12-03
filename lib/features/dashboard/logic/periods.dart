@@ -37,7 +37,8 @@ const _weekdays = [
 ];
 
 /// The first day of the week holding [d], weeks starting on
-/// [firstDayOfWeek] (System Settings; Monday when not a weekday name).
+/// [firstDayOfWeek] (Sunday in the app, D-138; Monday when not a weekday
+/// name).
 DateTime weekStart(DateTime d, String firstDayOfWeek) {
   final first = _weekdays.indexOf(firstDayOfWeek) + 1;
   return _plus(d, -((d.weekday - (first == 0 ? 1 : first)) % 7));

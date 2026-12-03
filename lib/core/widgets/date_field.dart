@@ -2,12 +2,11 @@ import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
-import '../db/singles.dart';
 import '../numbers/format.dart';
 import '../numbers/formats.dart';
 
-/// A date picked with `showDatePicker`, stored as `YYYY-MM-DD` and shown in
-/// the Date Format. With [withTime] it also asks for the time and stores
+/// A date picked with `showDatePicker`, stored as `YYYY-MM-DD` and shown as
+/// `mm/dd/yyyy`. With [withTime] it also asks for the time and stores
 /// `YYYY-MM-DD HH:MM:SS` (00-overview 6.4). An optional field can be cleared.
 class DateField extends StatelessWidget {
   const DateField({
@@ -36,13 +35,18 @@ class DateField extends StatelessWidget {
       initialDate: current,
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
-      builder: systemDates(formats),
+      builder: systemDates,
     );
     if (day == null || !context.mounted) return;
     if (!withTime) return onChanged(toStorage(day).substring(0, 10));
     final time = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(current),
+      // 12-hour, as times are shown (D-138), whatever the device's setting.
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
+        child: child!,
+      ),
     );
     if (time == null) return;
     onChanged(
@@ -79,12 +83,12 @@ class DateField extends StatelessWidget {
   }
 }
 
-/// The `builder` of every date and date range picker: typed dates, the week
-/// and the error for a date that cannot be read follow System Settings, as
-/// ERPNext's date picker does, not the app's English (US) locale (bug
-/// reports 7 #5, 9 #3). Its error keeps to one line: the range dialog has a
-/// fixed height, so a second line overflowed it (bug report 10 #1).
-TransitionBuilder systemDates(Formats formats) => (context, child) {
+/// The `builder` of every date and date range picker: typed dates are
+/// `mm/dd/yyyy`, the week starts on Sunday (D-138) and a date that cannot be
+/// read says so (bug reports 7 #5, 9 #3). Its error keeps to one line: the
+/// range dialog has a fixed height, so a second line overflowed it (bug
+/// report 10 #1).
+Widget systemDates(BuildContext context, Widget? child) {
   final theme = Theme.of(context);
   return Theme(
     data: theme.copyWith(
@@ -94,20 +98,16 @@ TransitionBuilder systemDates(Formats formats) => (context, child) {
     ),
     child: Localizations.override(
       context: context,
-      delegates: [
-        _SystemDates(formats.system, AppLocalizations.of(context).invalidDate),
-      ],
+      delegates: [_SystemDates(AppLocalizations.of(context).invalidDate)],
       child: child,
     ),
   );
-};
+}
 
-/// The date picker's English texts with the System Settings Date Format and
-/// First Day of the Week (Monday when not a weekday name).
+/// The date picker's English texts with the app's date format and week.
 class _SystemDates extends LocalizationsDelegate<MaterialLocalizations> {
-  const _SystemDates(this.system, this.invalidDate);
+  const _SystemDates(this.invalidDate);
 
-  final SystemSettings system;
   final String invalidDate;
 
   @override
@@ -115,16 +115,15 @@ class _SystemDates extends LocalizationsDelegate<MaterialLocalizations> {
 
   @override
   Future<MaterialLocalizations> load(Locale locale) =>
-      SynchronousFuture(_SystemDateTexts(system, invalidDate));
+      SynchronousFuture(_SystemDateTexts(invalidDate));
 
   @override
   bool shouldReload(_SystemDates old) => false;
 }
 
 class _SystemDateTexts extends DefaultMaterialLocalizations {
-  const _SystemDateTexts(this.system, this.invalidDate);
+  const _SystemDateTexts(this.invalidDate);
 
-  final SystemSettings system;
   final String invalidDate;
 
   /// Replaces "Invalid format.", which also showed for 31.02 (bug report 9
@@ -134,28 +133,17 @@ class _SystemDateTexts extends DefaultMaterialLocalizations {
   @override
   String get invalidDateFormatLabel => invalidDate;
 
+  /// Sunday, pinned: the picker must not follow the device's region.
   @override
-  int get firstDayOfWeekIndex => switch (const [
-    'Sunday',
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-  ].indexOf(system.firstDayOfWeek)) {
-    -1 => 1,
-    final i => i,
-  };
+  int get firstDayOfWeekIndex => 0;
 
   @override
-  String formatCompactDate(DateTime date) =>
-      formatDate(date, system.dateFormat);
+  String formatCompactDate(DateTime date) => formatDate(date);
 
   @override
   DateTime? parseCompactDate(String? input) =>
-      input == null ? null : parseDate(input, system.dateFormat);
+      input == null ? null : parseDate(input);
 
   @override
-  String get dateHelpText => system.dateFormat;
+  String get dateHelpText => 'mm/dd/yyyy';
 }

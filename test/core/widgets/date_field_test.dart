@@ -7,9 +7,9 @@ import 'package:rx_merchant/core/widgets/date_field.dart';
 import 'pump.dart';
 
 void main() {
-  // Bug report 7 #5 (mehmet 47-49): the field showed dd.mm.yyyy, the picker
-  // wanted mm/dd/yyyy and started on Sunday.
-  testWidgets('the picker follows the Date Format and First Day of the Week', (
+  // Bug report 7 #5 (mehmet 47-49): the field and the picker disagreed.
+  // Formats are locked (D-138): a stored dd.mm.yyyy / Monday is ignored.
+  testWidgets('the picker reads mm/dd/yyyy and starts on Sunday', (
     tester,
   ) async {
     String? picked;
@@ -28,24 +28,48 @@ void main() {
         onChanged: (v) => picked = v,
       ),
     );
-    await tester.tap(find.text('01.12.2026'));
+    await tester.tap(find.text('12/01/2026'));
     await tester.pumpAndSettle();
-    // Monday first: both S columns (Saturday, Sunday) are right of M.
+    // Sunday first: one S column (Sunday) is left of M, one (Saturday) right.
     final monday = tester.getTopLeft(find.text('M')).dx;
-    for (final s in find.text('S').evaluate()) {
-      expect(
-        tester.getTopLeft(find.byElementPredicate((e) => e == s)).dx,
-        greaterThan(monday),
-      );
-    }
+    final s = [
+      for (final e in find.text('S').evaluate())
+        tester.getTopLeft(find.byElementPredicate((x) => x == e)).dx,
+    ]..sort();
+    expect(s.first, lessThan(monday));
+    expect(s.last, greaterThan(monday));
 
     await tester.tap(find.byIcon(Icons.edit_outlined));
     await tester.pumpAndSettle();
-    expect(find.text('dd.mm.yyyy'), findsOneWidget);
-    await tester.enterText(find.byType(TextField), '31.12.2026');
+    expect(find.text('mm/dd/yyyy'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '12/31/2026');
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     expect(picked, '2026-12-31');
+  });
+
+  testWidgets('the time picker is 12-hour on a 24-hour device', (tester) async {
+    tester.platformDispatcher.alwaysUse24HourFormatTestValue = true;
+    addTearDown(tester.platformDispatcher.clearAlwaysUse24HourTestValue);
+    await pumpInApp(
+      tester,
+      DateField(
+        label: 'Posting',
+        value: '2026-12-01 15:45:00',
+        withTime: true,
+        formats: const Formats(
+          system: SystemSettings({}),
+          defaults: GlobalDefaults({}),
+        ),
+        onChanged: (_) {},
+      ),
+    );
+    expect(find.text('12/01/2026 3:45 PM'), findsOneWidget);
+    await tester.tap(find.text('12/01/2026 3:45 PM'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('PM'), findsOneWidget);
   });
 
   // Bug report 9 #3 (kenji 43-44, mehmet 24-27): an impossible date in the
@@ -59,17 +83,17 @@ void main() {
         label: 'From Date',
         value: '2026-12-01',
         formats: const Formats(
-          system: SystemSettings({'date_format': 'dd.mm.yyyy'}),
+          system: SystemSettings({}),
           defaults: GlobalDefaults({}),
         ),
         onChanged: (_) {},
       ),
     );
-    await tester.tap(find.text('01.12.2026'));
+    await tester.tap(find.text('12/01/2026'));
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.edit_outlined));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), '31.02.2026');
+    await tester.enterText(find.byType(TextField), '02/31/2026');
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     // Bug report 10 #1 (felipe 31): with the format added it wrapped to three
@@ -87,10 +111,6 @@ void main() {
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       tester.view.viewInsets = const FakeViewPadding(bottom: 330);
       addTearDown(tester.view.resetViewInsets);
-      const formats = Formats(
-        system: SystemSettings({'date_format': 'mm/dd/yyyy'}),
-        defaults: GlobalDefaults({}),
-      );
       await pumpInApp(
         tester,
         Builder(
@@ -100,7 +120,7 @@ void main() {
               firstDate: DateTime(2000),
               lastDate: DateTime(2100),
               initialEntryMode: DatePickerEntryMode.input,
-              builder: systemDates(formats),
+              builder: systemDates,
             ),
             child: const Text('Range'),
           ),

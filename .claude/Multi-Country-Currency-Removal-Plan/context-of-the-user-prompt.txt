@@ -1,0 +1,11 @@
+- use [grillme skill] - I plan to LIMIT multi country currency to only 2 Countries
+* Philippines 
+* USA
+
+  problem: its already deeply implemented in the mobile application, you can rely on the...
+* "B:\Development-Projects\rx_merchant\.claude\reports"
+* "B:\Development-Projects\rx_merchant\.claude\commits"
+  to gain more context on how it was affected in the codebase 
+
+( note ):
+this is already finished

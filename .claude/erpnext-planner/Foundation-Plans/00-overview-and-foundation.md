@@ -49,6 +49,11 @@ store-listing, signing or release work in these plans.
 | Chart of Accounts / Accounts Handling | No ledgers. Every "Account", "Account Head", "Write Off", "Income Account", "Expense Account" and "Difference Account" field is removed. Sales tax is still calculated; a small `tax` master replaces the Account Head as the thing a tax row points to. |
 | Staff / Employees | No users, roles, permissions or login. |
 
+Two countries only: **the Philippines (PHP) and the United States (USD)** (D-138). The currency follows
+the country, and the formats are locked to their shared norms: numbers `#,###.##`, dates `mm/dd/yyyy`,
+times `h:mm a` (12-hour), weeks start on Sunday, money has 2 decimals. No other country, currency or
+format can be chosen.
+
 Three more consequences of those exclusions:
 
 - **No purchasing documents.** Suppliers, Purchase Orders, Purchase Receipts and Material Requests are
@@ -123,7 +128,7 @@ lib/
 test/                          mirrors lib/, pure logic and in-memory database tests
 integration_test/              one end-to-end flow
 assets/
-  country_info.json            countries with currency, symbol, fraction, number and date format
+  country_info.json            the Philippines and the United States, with currency, symbol and fraction
 ```
 
 - `data/` holds drift table definitions and query classes for that feature's tables.
@@ -164,7 +169,7 @@ be disabled but not deleted.
 - All numeric columns are SQLite `REAL`.
 - One helper, `flt(value, precision)`, rounds every calculated value before it is stored. It honours
   the **Rounding Method** setting (Banker's Rounding or Commercial Rounding).
-- Money uses **Currency Precision** (default 2). Quantities and conversion factors use **Float
+- Money uses **Currency Precision**, fixed at 2 (both currencies have centavos/cents). Quantities and conversion factors use **Float
   Precision** (default 3). Valuation rates inside the stock ledger keep 9 decimals so that an average
   such as 113.333… is not truncated; stock values are rounded to Currency Precision.
 - Known ceiling: `REAL` is a binary float. Because every stored amount is already rounded, sums stay
@@ -174,9 +179,9 @@ be disabled but not deleted.
 ### 6.4 Dates and times
 
 - Documents carry `posting_datetime` as text, `YYYY-MM-DD HH:MM:SS`, in the device's local time.
-- Display follows the Date Format and Time Format settings. Storage never changes.
-- The date picker follows them too: a typed date is read in the Date Format, and the calendar starts
-  on the First Day of the Week (System Settings), as ERPNext's date picker does.
+- Display is `mm/dd/yyyy` and `h:mm a` (for example `3:45 PM`), fixed (D-138). Storage never changes.
+- The date picker follows them too: a typed date is read as `mm/dd/yyyy`, the calendar starts on
+  Sunday, and the time picker is 12-hour whatever the device's setting.
 
 ### 6.5 Settings ("Single" documents)
 
@@ -229,7 +234,7 @@ Rules from the earlier standard that still hold:
 |---|---|
 | Child table | A list of rows inside the form; tapping a row opens the row editor (bottom sheet on phones, side sheet on tablets). Delete and Done stay below the fields, always on screen; the phone sheet covers the tab bar. Done is enabled once the row's required pickers are set and checks the fields when tapped, as Save does. Back or a tap outside closes it without keeping the row |
 | Mandatory field | Label ends with `*`; error text under the field |
-| Number field | Typed in the Number Format; left blank it reads as 0, as ERPNext's `flt()` does; a mandatory one left blank is refused |
+| Number field | Typed as `1,234.5` (a point for decimals, commas optional); left blank it reads as 0, as ERPNext's `flt()` does; a mandatory one left blank is refused |
 | Field errors | Shown under each field, with a banner "Fix {n} fields to save." that brings the first into view; after a refused Save or Done the fields are checked again as they are typed. A dialog is kept for business-rule refusals with no field |
 | Report | Filter bar plus a table (horizontal scroll on phones, first column pinned) with a CSV export action. Each column is as wide as its widest text (first column at most 40% of the table); rows hold two lines of text at the device text size; columns narrower than the table share the room left over. On a phone the filters open from a Filters chip in a scrolling bottom sheet; filters apply as they change |
 

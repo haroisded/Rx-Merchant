@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/providers.dart';
 import '../../../core/db/singles.dart';
-import '../../../core/numbers/formats.dart';
 import '../../../core/widgets/date_field.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../core/widgets/stored_labels.dart';
@@ -139,13 +138,16 @@ class _SinglesFormState extends ConsumerState<SinglesForm> {
     final formats = ref.read(formatsProvider);
     final locked = f.lockReason != null;
     final label = f.mandatory ? '${f.label} *' : f.label;
-    final value = values[f.key]!;
+    // An info field is read from the edited values, so one that follows
+    // another field (Store Profile's currency) keeps up with it.
+    final value = f.kind == FieldKind.info ? f.read(values) : values[f.key]!;
     void set(String v) => setState(() => values[f.key] = v);
 
     final Widget field = switch (f.kind) {
       // Greyed, label and text, like a locked field: it is never typed here
       // (bug report 10 #5).
       FieldKind.info => TextFormField(
+        key: ValueKey(value),
         initialValue: value,
         enabled: false,
         // Readable grey, not Material's 38% (P-21).
@@ -201,9 +203,7 @@ class _SinglesFormState extends ConsumerState<SinglesForm> {
           final t = text!.trim();
           if (t.isEmpty) return f.mandatory ? l.mandatoryField : null;
           return switch (f.kind) {
-            FieldKind.money when formats.parse(t) == null => l.notANumber(
-              formats.decimalMark,
-            ),
+            FieldKind.money when formats.parse(t) == null => l.notANumber,
             FieldKind.wholeNumber when (int.tryParse(t) ?? 0) < 1 =>
               l.notAWholeNumber,
             _ => null,
@@ -230,24 +230,20 @@ final countryInfoProvider = FutureProvider<List<CountryInfo>>(
   (ref) => loadCountryInfo(),
 );
 
+CountryInfo? _countryNamed(List<CountryInfo> countries, String? name) =>
+    countries.where((c) => c.name == name).firstOrNull;
+
+/// "PHP · Philippine Peso"; the bare code for a currency not bundled.
+String _currencyLabel(List<CountryInfo> countries, String? code) =>
+    countries.where((c) => c.currency == code).firstOrNull?.currencyLabel ??
+    code ??
+    '';
+
 /// SET-R2: true once any document is submitted; follows the data, so an
 /// open page shows the lock after a sale (bug report 11 #2).
 final submittedProvider = StreamProvider.autoDispose<bool>(
   (ref) => ref.watch(appDatabaseProvider).watchAnySubmitted(),
 );
-
-const dateFormats = [
-  'yyyy-mm-dd', 'dd-mm-yyyy', 'dd/mm/yyyy', 'dd.mm.yyyy', 'mm/dd/yyyy', //
-  'mm-dd-yyyy',
-];
-const numberFormats = [
-  '#,###.##', '#.###,##', '# ###.##', '# ###,##', "#'###.##", '#,##,###.##', //
-  '#,###', '#.###',
-];
-const _weekdays = [
-  'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', //
-  'Sunday',
-];
 
 /// The shipped languages, each named in its own language.
 List<String> get languageCodes => [
@@ -283,219 +279,162 @@ class StoreProfilePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final db = ref.watch(appDatabaseProvider);
+    final stored = ref.watch(singleProvider(StoreProfile.doctype));
     return _when(ref.watch(countryInfoProvider), (countries) {
       return _when(ref.watch(submittedProvider), (locked) {
-        final currencies = {for (final c in countries) ?c.currency: c};
-        return SinglesForm(
-          doctype: StoreProfile.doctype,
-          title: l.storeProfile,
-          sections: [
-            (
-              l.sectionStore,
-              [
-                SingleField(
-                  'store_name',
-                  l.storeName,
-                  mandatory: true,
-                  read: (v) => StoreProfile(v).storeName,
-                ),
-                SingleField(
-                  'abbr',
-                  l.abbreviation,
-                  read: (v) => StoreProfile(v).abbr,
-                ),
-                SingleField(
-                  'country',
-                  l.country,
-                  kind: FieldKind.choice,
-                  options: [for (final c in countries) c.name],
-                  read: (v) => StoreProfile(v).country ?? '',
-                ),
-                SingleField(
-                  'default_currency',
-                  l.defaultCurrency,
-                  kind: FieldKind.choice,
-                  options: currencies.keys.toList()..sort(),
-                  // As the wizard shows it: "RUB · Russian Ruble".
-                  optionLabel: (c) =>
-                      '$c · ${currencies[c]?.currencyName ?? ''}',
-                  lockReason: locked ? l.lockedAfterSubmit : null,
-                  read: (v) => StoreProfile(v).defaultCurrency ?? '',
-                ),
-              ],
-            ),
-            (
-              l.sectionSalesGoal,
-              [
-                SingleField(
-                  'monthly_sales_target',
-                  l.monthlySalesTarget,
-                  kind: FieldKind.money,
-                  read: (v) => '${StoreProfile(v).monthlySalesTarget}',
-                ),
-              ],
-            ),
-          ],
-          // A newly chosen currency gets its Currency record from the
-          // bundled country data.
-          beforeSave: (values) async {
-            final source = currencies[values['default_currency']];
-            if (source != null) await db.addCurrency(source);
-          },
-        );
+        return _when(stored, (stored) {
+          final saved = StoreProfile(stored);
+          // The currency follows the Country once the Country is changed;
+          // until then the stored one stays, also a store's from before D-138
+          // that chose its currency apart from its Country.
+          CountryInfo? changedTo(String? name) =>
+              name == saved.country ? null : _countryNamed(countries, name);
+          return SinglesForm(
+            doctype: StoreProfile.doctype,
+            title: l.storeProfile,
+            sections: [
+              (
+                l.sectionStore,
+                [
+                  SingleField(
+                    'store_name',
+                    l.storeName,
+                    mandatory: true,
+                    read: (v) => StoreProfile(v).storeName,
+                  ),
+                  SingleField(
+                    'abbr',
+                    l.abbreviation,
+                    read: (v) => StoreProfile(v).abbr,
+                  ),
+                  // SET-R2: the Country sets the currency, so both lock once
+                  // a document is posted (D-138).
+                  SingleField(
+                    'country',
+                    l.country,
+                    kind: FieldKind.choice,
+                    options: [for (final c in countries) c.name],
+                    lockReason: locked ? l.lockedAfterSubmit : null,
+                    read: (v) => StoreProfile(v).country ?? '',
+                  ),
+                  SingleField(
+                    'default_currency',
+                    l.defaultCurrency,
+                    kind: FieldKind.info,
+                    lockReason: locked ? l.lockedAfterSubmit : l.followsCountry,
+                    // As the wizard shows it: "PHP · Philippine Peso".
+                    read: (v) => _currencyLabel(
+                      countries,
+                      changedTo(v['country'])?.currency ??
+                          saved.defaultCurrency,
+                    ),
+                  ),
+                ],
+              ),
+              (
+                l.sectionSalesGoal,
+                [
+                  SingleField(
+                    'monthly_sales_target',
+                    l.monthlySalesTarget,
+                    kind: FieldKind.money,
+                    read: (v) => '${StoreProfile(v).monthlySalesTarget}',
+                  ),
+                ],
+              ),
+            ],
+            // A changed Country's currency becomes the Default Currency, with
+            // its Currency record from the bundled country data. A locked
+            // Country is not in [values], so nothing changes.
+            beforeSave: (values) async {
+              final c = changedTo(values['country']);
+              if (c == null) return;
+              await db.addCurrency(c);
+              values['default_currency'] = c.currency!;
+            },
+          );
+        });
       });
     });
   }
 }
 
-class SystemSettingsPage extends ConsumerWidget {
+/// The Number, Date and Time Formats, First Day of the Week and Money
+/// Decimals are locked (D-138), so they are not here.
+class SystemSettingsPage extends StatelessWidget {
   const SystemSettingsPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return _when(ref.watch(countryInfoProvider), (countries) {
-      return _when(ref.watch(submittedProvider), (locked) {
-        return SinglesForm(
-          doctype: SystemSettings.doctype,
-          title: l.systemSettings,
-          sections: [
-            (
-              l.sectionRegion,
-              [
-                SingleField(
-                  'country',
-                  l.country,
-                  kind: FieldKind.choice,
-                  options: [for (final c in countries) c.name],
-                  read: (v) => SystemSettings(v).country ?? '',
-                ),
-                SingleField(
-                  'language',
-                  l.language,
-                  kind: FieldKind.choice,
-                  options: languageCodes,
-                  optionLabel: languageName,
-                  read: (v) => SystemSettings(v).language,
-                ),
-                SingleField(
-                  'time_zone',
-                  l.timeZone,
-                  kind: FieldKind.info,
-                  lockReason: l.fromDeviceSettings,
-                  read: (_) => DateTime.now().timeZoneName,
-                ),
-                SingleField(
-                  'date_format',
-                  l.dateFormat,
-                  kind: FieldKind.choice,
-                  options: dateFormats,
-                  read: (v) => SystemSettings(v).dateFormat,
-                ),
-                SingleField(
-                  'time_format',
-                  l.timeFormat,
-                  kind: FieldKind.choice,
-                  options: const ['HH:mm:ss', 'HH:mm'],
-                  read: (v) => SystemSettings(v).timeFormat,
-                ),
-                SingleField(
-                  'number_format',
-                  l.numberFormat,
-                  kind: FieldKind.choice,
-                  options: numberFormats,
-                  read: (v) => SystemSettings(v).numberFormat,
-                ),
-                SingleField(
-                  'first_day_of_week',
-                  l.firstDayOfWeek,
-                  kind: FieldKind.choice,
-                  options: _weekdays,
-                  read: (v) => SystemSettings(v).firstDayOfWeek,
-                ),
-              ],
+    return SinglesForm(
+      doctype: SystemSettings.doctype,
+      title: l.systemSettings,
+      sections: [
+        (
+          l.sectionRegion,
+          [
+            SingleField(
+              'language',
+              l.language,
+              kind: FieldKind.choice,
+              options: languageCodes,
+              optionLabel: languageName,
+              read: (v) => SystemSettings(v).language,
             ),
-            (
-              l.sectionNumbers,
-              [
-                SingleField(
-                  'float_precision',
-                  l.floatPrecision,
-                  kind: FieldKind.choice,
-                  options: _range(2, 9),
-                  read: (v) => '${SystemSettings(v).floatPrecision}',
-                ),
-                SingleField(
-                  'currency_precision',
-                  l.currencyPrecision,
-                  kind: FieldKind.choice,
-                  options: _range(0, 9),
-                  lockReason: locked ? l.lockedAfterSubmit : null,
-                  read: (v) => '${SystemSettings(v).currencyPrecision}',
-                ),
-                SingleField(
-                  'rounding_method',
-                  l.roundingMethod,
-                  kind: FieldKind.choice,
-                  options: const ["Banker's Rounding", 'Commercial Rounding'],
-                  optionLabel: (o) => roundingLabel(l, o),
-                  read: (v) => SystemSettings(v).roundingMethod,
-                ),
-              ],
-            ),
-            (
-              l.sectionBackups,
-              [
-                SingleField(
-                  'number_of_backups',
-                  l.numberOfBackups,
-                  kind: FieldKind.wholeNumber,
-                  read: (v) => '${SystemSettings(v).numberOfBackups}',
-                ),
-              ],
-            ),
-            (
-              l.sectionAccessibility,
-              [
-                SingleField(
-                  'increase_contrast',
-                  l.increaseContrast,
-                  kind: FieldKind.check,
-                  help: l.increaseContrastHelp,
-                  read: (v) => _flag(SystemSettings(v).increaseContrast),
-                ),
-              ],
+            SingleField(
+              'time_zone',
+              l.timeZone,
+              kind: FieldKind.info,
+              lockReason: l.fromDeviceSettings,
+              read: (_) => DateTime.now().timeZoneName,
             ),
           ],
-          preview: (values) => _FormatPreview(values),
-        );
-      });
-    });
-  }
-}
-
-/// Today's date and 1234567.891 in the formats being edited (SET-R5).
-class _FormatPreview extends ConsumerWidget {
-  const _FormatPreview(this.values);
-
-  final Map<String, String> values;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final current = ref.watch(formatsProvider);
-    final f = Formats(
-      system: SystemSettings(values),
-      defaults: current.defaults,
-      currency: current.currency,
-    );
-    final now = DateTime.now();
-    return Card.filled(
-      child: ListTile(
-        title: Text(AppLocalizations.of(context).preview),
-        subtitle: Text(
-          '${f.date(now)}  ${f.time(now)}\n${f.number(1234567.891)}  ·  ${f.money(1234567.891)}',
         ),
-      ),
+        (
+          l.sectionNumbers,
+          [
+            SingleField(
+              'float_precision',
+              l.floatPrecision,
+              kind: FieldKind.choice,
+              options: _range(2, 9),
+              read: (v) => '${SystemSettings(v).floatPrecision}',
+            ),
+            SingleField(
+              'rounding_method',
+              l.roundingMethod,
+              kind: FieldKind.choice,
+              options: const ["Banker's Rounding", 'Commercial Rounding'],
+              optionLabel: (o) => roundingLabel(l, o),
+              read: (v) => SystemSettings(v).roundingMethod,
+            ),
+          ],
+        ),
+        (
+          l.sectionBackups,
+          [
+            SingleField(
+              'number_of_backups',
+              l.numberOfBackups,
+              kind: FieldKind.wholeNumber,
+              read: (v) => '${SystemSettings(v).numberOfBackups}',
+            ),
+          ],
+        ),
+        (
+          l.sectionAccessibility,
+          [
+            SingleField(
+              'increase_contrast',
+              l.increaseContrast,
+              kind: FieldKind.check,
+              help: l.increaseContrastHelp,
+              read: (v) => _flag(SystemSettings(v).increaseContrast),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -512,11 +451,10 @@ class GlobalDefaultsPage extends ConsumerWidget {
     final locked = ref.watch(submittedProvider).value;
     return _when(store, (store) {
       return _when(ref.watch(countryInfoProvider), (countries) {
-        final code = StoreProfile(store).defaultCurrency ?? '';
-        final name = countries
-            .where((c) => c.currency == code)
-            .firstOrNull
-            ?.currencyName;
+        final currency = _currencyLabel(
+          countries,
+          StoreProfile(store).defaultCurrency,
+        );
         return SinglesForm(
           doctype: GlobalDefaults.doctype,
           title: l.globalDefaults,
@@ -528,15 +466,15 @@ class GlobalDefaultsPage extends ConsumerWidget {
                   'default_currency',
                   l.defaultCurrency,
                   kind: FieldKind.info,
-                  // As Store Profile shows it: "RUB · Russian Ruble", with
-                  // its lock note (bug report 10 #5), else where it is set
-                  // (bug report 11 #3).
+                  // As Store Profile shows it: "USD · US Dollar", with its
+                  // lock note (bug report 10 #5), else where it is set (bug
+                  // report 11 #3).
                   lockReason: switch (locked) {
                     true => l.lockedAfterSubmit,
                     false => l.setOnStoreProfile,
                     null => null,
                   },
-                  read: (_) => name == null ? code : '$code · $name',
+                  read: (_) => currency,
                 ),
                 SingleField(
                   'hide_currency_symbol',

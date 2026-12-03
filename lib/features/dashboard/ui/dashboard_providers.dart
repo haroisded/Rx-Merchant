@@ -23,7 +23,7 @@ final periodProvider = NotifierProvider<PeriodNotifier, PeriodChoice>(
   PeriodNotifier.new,
 );
 
-/// The First Day of the Week in force (System Settings).
+/// The first day of the week: Sunday (D-138).
 final firstDayOfWeekProvider = Provider<String>(
   (ref) => (ref.watch(systemSettingsProvider).value ?? const SystemSettings({}))
       .firstDayOfWeek,

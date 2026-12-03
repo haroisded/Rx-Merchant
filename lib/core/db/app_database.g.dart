@@ -23106,6 +23106,9 @@ class CurrencyData extends DataClass implements Insertable<CurrencyData> {
   final int fractionUnits;
   final double smallestCurrencyFractionValue;
   final String? symbol;
+
+  /// ponytail: unused since D-138 (symbol always left); drop at the next
+  /// schema bump.
   final int symbolOnRight;
   const CurrencyData({
     this.code,

@@ -81,14 +81,15 @@ class SystemSettings {
   static const doctype = 'System Settings';
   final Map<String, String> v;
 
-  String? get country => v['country'];
   String get language => v['language'] ?? 'en';
-  String get dateFormat => v['date_format'] ?? 'yyyy-mm-dd';
-  String get timeFormat => v['time_format'] ?? 'HH:mm:ss';
-  String get numberFormat => v['number_format'] ?? '#,###.##';
-  String get firstDayOfWeek => v['first_day_of_week'] ?? 'Monday';
+
+  // Locked: Philippines and United States only (D-138). Keys an older store
+  // saved (`first_day_of_week`, `currency_precision`, ...) are ignored. The
+  // number, date and time formats live in `format.dart`.
+  String get firstDayOfWeek => 'Sunday';
+  int get currencyPrecision => 2;
+
   int get floatPrecision => _int(v, 'float_precision', 3);
-  int get currencyPrecision => _int(v, 'currency_precision', 2);
 
   /// "Banker's Rounding" or "Commercial Rounding"; see `RoundingMethod`.
   String get roundingMethod => v['rounding_method'] ?? "Banker's Rounding";

@@ -17,7 +17,7 @@ opens the report that explains it.
 | ERPNext Dashboards | https://docs.frappe.io/erpnext/erpnext-dashboards | 2054 |
 | Sales Reports and Analytics | https://docs.frappe.io/erpnext/sales-analytics | 27893 |
 | Setting Company Sales Goal | https://docs.frappe.io/erpnext/setting-company-sales-goal | 26446 |
-| System Settings (First Day of the Week) | https://docs.frappe.io/erpnext/system-settings | 899 |
+| System Settings (First Day of the Week; fixed at Sunday, D-138) | https://docs.frappe.io/erpnext/system-settings | 899 |
 
 ## 2. Scope
 
@@ -45,7 +45,7 @@ No new tables. Every figure is a query over:
 
 - `sales_invoice`, `sales_invoice_item`, `sales_invoice_payment` (plan 03)
 - `item`, `item_group`, `brand`, `bin`, `item_reorder` (plan 02)
-- `mode_of_payment`, and `singles` for Monthly Sales Target and First Day of the Week (plan 01)
+- `mode_of_payment`, and `singles` for Monthly Sales Target (plan 01); the week starts on Sunday (D-138)
 
 The indexes that serve these queries are already defined: `si_posting_idx` on
 `sales_invoice (docstatus, posting_datetime)` and `sii_item_idx` on `sales_invoice_item (item_id)`.
@@ -65,7 +65,7 @@ what makes two screens agree: "Confirm both reports use the same document type, 
 and return treatment." (Sales Reports, Troubleshooting.)
 
 **DSH-R3 Period.** Today, Yesterday, This Week, This Month, This Year, or a custom range. A week
-starts on the First Day of the Week from System Settings. Each card also shows the change against the
+starts on Sunday (D-138; ERPNext's First Day of the Week). Each card also shows the change against the
 previous period of the same length.
 
 **DSH-R4 Definitions.**
@@ -134,7 +134,7 @@ period: Net Sales and Items Sold open Sales Analytics; Invoices and Returns open
 that status filter; Gross Profit opens the Gross Profit report; a chart bar opens Item-wise Sales
 filtered to that item or group; Stock Value and Low Stock open their stock reports.
 
-**DSH-R11 Display.** Amounts follow Currency Precision, the Number Format and Hide Currency Symbol.
+**DSH-R11 Display.** Amounts follow Currency Precision (2), `#,###.##` and Hide Currency Symbol.
 Percentages show one decimal. All three reports export to CSV with the filters written in the first
 lines of the file.
 
@@ -225,7 +225,7 @@ Fixture, all in one month, one item group "Products":
 | DSH-A15 Sales Analytics, Item Group | "Products" row equals the column totals of A14; "All Item Groups" equals it too |
 | DSH-A16 Item-wise Sales totals row | Net 600; Tax 48; Total 648 |
 | DSH-A17 Gross Profit by Item | A: selling 100, buying 60, profit 40. B: selling 500, buying 350, profit 150. Total 190 |
-| DSH-A18 This Week with First Day of the Week Sunday and then Monday | The week boundaries move by one day |
+| DSH-A18 This Week on a Wednesday | Starts on the Sunday before (D-138) |
 | DSH-A19 Cancel Invoice 2 | Every figure drops by its amounts; nothing else changes |
 
 Manual checks: the dashboard on a phone and on a tablet in both orientations; with 20,000 invoices

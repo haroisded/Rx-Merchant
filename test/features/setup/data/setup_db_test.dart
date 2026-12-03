@@ -18,8 +18,6 @@ final philippines = CountryInfo.fromJson({
   'fraction': 'Centavo',
   'fraction_units': 100,
   'smallest_currency_fraction_value': 0.01,
-  'date_format': 'mm-dd-yyyy',
-  'number_format': '#,###.##',
 });
 
 /// A fresh in-memory database that has been through the wizard.
@@ -29,7 +27,6 @@ Future<AppDatabase> seeded() async {
   await db.completeSetup(
     language: 'en',
     country: philippines,
-    currencyOf: philippines,
     storeName: 'Rx Corner Store',
     abbr: 'RCS',
   );
@@ -79,7 +76,11 @@ void main() {
 
     final system = SystemSettings(await db.readSingle(SystemSettings.doctype));
     expect(system.setupComplete, isTrue);
-    expect(system.dateFormat, 'mm-dd-yyyy');
+    // Formats are locked (D-138): the wizard stores none of them.
+    expect(
+      await db.readSingle(SystemSettings.doctype),
+      isNot(anyOf(contains('date_format'), contains('currency_precision'))),
+    );
     final store = StoreProfile(await db.readSingle(StoreProfile.doctype));
     expect(
       (store.storeName, store.abbr, store.defaultCurrency),
@@ -102,7 +103,6 @@ void main() {
       db.completeSetup(
         language: 'en',
         country: philippines,
-        currencyOf: philippines,
         storeName: 'X',
         abbr: 'X',
       ),

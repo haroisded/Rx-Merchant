@@ -105,14 +105,7 @@
     }
   },
   "mandatoryField": "This field is mandatory.",
-  "notANumber": "Not a number, or too large. Use \"{mark}\" for decimals.",
-  "@notANumber": {
-    "placeholders": {
-      "mark": {
-        "type": "String"
-      }
-    }
-  },
+  "notANumber": "Not a number, or too large. Use \".\" for decimals.",
   "notAWholeNumber": "Enter a whole number.",
   "invalidDate": "Invalid date.",
   "deleteTitle": "Delete?",
@@ -177,6 +170,7 @@
   },
   "lockedAfterSubmit": "Locked: documents have been posted in this currency.",
   "setOnStoreProfile": "Set on Store Profile.",
+  "followsCountry": "Follows the Country.",
   "fromDeviceSettings": "From the device's settings.",
   "refusedDuplicateName": "A record with this name already exists.",
   "refusedReferenced": "This record is used elsewhere. Disable it instead of deleting it.",
@@ -256,12 +250,7 @@
   "monthlySalesTarget": "Monthly Sales Target",
   "language": "Language",
   "timeZone": "Time Zone",
-  "dateFormat": "Date Format",
-  "timeFormat": "Time Format",
-  "numberFormat": "Number Format",
-  "firstDayOfWeek": "First Day of the Week",
   "floatPrecision": "Quantity Decimals",
-  "currencyPrecision": "Money Decimals",
   "roundingMethod": "Rounding Method",
   "numberOfBackups": "Number of Backups",
   "hideCurrencySymbol": "Hide Currency Symbol",
@@ -272,11 +261,7 @@
   "editablePriceListRate": "Allow Editing Price List Rate in Sales",
   "validateSellingPrice": "Check Selling Price Against Unit Cost",
   "currencyCode": "Currency",
-  "symbol": "Symbol",
-  "fraction": "Fraction",
-  "fractionUnits": "Fraction Units",
   "smallestCurrencyFractionValue": "Smallest Currency Fraction Value",
-  "symbolOnRight": "Show Currency Symbol on Right Side",
   "priceNotUomDependent": "Same Price for Every Unit",
   "salesTaxesAndCharges": "Taxes and Charges",
   "taxRate": "Tax Rate",

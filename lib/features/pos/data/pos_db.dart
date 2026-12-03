@@ -581,7 +581,6 @@ extension PosDb on AppDatabase {
       code: c.code ?? '',
       fraction: c.fraction ?? 'Cent',
       precision: f.system.currencyPrecision,
-      indian: f.system.numberFormat == '#,##,###.##',
     );
   }
 

@@ -52,7 +52,6 @@ Future<AppDatabase> pumpDashboard(
     await db.completeSetup(
       language: 'en',
       country: philippines,
-      currencyOf: philippines,
       storeName: 'Rx Corner Store',
       abbr: 'RCS',
     );

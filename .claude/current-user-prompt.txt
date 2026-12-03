@@ -30,5 +30,7 @@
 
 
 # user-prompt
-- read "B:\Development-Projects\rx_merchant\.claude\Apple-Design-Overhaul-Plans\progress.txt"
-- read and do "B:\Development-Projects\rx_merchant\.claude\Apple-Design-Overhaul-Plans\00-overview-and-decisions.md"
+- read and do "B:\Development-Projects\rx_merchant\.claude\Multi-Country-Currency-Removal-Plan\multi-country-currency-removal-plan.md"
+
+for more context of what started that plan, read...
+"B:\Development-Projects\rx_merchant\.claude\Multi-Country-Currency-Removal-Plan\context-of-the-user-prompt.txt"
