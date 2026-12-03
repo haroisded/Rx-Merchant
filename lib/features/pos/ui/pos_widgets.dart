@@ -78,6 +78,10 @@ class _LiveNumberFieldState extends State<LiveNumberField> {
     controller: _text,
     focusNode: _focus,
     enabled: widget.enabled,
+    // Material draws disabled text at 38%; label 2 stays readable (P-21).
+    style: widget.enabled
+        ? null
+        : TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
     decoration: InputDecoration(labelText: widget.label, errorText: _error),
     onChanged: (t) {

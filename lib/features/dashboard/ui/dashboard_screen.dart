@@ -105,7 +105,7 @@ class _BodyState extends ConsumerState<_Body> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final formats = ref.watch(formatsProvider);
-    final scheme = Theme.of(context).colorScheme;
+    final series = chartColors(context);
     final size = WindowSize.of(context);
     final d = widget.d;
     final span = d.span;
@@ -237,7 +237,7 @@ class _BodyState extends ConsumerState<_Body> {
       action: valueOrQty(_trendQty, (q) => _trendQty = q),
       chart: LinesChart(
         labels: labels,
-        series: [(trend, scheme.primary)],
+        series: [(trend, series[0])],
         format: _trendQty ? number : money,
       ),
     );
@@ -255,7 +255,7 @@ class _BodyState extends ConsumerState<_Body> {
         onRowTap: (i) => groupSales(d.groups[i]),
         chart: BarsChart(
           bars: d.groups,
-          color: scheme.secondary,
+          color: series[1],
           format: money,
           onTap: groupSales,
         ),
@@ -268,7 +268,7 @@ class _BodyState extends ConsumerState<_Body> {
         action: valueOrQty(_itemsQty, (q) => _itemsQty = q),
         chart: BarsChart(
           bars: items,
-          color: scheme.tertiary,
+          color: series[2],
           format: _itemsQty ? number : money,
           onTap: itemSales,
         ),
@@ -277,7 +277,7 @@ class _BodyState extends ConsumerState<_Body> {
         title: l.paymentModes,
         empty: d.modes.isEmpty,
         rows: rowsOf(d.modes, money),
-        chart: BarsChart(bars: d.modes, color: scheme.primary, format: money),
+        chart: BarsChart(bars: d.modes, color: series[3], format: money),
       ),
     ];
     final goal = target == 0

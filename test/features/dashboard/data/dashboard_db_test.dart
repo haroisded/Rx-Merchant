@@ -242,7 +242,7 @@ void main() {
     expect(
       [for (final row in r.rows) row.take(4).toList()],
       [
-        ['All Item Groups', 700, -100, 600],
+        ['All Categories', 700, -100, 600],
         ['   Products', 700, -100, 600],
       ],
     );
@@ -340,7 +340,7 @@ void main() {
 
   test('DSH-R6 the top 8 item groups, then Other', () async {
     final db = await register();
-    final root = await idOf(db, 'item_group', 'All Item Groups');
+    final root = await idOf(db, 'item_group', 'All Categories');
     for (var i = 1; i <= 9; i++) {
       final group = await db
           .into(db.itemGroup)
@@ -401,8 +401,8 @@ void main() {
     final ids = await db
         .customSelect(
           "SELECT (SELECT id FROM pos_opening_entry) AS s, "
-          "(SELECT id FROM warehouse WHERE name = 'Stores') AS w, "
-          "(SELECT id FROM price_list WHERE name = 'Standard Selling') AS p, "
+          "(SELECT id FROM warehouse WHERE name = 'Main Store') AS w, "
+          "(SELECT id FROM price_list WHERE name = 'Standard Prices') AS p, "
           "(SELECT id FROM uom WHERE name = 'Nos') AS u, "
           "(SELECT id FROM mode_of_payment WHERE name = 'Cash') AS m",
         )

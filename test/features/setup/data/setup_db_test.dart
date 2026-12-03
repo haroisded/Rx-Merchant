@@ -52,15 +52,15 @@ void main() {
         ];
 
     expect(await names('currency', 'code'), ['PHP']);
-    expect(await names('warehouse'), ['All Warehouses', 'Stores']);
+    expect(await names('warehouse'), ['All Locations', 'Main Store']);
     expect(await names('item_group'), [
-      'All Item Groups',
+      'All Categories',
       'Products',
       'Services',
       'Consumable',
     ]);
     expect(await names('uom'), hasLength(13));
-    expect(await names('price_list'), ['Standard Selling']);
+    expect(await names('price_list'), ['Standard Prices']);
     expect(await names('mode_of_payment'), [
       'Cash',
       'Credit Card',
@@ -88,7 +88,7 @@ void main() {
     final stock = StockSettings(await db.readSingle(StockSettings.doctype));
     expect(
       (stock.itemGroup, stock.stockUom, stock.defaultWarehouse),
-      ('Products', 'Nos', 'Stores'),
+      ('Products', 'Nos', 'Main Store'),
     );
   });
 
@@ -97,7 +97,7 @@ void main() {
     addTearDown(db.close);
     await db
         .into(db.priceList)
-        .insert(PriceListCompanion.insert(name: 'Standard Selling'));
+        .insert(PriceListCompanion.insert(name: 'Standard Prices'));
     await expectLater(
       db.completeSetup(
         language: 'en',

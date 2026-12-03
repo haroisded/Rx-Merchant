@@ -3589,7 +3589,7 @@ abstract class AppLocalizations {
   /// No description provided for @check.
   ///
   /// In en, this message translates to:
-  /// **'Check'**
+  /// **'Cost Warning'**
   String get check;
 
   /// No description provided for @costMissing.
@@ -3597,6 +3597,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No buying rate or unit cost.'**
   String get costMissing;
+
+  /// No description provided for @costWarningNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Rows with a cost warning have no buying rate or unit cost, so their gross profit is too high.'**
+  String get costWarningNote;
 
   /// No description provided for @netAmount.
   ///

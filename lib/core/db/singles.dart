@@ -117,7 +117,7 @@ class SellingSettings {
   static const doctype = 'Selling Settings';
   final Map<String, String> v;
 
-  String get sellingPriceList => v['selling_price_list'] ?? 'Standard Selling';
+  String get sellingPriceList => v['selling_price_list'] ?? 'Standard Prices';
   bool get fallbackToDefaultPriceList =>
       _flag(v, 'fallback_to_default_price_list', false);
   bool get editablePriceListRate => _flag(v, 'editable_price_list_rate', false);
@@ -179,7 +179,7 @@ class StockSettings {
   String get itemNamingBy => v['item_naming_by'] ?? 'Item Code';
   String get itemGroup => v['item_group'] ?? 'Products';
   String get stockUom => v['stock_uom'] ?? 'Nos';
-  String get defaultWarehouse => v['default_warehouse'] ?? 'Stores';
+  String get defaultWarehouse => v['default_warehouse'] ?? 'Main Store';
 
   /// 'FIFO' or 'Moving Average'.
   String get valuationMethod => v['valuation_method'] ?? 'FIFO';

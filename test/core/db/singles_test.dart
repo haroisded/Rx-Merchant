@@ -57,7 +57,7 @@ void main() {
 
     test('Selling Settings', () async {
       final s = SellingSettings(await db.readSingle(SellingSettings.doctype));
-      expect(s.sellingPriceList, 'Standard Selling');
+      expect(s.sellingPriceList, 'Standard Prices');
       expect(s.fallbackToDefaultPriceList, isFalse);
       expect(s.editablePriceListRate, isFalse);
       expect(s.validateSellingPrice, isFalse);
@@ -93,7 +93,7 @@ void main() {
       expect(s.itemNamingBy, 'Item Code');
       expect(s.itemGroup, 'Products');
       expect(s.stockUom, 'Nos');
-      expect(s.defaultWarehouse, 'Stores');
+      expect(s.defaultWarehouse, 'Main Store');
       expect(s.valuationMethod, 'FIFO');
       expect(s.showBarcodeField, isTrue);
       expect(s.autoInsertPriceListRateIfMissing, isTrue);

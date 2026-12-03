@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Status colours: success and warning (error is in the ColorScheme). Green,
-/// orange and red mean status only; blue is for actions, selection and links
-/// (Apple Design Overhaul 00, section 4).
+/// The theme's chart series colours (P-22); series i keeps colour i.
+List<Color> chartColors(BuildContext context) => StatusColors.of(context).chart;
+
+/// Status colours: success and warning (error is in the ColorScheme), and
+/// the chart series. Green, orange and red mean status only; blue is for
+/// actions, selection and links (Apple Design Overhaul 00, section 4).
 @immutable
 class StatusColors extends ThemeExtension<StatusColors> {
   const StatusColors({
@@ -10,6 +13,7 @@ class StatusColors extends ThemeExtension<StatusColors> {
     required this.warning,
     required this.successContainer,
     required this.warningContainer,
+    required this.chart,
   });
 
   final Color success;
@@ -18,6 +22,9 @@ class StatusColors extends ThemeExtension<StatusColors> {
   /// Tints for a chip or banner; text on them is the label colour.
   final Color successContainer;
   final Color warningContainer;
+
+  /// Chart series, in fixed order: no accent and no status hue.
+  final List<Color> chart;
 
   static StatusColors of(BuildContext context) =>
       Theme.of(context).extension<StatusColors>()!;
@@ -28,11 +35,13 @@ class StatusColors extends ThemeExtension<StatusColors> {
     Color? warning,
     Color? successContainer,
     Color? warningContainer,
+    List<Color>? chart,
   }) => StatusColors(
     success: success ?? this.success,
     warning: warning ?? this.warning,
     successContainer: successContainer ?? this.successContainer,
     warningContainer: warningContainer ?? this.warningContainer,
+    chart: chart ?? this.chart,
   );
 
   @override
@@ -51,5 +60,9 @@ class StatusColors extends ThemeExtension<StatusColors> {
             other.warningContainer,
             t,
           )!,
+          chart: [
+            for (final (i, c) in chart.indexed)
+              Color.lerp(c, other.chart[i], t)!,
+          ],
         );
 }

@@ -1,0 +1,345 @@
+RX MERCHANT - SESSION REPORT
+============================
+
+Written:      2026-12-03 22:50 (+08:00)
+Branch:       main
+Based on:     d17444e "RX MERCHANT - SESSION REPORT" (issue 23, Apple Design
+              Overhaul S4)
+Committed:    nothing. Every change below is in the working tree, for you to commit.
+Covers:       the request in .claude/current-user-prompt.txt: read progress.txt,
+              then "read and do" .claude/Apple-Design-Overhaul-Plans/
+              00-overview-and-decisions.md. progress.txt said S1 to S4 were
+              built and committed, so plan 00 had nothing left to build. You
+              chose to close its three open items instead: P-21, P-22 and
+              P-23. Then the wrap-up from the CLAUDE file and plan 00 section 7:
+              Ponytail and Flutter reviews, fixes, this report, the system
+              documentation, progress.txt and Graphify.
+
+
+1. SUGGESTED COMMIT MESSAGE
+---------------------------
+
+Close P-21, P-22, P-23 after the Apple Design Overhaul
+
+- Locked fields read in label 2, not Material's 38% (theme: input
+  decoration, DropdownMenu, ListTile disabledColor; LiveNumberField and
+  the settings info field set their text style)
+- Gross Profit: "Check" is now "Cost Warning", with a line explaining it
+  above the table and in the export
+- Seeded names: All Locations / Main Store, All Categories, Standard
+  Prices; schema version 2 renames them in existing stores and backups
+- Report exports write stored values in the app's words (exportAsShown)
+- Charts: a validated 5-colour series palette in the theme tokens (no
+  accent blue, no status hue); Sales Analytics lines keep their colour
+- System documentation issue 24; progress.txt; Graphify
+- Tests: 355 -> 363
+
+
+2. RESULT IN SHORT
+------------------
+
+P-21, P-22 and P-23 are closed. Both reviews ran; their findings were
+fixed or answered (section 4).
+
+  dart format (check)           142 files, 0 changed
+  flutter analyze               No issues found
+  dart fix --dry-run            Nothing to fix
+  flutter test --timeout 60s    363 of 363 pass (was 355)
+  flutter build apk --release   builds, 91.0 MB
+  Phone emulator                new seeded names, greyed fields readable
+                                (light and dark), charts not blue, Cost
+                                Warning and its note, CSV export cells;
+                                no Flutter errors
+  Tablet emulator               new seeded names, greyed field readable;
+                                no Flutter errors
+
+Not done, stated plainly:
+  - The phone run came before the last theme change (locked switch rows,
+    ThemeData.disabledColor). A widget test covers it; I did not see it on
+    a device.
+  - Five Sales Analytics lines at once were not tried on a device (only two
+    items were sold). A widget test covers colour slots.
+  - The version 1 -> 2 step was not run on a device; a test restores a
+    version 1 backup and checks it.
+  - Increase Contrast, TalkBack and a real device were not used.
+
+
+3. WHAT WAS DONE
+----------------
+
+3.1 Your decisions this session
+  - Fix all three: P-21, P-22 and P-23.
+  - P-21 greyed fields: secondary grey (label 2) in all themes.
+  - P-21 "Check" column: rename to "Cost Warning", plus an explaining line.
+  - P-23 seeded names: new names, and rename them in existing stores.
+  - P-23 export cells: the app's words; numbers and dates stay raw.
+
+3.2 P-21 locked fields (D-133)
+  - Material draws a disabled field at 38% of the text colour, about 2.7:1.
+  - lib/app.dart:
+    - inputDecorationTheme: label, floating label, helper and hint use a
+      WidgetStateTextStyle that is label 2 when disabled, and empty
+      otherwise. disabledBorder is the separator colour.
+    - dropdownMenuTheme.disabledColor = label 2. DropdownMenu passes it to
+      its field's text, so every locked dropdown is covered (item, stock
+      movement, stock count, settings).
+    - ThemeData.disabledColor = label 2, for the text of locked switch rows
+      (ListTile).
+  - TextField's disabled text colour has no theme, so these two set style:
+    - LiveNumberField (pos_widgets.dart)
+    - SinglesForm FieldKind.info (settings_pages.dart)
+  - DateField needed nothing: its value is a plain Text child.
+
+3.3 P-21 Cost Warning (D-134)
+  - app_en.arb: "check" now reads "Cost Warning". The key stays (D-122).
+  - New message costWarningNote: "Rows with a cost warning have no buying
+    rate or unit cost, so their gross profit is too high."
+  - sales_report_pages.dart: when a Gross Profit row has the warning, the
+    note shows above the table and goes into the export preamble.
+
+3.4 P-22 chart colours (D-137; dataviz skill)
+  - Five hues in fixed order: teal, violet, olive, magenta, cyan.
+      light  #00897B #6A4CE2 #857C00 #C93C7E #0083A8   on #FFFFFF
+      dark   #26A69A #9887EF #A39A1C #E2649C #38A8CF   on #1C1C1E
+  - The dataviz validator (validate_palette.js) passes both lists: the
+    lightness band, the chroma floor, colour-blind and normal-vision
+    separation of adjacent colours, and 3:1 on the card.
+  - The high-contrast themes share the card colours, so they share these
+    lists.
+  - The colours are AppTheme tokens (_lightChart, _darkChart), exposed as
+    StatusColors.chart; chartColors(context) reads them.
+  - The old chart2/chart3 tokens and tint are gone. secondary and tertiary
+    are neutral (label 2), since nothing reads them.
+  - Dashboard: Sales Trend slot 0, Sales by Category 1, Top Items 2,
+    Payment Methods 3.
+  - Sales Analytics: each picked row keeps its colour slot (name -> slot
+    map). A new pick takes the lowest free slot, so dropping a line no
+    longer repaints the others.
+
+3.5 P-23 seeded names and schema version 2 (D-135)
+  - seed.dart: "All Locations" / "Main Store", "All Categories", "Standard
+    Prices". The singles fallbacks in singles.dart match.
+  - app_database.dart: schemaVersion 2. onUpgrade (from < 2) runs
+    _renameSeeds:
+    - renames "All Warehouses", "Stores", "All Item Groups" and "Standard
+      Selling" only where a record still has that name and no record has
+      the new name;
+    - moves default_warehouse and selling_price_list when the old name is
+      gone, as saveWarehouse and savePriceList do.
+  - No table changed, so no drift schema snapshot was needed.
+  - Restoring a version 1 backup runs the step when the database reopens.
+    SET-R18 already accepts older versions.
+
+3.6 P-23 export cells (D-136)
+  - report_table.dart:
+    - ReportTable.exportAsShown: the columns that export as shown.
+    - reportCsv(table) builds the export; it is pure and tested.
+    - The unused _shown helper is gone.
+  - stock/ui/report_pages.dart passes its docType, inOut and status
+    columns. Row taps still read the raw type.
+  - The sales reports hold no stored option values.
+
+3.7 Messages
+  - Added: costWarningNote. Changed: check ("Cost Warning").
+  - 684 messages (was 683).
+
+3.8 Tests (355 -> 363)
+  app_theme_test.dart (4, one per theme)
+    - Five chart series, each at least 3:1 on a card and none the accent.
+    - A locked DropdownMenu, LiveNumberField and switch row draw text and
+      labels in label 2.
+  report_table_test.dart (1)
+    - reportCsv: a shown column, a raw number, a carried value left out.
+  dashboard_ui_test.dart (2)
+    - A Sales Analytics line keeps its colour when another is dropped.
+    - The Gross Profit note shows only once a row has a cost warning.
+    - The existing test now expects "Cost Warning".
+  import_backup_test.dart (1)
+    - A version 1 backup opens with the new names and moved settings. A
+      name already taken, and a price list you renamed, stay.
+  Old seeded names replaced in 7 test files (singles, dashboard_db,
+  pos_ui, import_backup, setup_db, stock_db, stock_ui). data_import_test
+  keeps "Standard Selling" in a pure fixture that never touches the seed.
+
+
+4. CODE REVIEW RESULTS
+----------------------
+
+4.1 Ponytail review
+  - Taken: the free-slot loop became one expression.
+  - Nothing else to cut: chartColors is a function (no new extension
+    class at first), and the migration is a 4-row const loop.
+
+4.2 Flutter review (analyze, dart fix, code-review skill: standards and
+    spec reviewers in parallel)
+  Standards. Taken:
+    - C-5: chart colours were literals in status_colors.dart. They are now
+      AppTheme tokens, exposed through StatusColors.chart.
+  Standards. Left, with the reason:
+    - Q18 / D-122 (stored values never change): the rename is your P-23
+      decision. D-122 and D-135 record the amendment.
+    - D-31's raw export: amended by your decision (D-136).
+    - The two one-line disabled styles are not shared (a helper would be
+      longer).
+    - exportAsShown repeats which column kinds _format maps: 3 kinds, next
+      to each other.
+    - The slot expression stays as Ponytail shortened it.
+  Spec. Taken:
+    - The gold series was close to the warning orange. It is now olive,
+      validated again.
+    - The test for a locked number field was missing; it is added.
+    - Found on the device: locked switch rows were still at 38%. Fixed with
+      ThemeData.disabledColor, and tested.
+  Spec. Left:
+    - Payment Methods takes slot 3, not slot 0 as the plan said. Four
+      charts get four colours (D-137).
+    - hintStyle is also grey when locked, for consistency.
+    - Magenta and the error red are about 30 degrees apart; accepted.
+
+
+5. VERIFICATION EVIDENCE
+------------------------
+
+All run on 2026-12-03 after the last code change.
+
+  $ dart format --output=none --set-exit-if-changed lib test
+  Formatted 142 files (0 changed)
+  $ flutter analyze
+  No issues found!
+  $ dart fix --dry-run
+  Nothing to fix!
+  $ flutter test --timeout 60s
+  00:30 +363: All tests passed!
+  $ flutter build apk --release
+  Built build\app\outputs\flutter-apk\app-release.apk (91.0MB)
+
+  Phone (Medium_Phone_API_36.1), run the CLAUDE.txt way, store "P23Store":
+    - Location: All Locations > Main Store. Category: All Categories.
+      Price List: Standard Prices.
+    - Store Defaults: the locked Default Currency reads in #636366 grey,
+      with "Set on Store Profile." under it.
+    - Item SOAP (opening stock 10 at 4, selling 25). The locked Default
+      Unit reads in the same grey.
+    - Allow Selling Below Zero on; TAPE (no stock, selling 30).
+    - One sale of both: ACC-SINV-2026-00001.
+    - Dashboard: Sales by Category violet, Top Items olive, Payment Methods
+      magenta; no blue.
+    - Gross Profit: the note above the table, and TAPE's "No buying rate
+      or unit cost." under "Cost Warning".
+    - Stock History Export CSV, read with run-as: "Stock Movement" and
+      "Sales Invoice" under Document Type; numbers raw.
+    - Dark: Stock Settings' locked Default Costing Method is readable.
+    - Run log: 0 Flutter errors.
+  Tablet (Medium_Tablet, landscape), store "TabP23TabStored" (a typing
+  slip):
+    - Store Defaults beside Setup: the locked field is grey and readable.
+    - Price List: Standard Prices.
+    - Run log: 0 Flutter errors.
+
+
+6. DECISIONS MADE ON YOUR BEHALF
+--------------------------------
+
+  1. Seeded names: "All Locations", "Main Store", "All Categories",
+     "Standard Prices" (the names offered in the question).
+  2. The rename skips a record you renamed, or one whose new name is
+     already taken. A setting follows only when its old record is gone.
+  3. The high-contrast themes share the normal chart lists: same card
+     colours, and both already pass 3:1.
+  4. Olive instead of gold, kept away from the warning orange. Without a
+     warm hue, five colours failed the colour-blind check.
+  5. Each Dashboard chart has its own colour (Payment Methods slot 3).
+  6. Locked switch rows and hints are grey too, not only text fields.
+  7. The Cost Warning note shows only when a row has one, and it is also
+     written in the export.
+
+
+7. SYSTEM DOCUMENTATION
+-----------------------
+
+.claude/erpnext-planner/system-documentation.md is now issue 24:
+  - Section 0: status and change history row 24.
+  - 2.1: R10 lists this report.
+  - 4.1: C-5 (chart series in StatusColors; the test's new checks);
+    SET-R3.
+  - 5.7: D-31, D-57 and D-122 amended; D-133 to D-137 added.
+  - 6.2: schemaVersion 2 and onUpgrade.
+  - 6.8: ReportTable exportAsShown, reportCsv.
+  - 7.6: default_warehouse and selling_price_list defaults.
+  - 7.7: migration policy at version 2.
+  - 9.5: d17444e.
+  - 10: 363 tests, issue 24 rows, device checks, review.
+  - 11: the seeded names; Cost Warning in the user guide.
+  - 12: P-21, P-22 and P-23 closed; 12.2's migration line.
+  - 13: summary.
+
+
+8. KNOWN PROBLEMS AND OPEN ITEMS
+--------------------------------
+
+  1. Stores set up before this issue keep any seeded name they renamed or
+     whose new name was already taken. That is by design.
+  2. No real device has been tested (P-8), and TalkBack was not switched
+     on.
+  3. Other open items are unchanged (P-18 thermal printer, P-19 currency
+     name in Spanish, P-20 pad labels at 2.0 on the tablet). The P-19
+     currency name was seen again on Store Defaults.
+
+  Tester brief (mobile-agent-testers), to add to AGENT_BRIEF.md:
+    What changed:
+      - Locked (greyed) fields are now a readable grey.
+      - Gross Profit's last column is "Cost Warning", with a note above
+        the table.
+      - New stores seed "All Locations" / "Main Store", "All Categories"
+        and "Standard Prices".
+      - Charts use teal, violet, olive, magenta and cyan.
+      - CSV exports show "Stock Movement" and the like, not stored names.
+    Flows to stress:
+      - Greyed fields in Store Defaults, Stock Settings, the Item form
+        (after stock exists) and submitted stock documents, in light,
+        dark and Increase Contrast.
+      - Sales Analytics: pick and drop lines; colours must not jump.
+      - Gross Profit with an item sold at no cost.
+      - Restore an older backup; the names should update.
+    Known, do not report: the currency name in Spanish (P-19), pad labels
+    at text 2.0 on the tablet (P-20).
+
+
+9. FILES
+--------
+
+Added
+  .claude/commits/2026-12-03_22-50-55.txt      this report
+
+Modified - app
+  lib/app.dart
+  lib/core/db/app_database.dart
+  lib/core/db/singles.dart
+  lib/core/widgets/report_table.dart
+  lib/core/widgets/status_colors.dart
+  lib/features/dashboard/ui/dashboard_screen.dart
+  lib/features/dashboard/ui/sales_report_pages.dart
+  lib/features/pos/ui/pos_widgets.dart
+  lib/features/setup/data/seed.dart
+  lib/features/setup/ui/settings_pages.dart
+  lib/features/stock/ui/report_pages.dart
+  lib/l10n/app_en.arb
+  lib/l10n/app_localizations.dart               generated
+  lib/l10n/app_localizations_en.dart            generated
+
+Modified - tests
+  test/app_theme_test.dart
+  test/core/db/singles_test.dart
+  test/core/widgets/report_table_test.dart
+  test/features/dashboard/data/dashboard_db_test.dart
+  test/features/dashboard/ui/dashboard_ui_test.dart
+  test/features/pos/ui/pos_ui_test.dart
+  test/features/setup/data/import_backup_test.dart
+  test/features/setup/data/setup_db_test.dart
+  test/features/stock/data/stock_db_test.dart
+  test/features/stock/ui/stock_ui_test.dart
+
+Modified - documents and tooling
+  .claude/erpnext-planner/system-documentation.md
+  .claude/Apple-Design-Overhaul-Plans/progress.txt
+  graphify-out/                                 "graphify update ."

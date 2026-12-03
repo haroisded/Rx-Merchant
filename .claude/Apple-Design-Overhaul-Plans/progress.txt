@@ -172,3 +172,22 @@ Graphify is refreshed.
 
 ( note ):
 already commited
+
+
+## After the overhaul: P-21, P-22, P-23
+Plan 00 had nothing left to build, so this session closed the three open items, with your decisions. Nothing is committed.
+
+Checks (all run after the last code change):
+- flutter test: 363 of 363 pass (was 355).
+- flutter analyze, dart fix, dart format: clean.
+- flutter build apk --release: builds, 91.0 MB.
+- Phone and tablet emulators, run the CLAUDE.txt way: no Flutter errors.
+
+What changed:
+- P-21: locked fields read in the secondary grey in every theme. Gross Profit's "Check" is now "Cost Warning", with a note explaining it.
+- P-22: charts use a validated 5-colour palette (teal, violet, olive, magenta, cyan) with no blue and no status colour. Sales Analytics lines keep their colour.
+- P-23: new stores seed "All Locations" / "Main Store", "All Categories" and "Standard Prices". Schema version 2 renames them in existing stores and backups. CSV exports show stored values in the app's words.
+
+Files are in .claude/:
+- commits/2026-12-03_22-50-55.txt — session report
+- erpnext-planner/system-documentation.md — now issue 24

@@ -68,7 +68,7 @@ Future<int> move(
   List<SbEntry> entries = const [],
   List<(String, double)> costs = const [],
 }) async {
-  final stores = await idOf(db, 'warehouse', 'Stores');
+  final stores = await idOf(db, 'warehouse', 'Main Store');
   final id = await db.saveStockEntry(
     StockEntryCompanion.insert(purpose: purpose.value, postingDatetime: ''),
     [
@@ -92,7 +92,7 @@ Future<int> move(
 Future<BinData> binOf(
   AppDatabase db,
   int itemId, [
-  String wh = 'Stores',
+  String wh = 'Main Store',
 ]) async {
   final w = await idOf(db, 'warehouse', wh);
   return (db.select(db.bin)
@@ -251,7 +251,7 @@ void main() {
     final db = await seeded();
     final apple = await newItem(db, 'APPLE');
     await move(db, receipt, apple, 10, rate: 100);
-    final stores = await idOf(db, 'warehouse', 'Stores');
+    final stores = await idOf(db, 'warehouse', 'Main Store');
     final id = await db.saveStockReconciliation(
       StockReconciliationCompanion.insert(
         purpose: 'Stock Reconciliation',
@@ -282,7 +282,7 @@ void main() {
     final back = await db.saveWarehouse(
       WarehouseCompanion.insert(
         name: 'Back Room',
-        parentId: Value(await idOf(db, 'warehouse', 'All Warehouses')),
+        parentId: Value(await idOf(db, 'warehouse', 'All Locations')),
       ),
     );
     final r = await move(db, receipt, apple, 10, rate: 50);
@@ -380,7 +380,7 @@ void main() {
       final back = await db.saveWarehouse(
         WarehouseCompanion.insert(
           name: 'Back Room',
-          parentId: Value(await idOf(db, 'warehouse', 'All Warehouses')),
+          parentId: Value(await idOf(db, 'warehouse', 'All Locations')),
         ),
       );
       await expectLater(
@@ -516,7 +516,7 @@ void main() {
       attributes: <int>[],
     );
     await db.saveItem(it.toCompanion(false), withBox);
-    final stores = await idOf(db, 'warehouse', 'Stores');
+    final stores = await idOf(db, 'warehouse', 'Main Store');
     final e = await db.saveStockEntry(
       StockEntryCompanion.insert(purpose: receipt.value, postingDatetime: ''),
       [
@@ -564,7 +564,7 @@ void main() {
       final db = await seeded();
       final stores = await (db.select(
         db.warehouse,
-      )..where((w) => w.name.equals('Stores'))).getSingle();
+      )..where((w) => w.name.equals('Main Store'))).getSingle();
       await expectLater(
         db.saveWarehouse(
           stores.toCompanion(false).copyWith(disabled: const Value(1)),
@@ -708,7 +708,7 @@ void main() {
       expect(balance.single.sublist(4, 12), [10, 1000, 0, 0, 4, 400, 6, 600]);
       expect(balance.single[12], 100);
 
-      final stores = await idOf(db, 'warehouse', 'Stores');
+      final stores = await idOf(db, 'warehouse', 'Main Store');
       await db
           .into(db.itemReorder)
           .insert(
@@ -769,7 +769,7 @@ void main() {
     final db = await seeded();
     final apple = await newItem(db, 'APPLE');
     final nos = await idOf(db, 'uom', 'Nos');
-    final standard = await idOf(db, 'price_list', 'Standard Selling');
+    final standard = await idOf(db, 'price_list', 'Standard Prices');
     await db.saveItemPrice(
       ItemPriceCompanion.insert(
         itemId: apple,
@@ -801,7 +801,7 @@ void main() {
       ItemTaxTemplateCompanion.insert(title: 'Zero'),
       const [],
     );
-    final all = await idOf(db, 'item_group', 'All Item Groups');
+    final all = await idOf(db, 'item_group', 'All Categories');
     await (db.update(db.itemGroup)..where((g) => g.id.equals(all))).write(
       ItemGroupCompanion(itemTaxTemplateId: Value(template)),
     );

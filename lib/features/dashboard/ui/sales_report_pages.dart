@@ -11,6 +11,7 @@ import '../../../core/widgets/date_field.dart';
 import '../../../core/widgets/link_field.dart';
 import '../../../core/widgets/report_table.dart';
 import '../../../core/widgets/spacing.dart';
+import '../../../core/widgets/status_colors.dart';
 import '../../../core/widgets/window_size.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../stock/data/stock_reports.dart' show ReportRows;
@@ -87,8 +88,10 @@ class _SalesReportPageState extends ConsumerState<SalesReportPage> {
   }();
   late Future<Analytics> _data = _load();
 
-  /// Sales Analytics rows drawn in the chart, by name.
-  Set<String>? _selected;
+  /// Sales Analytics rows drawn in the chart: name to colour slot. A row
+  /// keeps its colour while others are picked or dropped (P-22); a new one
+  /// takes the lowest free slot.
+  Map<String, int>? _selected;
 
   Future<Analytics> _load() async {
     final db = ref.read(appDatabaseProvider);
@@ -138,7 +141,8 @@ class _SalesReportPageState extends ConsumerState<SalesReportPage> {
               data != null &&
               report == SalesReport.salesAnalytics) {
             _selected ??= {
-              for (final r in data.rows.take(5)) r.first as String,
+              for (final (i, r) in data.rows.take(5).indexed)
+                r.first as String: i,
             };
           }
           final table = _table(context, l, formats, data);
@@ -209,6 +213,9 @@ class _SalesReportPageState extends ConsumerState<SalesReportPage> {
     final report = widget.report;
     var columns = _columns(l, formats, data);
     var rows = data?.rows ?? const <List<Object?>>[];
+    // P-21: what the Cost Warning column means, when a row has one.
+    final warned =
+        report == SalesReport.grossProfit && rows.any((r) => r.last == true);
     if (report == SalesReport.grossProfit) {
       // The flag as text, so the export reads the same; a row without a
       // brand is "Not Set".
@@ -249,12 +256,15 @@ class _SalesReportPageState extends ConsumerState<SalesReportPage> {
       rows = [for (final r in rows) totalFirst(r)];
       if (totals != null) totals = totalFirst(totals);
     }
-    final selected = _selected ?? {};
-    return ReportTable(
+    final selected = _selected ?? const <String, int>{};
+    final table = ReportTable(
       columns: [for (final (c, _) in columns) c],
       rows: rows,
       exportName: report.slug,
-      exportPreamble: _preamble(l),
+      exportPreamble: [
+        ..._preamble(l),
+        if (warned) [l.costWarningNote],
+      ],
       emptyText: data == null ? null : l.noEntries,
       filters: ReportFilters(
         fields: (changed) => _FilterBar(
@@ -269,13 +279,19 @@ class _SalesReportPageState extends ConsumerState<SalesReportPage> {
       totals: totals,
       cell: (c, v) {
         final text = _format(formats, columns[c].$2, v);
-        return c == 0 && selected.contains(v) ? '● $text' : text;
+        return c == 0 && selected.containsKey(v) ? '● $text' : text;
       },
       onRowTap: switch (report) {
         SalesReport.salesAnalytics => (row) => setState(() {
           final name = row.first as String;
-          _selected = {...selected};
-          if (!_selected!.remove(name)) _selected!.add(name);
+          final next = {...selected};
+          if (next.remove(name) == null) {
+            next[name] = List.generate(
+              next.length + 1,
+              (s) => s,
+            ).firstWhere((s) => !next.containsValue(s));
+          }
+          _selected = next;
         }),
         // DSH-R10: a line opens its invoice (the id rides after the columns).
         SalesReport.itemWiseSales => (row) => context.go(
@@ -283,6 +299,17 @@ class _SalesReportPageState extends ConsumerState<SalesReportPage> {
         ),
         SalesReport.grossProfit => null,
       },
+    );
+    if (!warned) return table;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Text(l.costWarningNote),
+        ),
+        Expanded(child: table),
+      ],
     );
   }
 
@@ -352,18 +379,11 @@ class _SalesReportPageState extends ConsumerState<SalesReportPage> {
     Formats formats,
     Analytics data,
   ) {
-    final scheme = Theme.of(context).colorScheme;
-    final colors = [
-      scheme.primary,
-      scheme.tertiary,
-      scheme.secondary,
-      scheme.primaryContainer,
-      scheme.tertiaryContainer,
-    ];
-    final picked = _selected ?? const {};
+    final colors = chartColors(context);
+    final picked = _selected ?? const <String, int>{};
     final rows = [
       for (final r in data.rows)
-        if (picked.contains(r.first)) r,
+        if (picked[r.first] case final slot?) (r, colors[slot % colors.length]),
     ];
     final n = data.buckets.length;
     final compact = WindowSize.of(context) == WindowSize.compact;
@@ -382,11 +402,8 @@ class _SalesReportPageState extends ConsumerState<SalesReportPage> {
                         bucketLabel(b.from, _f.range, formats, l),
                     ],
                     series: [
-                      for (final (i, r) in rows.indexed)
-                        (
-                          [for (var c = 1; c <= n; c++) r[c] as double],
-                          colors[i % colors.length],
-                        ),
+                      for (final (r, color) in rows)
+                        ([for (var c = 1; c <= n; c++) r[c] as double], color),
                     ],
                     format: (v) =>
                         _f.qty ? formats.number(v) : formats.money(v),
@@ -395,15 +412,11 @@ class _SalesReportPageState extends ConsumerState<SalesReportPage> {
           Wrap(
             spacing: AppSpacing.md,
             children: [
-              for (final (i, r) in rows.indexed)
+              for (final (r, color) in rows)
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.circle_rounded,
-                      size: 10,
-                      color: colors[i % colors.length],
-                    ),
+                    Icon(Icons.circle_rounded, size: 10, color: color),
                     const SizedBox(width: AppSpacing.xs),
                     Text((r.first as String).trim()),
                   ],
