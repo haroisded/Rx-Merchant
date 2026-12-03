@@ -47,7 +47,7 @@ void main() {
     expect(find.text('Paid'), findsWidgets);
     await tester.tap(find.text(name));
     await settle(tester);
-    expect(find.text('Net Total'), findsOneWidget);
+    expect(find.text('Subtotal'), findsOneWidget);
     expect(find.text('₱\u00a075.00'), findsWidgets);
     expect(find.byTooltip('Print'), findsOneWidget);
     // Bug report 5 #1: Total Quantity, and the line amount at the totals'
@@ -79,7 +79,7 @@ void main() {
     // the totals' amounts.
     final netTotal = find.descendant(
       of: find.ancestor(
-        of: find.text('Net Total'),
+        of: find.text('Subtotal'),
         matching: find.byType(TotalRow),
       ),
       matching: find.text('₱\u00a075.00'),
@@ -99,18 +99,18 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Create'));
     await settle(tester);
-    await tester.tap(find.text('Return / Credit Note'));
+    await tester.tap(find.text('Refund'));
     await settle(tester);
-    expect(find.text('Still returnable: 3.000'), findsOneWidget);
+    expect(find.text('Still refundable: 3.000'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.remove_rounded));
     await settle(tester);
     // Two come back: 50.00 refunded in Cash, the default mode.
     expect(find.text('₱\u00a0-50.00'), findsWidgets);
-    await tester.tap(find.text('Submit'));
+    await tester.tap(find.text('Post'));
     await settle(tester);
-    await tester.tap(find.text('Submit').last);
+    await tester.tap(find.text('Post').last);
     await settle(tester);
-    expect(find.text('Return'), findsWidgets);
+    expect(find.text('Refund'), findsWidgets);
     expect(find.text('New Order'), findsOneWidget);
     final ret = await tester.runAsync(
       () => (db.select(
@@ -126,7 +126,7 @@ void main() {
     await settle(tester);
     // Past the Printing group, so its links clear the navigation bar.
     await tester.scrollUntilVisible(find.text('Backups'), 200);
-    await tester.tap(find.text('Letter Head'));
+    await tester.tap(find.text('Receipt Header'));
     await settle(tester);
     // The wizard's letter head, the Default.
     expect(find.text('Rx Corner Store'), findsOneWidget);

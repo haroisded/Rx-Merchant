@@ -63,12 +63,12 @@ void main() {
     expect(find.text('Items and Pricing'), findsOneWidget);
     expect(find.text('Stock Transactions'), findsOneWidget);
     // Serial No and Batch appear only once Stock Settings enables them.
-    expect(find.text('Serial No and Batch'), findsNothing);
+    expect(find.text('Serial Numbers and Batches'), findsNothing);
 
     await tester.tap(find.text('Item'));
     await tester.pumpAndSettle();
     expect(find.text('Add Item'), findsOneWidget);
-    expect(find.text('Import items'), findsOneWidget);
+    expect(find.text('Import Items'), findsOneWidget);
   });
 
   testWidgets('the Item list row grows with text size 2.0: price and stock '
@@ -182,7 +182,7 @@ void main() {
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(find.text('Fix 1 field to save.'), findsOneWidget);
-      expect(find.text('Cannot save'), findsNothing);
+      expect(find.text('Cannot Save'), findsNothing);
     }
 
     // A negative Opening Stock: the error shows under the field.
@@ -208,9 +208,9 @@ void main() {
     await tester.tap(find.text('Details'));
     await tester.pumpAndSettle();
     await tester.enterText(opening, '5');
-    await saveAndExpect('Opening Stock needs a Valuation Rate above zero.');
+    await saveAndExpect('Opening Stock needs a Unit Cost above zero.');
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Valuation Rate'),
+      find.widgetWithText(TextFormField, 'Unit Cost'),
       '2',
     );
     await tester.ensureVisible(find.text('Sales'));
@@ -239,7 +239,7 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('Unsaved changes'), findsOneWidget);
+    expect(find.text('Unsaved Changes'), findsOneWidget);
     await tester.tap(find.text('Discard Changes'));
     await tester.pumpAndSettle();
     expect(find.text('Add Item'), findsOneWidget);
@@ -292,21 +292,21 @@ void main() {
     await pumpStock(tester, width: 360);
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
     await settle(tester);
-    await tester.tap(find.text('Stock Entry'));
+    await tester.tap(find.text('Stock Movement'));
     await settle(tester);
-    await tester.tap(find.byTooltip('Add Stock Entry'));
+    await tester.tap(find.byTooltip('Add Stock Movement'));
     await settle(tester);
     expect(tester.takeException(), isNull);
     expect(find.byType(SegmentedButton<StockPurpose>), findsNothing);
-    expect(find.text('Default Target Warehouse'), findsOneWidget);
-    expect(find.text('Default Source Warehouse'), findsNothing);
+    expect(find.text('Default To Location'), findsOneWidget);
+    expect(find.text('Default From Location'), findsNothing);
 
     await tester.tap(find.byType(DropdownMenu<StockPurpose>));
     await settle(tester);
-    await tester.tap(find.text('Material Issue').last);
+    await tester.tap(find.text('Stock Out').last);
     await settle(tester);
-    expect(find.text('Default Source Warehouse'), findsOneWidget);
-    expect(find.text('Default Target Warehouse'), findsNothing);
+    expect(find.text('Default From Location'), findsOneWidget);
+    expect(find.text('Default To Location'), findsNothing);
   });
 
   // Bug report 7 #2 (mehmet 30-35): Qty -5 passed Done and was refused only
@@ -325,26 +325,26 @@ void main() {
   testWidgets('a Stock Entry row refuses a quantity of zero or less', (
     tester,
   ) async {
-    await newRow(tester, 'Stock Entry');
+    await newRow(tester, 'Stock Movement');
     final qty = find.widgetWithText(TextFormField, 'Qty *');
     await tester.enterText(qty, '-5');
     await tester.pump();
     expect(find.text('Quantity must be above zero.'), findsOneWidget);
     // Bug report 8 #4 (lucia 33): no stock quantity for a refused Qty.
-    expect(find.textContaining('Qty as per Stock UOM'), findsNothing);
+    expect(find.textContaining('Qty in Stock Unit'), findsNothing);
     await tester.enterText(qty, '0');
     await tester.pump();
     expect(find.text('Quantity must be above zero.'), findsOneWidget);
     await tester.enterText(qty, '2');
     await tester.pump();
     expect(find.text('Quantity must be above zero.'), findsNothing);
-    expect(find.textContaining('Qty as per Stock UOM'), findsOneWidget);
+    expect(find.textContaining('Qty in Stock Unit'), findsOneWidget);
   });
 
   testWidgets('a Stock Reconciliation row refuses a negative quantity', (
     tester,
   ) async {
-    await newRow(tester, 'Stock Reconciliation');
+    await newRow(tester, 'Stock Count');
     final qty = find.widgetWithText(TextFormField, 'Quantity');
     await tester.enterText(qty, '-1');
     await tester.pump();
@@ -369,7 +369,7 @@ void main() {
     expect(find.text('Saved'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('Unsaved changes'), findsNothing);
+    expect(find.text('Unsaved Changes'), findsNothing);
     expect(find.text('Store Profile'), findsOneWidget);
   });
 
@@ -435,7 +435,7 @@ void main() {
         );
       },
     );
-    await tester.tap(find.text('Stock Ledger'));
+    await tester.tap(find.text('Stock History'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('APPLE'), findsOneWidget);
@@ -479,7 +479,10 @@ void main() {
 
     await tester.tap(find.text('Filters'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextFormField, 'Voucher #'), '');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Document #'),
+      '',
+    );
     await tester.pumpAndSettle();
     expect(find.text('BANANA'), findsOneWidget);
   });
@@ -502,7 +505,7 @@ void main() {
         day: today,
       ),
     );
-    await tester.tap(find.text('Stock Ledger'));
+    await tester.tap(find.text('Stock History'));
     await tester.pumpAndSettle();
     expect(find.text('BANANA'), findsNothing);
 
@@ -557,13 +560,10 @@ void main() {
     // More than a 48 dp icon: the name is readable, if cut short.
     expect(tester.getSize(title).width, greaterThan(48));
     expect(
-      find.descendant(
-        of: find.byType(AppBar),
-        matching: find.text('Submitted'),
-      ),
+      find.descendant(of: find.byType(AppBar), matching: find.text('Posted')),
       findsNothing,
     );
-    expect(find.text('Submitted'), findsOneWidget);
+    expect(find.text('Posted'), findsOneWidget);
   });
 
   // Bug report 10 #4 (anna 22-23): after a refused Done, "This field is
@@ -572,9 +572,9 @@ void main() {
     tester,
   ) async {
     await pumpStock(tester);
-    await tester.tap(find.text('Stock Entry'));
+    await tester.tap(find.text('Stock Movement'));
     await settle(tester);
-    await tester.tap(find.byTooltip('Add Stock Entry'));
+    await tester.tap(find.byTooltip('Add Stock Movement'));
     await settle(tester);
     await tester.ensureVisible(find.text('Add Row').last);
     await tester.tap(find.text('Add Row').last);
@@ -633,14 +633,14 @@ void main() {
     await tester.tap(find.text('Box').last);
     await settle(tester);
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Conversion Factor *'),
+      find.widgetWithText(TextFormField, 'Units per Pack *'),
       '0',
     );
     await tester.pump();
-    expect(find.text('Conversion Factor must be above zero.'), findsOneWidget);
+    expect(find.text('Units per Pack must be above zero.'), findsOneWidget);
     await tester.tap(find.text('Done'));
     await settle(tester);
     expect(find.text('Fix 1 field to save.'), findsOneWidget);
-    expect(find.text('Cannot save'), findsNothing);
+    expect(find.text('Cannot Save'), findsNothing);
   });
 }

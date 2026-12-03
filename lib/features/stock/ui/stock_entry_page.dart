@@ -63,7 +63,7 @@ class StockEntryPage extends ConsumerWidget {
         rows: ref.watch(_entriesProvider),
         labelOf: (e) => e.name ?? l.draftNumber(e.id),
         subtitleOf: (e) =>
-            '${e.purpose} · ${formats.date(DateTime.parse(e.postingDatetime))}',
+            '${purposeText(l, StockPurpose.of(e.purpose))} · ${formats.date(DateTime.parse(e.postingDatetime))}',
         trailingOf: (e) => StatusChip(docStatus(e.docstatus)),
         onOpen: (e) => context.go('$path/${e.id}'),
         onAdd: () => context.go('$path/new'),

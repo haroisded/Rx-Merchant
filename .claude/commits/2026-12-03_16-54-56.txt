@@ -1,0 +1,1043 @@
+RX MERCHANT - SESSION REPORT
+============================
+
+Written:      2026-12-03 16:54 (+08:00)
+Branch:       main
+Based on:     b94ba32 "RX MERCHANT - SESSION REPORT" (issue 21, Apple Design
+              Overhaul S2)
+Committed:    nothing. Every change below is in the working tree, for you to commit.
+Covers:       the request in .claude/current-user-prompt.txt: read progress.txt,
+              then "read and do" .claude/Apple-Design-Overhaul-Plans/
+              00-overview-and-decisions.md. progress.txt said S1 and S2 were
+              done and S3 next, so this session built S3 only (03-s3-plain-
+              words-and-capitalization.md), with the plan you approved. Then
+              the wrap-up the CLAUDE file and plan 00 section 7 ask for
+              (Ponytail and Flutter reviews, fixes, this report, the system
+              documentation, progress.txt, Graphify).
+
+
+1. SUGGESTED COMMIT MESSAGE
+---------------------------
+
+Apple Design Overhaul S3: plain words and capitalization
+
+- Glossary words on every screen, receipt and CSV (Location, Category,
+  Unit Cost, Stock Movement, Stock Count, Payment Method, Tax Profile,
+  Register Settings, Refund, Post, Void, Subtotal, Total, ...); 219 arb
+  values rewritten, keys unchanged; Title Case labels, sentence-case
+  messages
+- Stored values unchanged, shown through label maps
+  (core/widgets/stored_labels.dart, statusLabel, chargeTypeText,
+  purposeText); closes P-11's stored-value half
+- CSV: new template/upload column names; pickCsv refuses a file with
+  old ERPNext column names ("This file uses the old column names.
+  Download the new template.")
+- unexpectedError: plain cause + next step; raw text under "Details"
+- Empty master lists: "No {Thing} has been added yet." + "Add {Thing}"
+- System documentation issue 22; progress.txt; graphify refreshed
+- Tests: 345 -> 349
+
+
+2. RESULT IN SHORT
+------------------
+
+S3 is built. Hard Audit findings 15, 16 and 17 are closed. Both reviews
+ran; their findings were taken or answered (section 4).
+
+  dart format (check)           141 files, 0 changed
+  flutter analyze               No issues found
+  dart fix --dry-run            Nothing to fix
+  flutter test --timeout 60s    349 of 349 pass (was 345)
+  flutter build apk --release   builds, 90.8 MB
+  Phone emulator                wizard, Setup, Stock, a stock movement,
+                                a sale, its receipt, a refund, a void,
+                                a stock count, old/new CSV import, text
+                                2.0 + dark; no Flutter errors
+  Tablet emulator               wizard, Setup › Payment Method list and
+                                form, Delete dialog; no Flutter errors
+
+Not done, stated plainly:
+  - No real device was used.
+  - TalkBack itself was not switched on (labels read through uiautomator).
+  - Increase Contrast not re-checked (no colour changed).
+  - Standard PDF and 58mm thermal width not looked at on a device (the
+    receipt wrap tests pass; new words are mostly shorter).
+  - Data Export's file and Download Template were not opened on a device
+    (they use the same Col names the import accepted).
+
+
+3. WHAT WAS DONE
+----------------
+
+3.1 Your decisions this session
+  - The plan as approved (build S3 only).
+
+3.2 S3-1 Messages (lib/l10n/app_en.arb)
+  - 219 values rewritten (full before/after list: Appendix A), 19 added,
+    0 keys renamed or removed. 678 messages (was 659).
+  - Glossary (00 section 6) everywhere, inside sentences too ("needed in
+    Location {warehouse}", "Void the later documents first").
+  - Document actions: Submit -> Post, Cancel (document) -> Void. Dialog
+    "Cancel" (dismiss) unchanged.
+  - The 45 capitalization outliers fixed, plus "Import Log", "Shelf Life
+    in Days", "Print with Letterhead" found on the phone. Problem-cell
+    texts in Data Import became sentences ("Record not found.").
+  - unexpectedError: "This couldn't be completed. Try again; if it keeps
+    failing, back up your data and restart the app." No placeholder; the
+    raw error goes to showProblems(detail:) under a "Details"
+    ExpansionTile (SelectableText). Inline load-error screens show the
+    plain message only.
+  - Empty states: MasterList and the Item list "No {Thing} has been added
+    yet." with "Add {Thing}"; Recent Orders keeps emptyList, now "No
+    orders match."
+
+3.3 S3-2 Stored values (display only)
+  - statusLabel: Posted, Voided, Refund, Refunded (Draft/Paid kept).
+  - New lib/core/widgets/stored_labels.dart: paymentTypeLabel,
+    costingMethodLabel, pickBasisLabel, roundingLabel, discountOnLabel,
+    printFormatLabel, docTypeLabel. Unknown value -> as stored.
+  - chargeTypeText (tax_template_pages.dart), purposeText reused (Stock
+    Movement list), _purposeText (Stock Count list and dropdown).
+  - Wired into: System Settings rounding, Register Settings Apply
+    Discount On and Print Format, Stock Settings costing and pick basis,
+    Item costing dropdown, Payment Method list + Type dropdown
+    (NamedMasterForm.choice now value -> label map), Document Numbering's
+    document list, Stock History / Serial Number History Document Type
+    column, tax rows and Try It table.
+  - Dropdowns still store the original value; no schema or stored data
+    changed; business-rule and schema tests untouched.
+
+3.4 S3-3 Receipts, PDF, thermal
+  - All wording comes through PrintLabel -> arb, so receipts now say
+    Subtotal, Total, Change Due, Refund, VOIDED; the format is "Receipt".
+    No literals were found in receipt_text, print_layout, escpos or
+    invoice_pdf.
+
+3.5 S3-4 CSV
+  - Col: Category, Default Unit, Unit Cost, Item Tax Rate, Unit.
+  - Stock Count upload: Item Code, Location, Quantity, Unit Cost.
+    Serial Numbers / Batches upload: Serial Number, Batch, Qty.
+  - usesOldHeaders (data_import.dart): Item Group, Default Unit of
+    Measure, Valuation Rate, Item Tax Template, UOM, Warehouse, Serial No,
+    Batch No (case/space/* ignored). pickCsv(context) refuses such a file
+    whole for all three uploads.
+  - Report CSV headers follow the messages automatically.
+
+3.6 S3-5 Tests (345 -> 349)
+  New   test/l10n/wording_test.dart (2): no message holds a replaced
+        ERPNext name; every short label is Title Case.
+        test/core/widgets/stored_labels_test.dart (1): maps + fallback.
+        data_import_test.dart (+1): old headers refused; header-matching
+        case covers Category and Default Unit.
+  Changed  UI finders only (app, dashboard, invoices, pos, number_field,
+        stock_ui, link_field, status_chip). No schema/business-rule test
+        changed.
+
+3.7 Documents
+  .claude/erpnext-planner/system-documentation.md  issue 22 (section 7)
+  .claude/Apple-Design-Overhaul-Plans/progress.txt  S3 done, S4 next
+  graphify-out/  "graphify update ." (section 9)
+
+
+4. CODE REVIEW RESULTS
+----------------------
+
+4.1 Ponytail review (ponytail-review skill)
+  - Taken: Data Import's one-use local `l` inlined.
+  - Left: paymentTypeLabel maps English to the same English; the plan
+    (S3-2, Q18, C-6) asks every stored value through a map.
+
+4.2 Flutter review (analyze, dart fix, code-review skill: standards +
+    spec reviewers in parallel)
+  Standards. Taken:
+    - The old-header refusal (3 copies) moved into pickCsv.
+    - Tests moved to the files that mirror lib/ (plan 00 section 5).
+    - New imports sorted with the other core/ imports.
+  Left, with the reason:
+    - R1 sections 3.1, 3.5, 6.1, 6.5, 7.1 still say ERPNext words: plans
+      stay history (Q8); plan 00 section 7 is S4's job. Recorded in D-122.
+    - Keys like `warehouse` now hold "Location": keys stay (00 section 3,
+      decided on your behalf).
+    - Stock CSV column literals stay in their pages; option lists beside
+      label maps; NamedMasterForm.choice stays a record.
+  Spec. Taken:
+    - The Item list's empty state said "No orders match." (shared key):
+      now emptyThing.
+    - Try It table and Stock Count list showed stored values: mapped.
+    - itemTaxTemplateHelp still said "template": fixed.
+    - Header-matching test lost its Category case: restored.
+  Left:
+    - "No {Thing} has been added yet." instead of "No {things} yet.":
+      titles are singular and glossary nouns keep capitals in sentences
+      (00 section 6 rule 4 style).
+    - Old-header refusal tested at usesOldHeaders + on the phone, not
+      through the file picker in a widget test.
+
+
+5. VERIFICATION EVIDENCE
+------------------------
+
+All run on 2026-12-03 after the last code change.
+
+  $ dart format --output=none --set-exit-if-changed lib test
+  Formatted 141 files (0 changed)
+  $ flutter analyze
+  No issues found!
+  $ dart fix --dry-run
+  Nothing to fix!
+  $ flutter test --timeout 60s
+  01:18 +349: All tests passed!
+  $ flutter build apk --release
+  Built build\app\outputs\flutter-apk\app-release.apk (90.8MB)
+
+  Phone (Medium_Phone_API_36.1), CLAUDE.txt flow, "S3Store":
+    - Wizard: "Restore from Backup", "Your Store", "All Set", "...until a
+      Tax Profile is made the Default.", "Add Your First Item".
+    - Setup: Store Defaults, Register Settings, Payment Method, Sales
+      Settings, Tax Profile, Item Tax Rate, Receipt Header, Receipt
+      Title, Document Numbering. Document list: Sales Invoice, Refund,
+      Stock Movement, Stock Count, Open Register, Close Register, Item;
+      Stock Movement keeps MAT-STE-.YYYY.-.
+    - Register Settings: Apply Discount On "Total", Print Format
+      "Receipt".
+    - Data Import: old-header CSV refused with the new message; new-
+      header CSV imported APPL.
+    - Stock: Category, Option, Stock Movement, Stock Count, Location;
+      empty list "No Stock Movement has been added yet."; Stock In 50 at
+      2 posted as MAT-STE-2026-00001 (Post dialog, chip Posted, Void);
+      Stock History Document Type "Stock Movement".
+    - Sale ACC-SINV-2026-00001 (Subtotal, Total, Change Due); receipt
+      preview in the new words.
+    - Refund ACC-SINV-RET-2026-00001 ("Post this refund?"); chips Refund
+      and Refunded; Refund filter works on the stored status.
+    - Void: sheet "Void ACC-SINV-RET-2026-00001" / "Cancel" (closes
+      issue 21's open item 1); chip Voided; print refusal in new words.
+    - Stock Count MAT-RECO-2026-00001; list "Stock Count · 12/03/2026".
+    - Text 2.0 + dark: Stock workspace, Item Inventory tab whole.
+    - Run log: no Flutter errors. Reset to text 1.0, light; shut down.
+  Tablet (Medium_Tablet), same flow, "TabS3d" (a stray key in the name):
+    - Payment Method rows "Cash · Cash", "Credit Card · Bank", "Wire
+      Transfer · Bank"; form Type "Bank"; Delete dialog with red Delete;
+      Cancel kept it. Run log: no Flutter errors. Shut down.
+
+
+6. DECISIONS MADE ON YOUR BEHALF
+--------------------------------
+
+  1. Status words: Posted, Voided, Refund (a return), Refunded (credit
+     note issued).
+  2. Costing "FIFO (Oldest First)" / "Moving Average"; pick basis
+     "Oldest First" / "Newest First" / "Earliest Expiry"; rounding
+     "Round Half to Even" / "Round Half Up".
+  3. Tax row types: "Fixed Amount", "On Subtotal"; previous-row and item-
+     quantity types keep their wording.
+  4. P-11 split: stored-value half closed; dropdown half stays.
+  5. Not changed: Batch, Price List, Item Code, Discount, Draft, Invoice,
+     "Sales Invoice" on paper, Valid From/Upto, Standard Selling Rate.
+  6. Other plain words picked for terms the glossary did not list:
+     Payments by Method (Payment Reconciliation), Document Type /
+     Document # (Voucher), Same Price for Every Unit (Price Not UOM
+     Dependent), Included in Price (Is this Tax included in Basic Rate?),
+     Check Selling Price Against Unit Cost, Sales by Item (Item-wise
+     Sales), Batch Balance History, Serial Number History, "register
+     session" -> "the register" in messages.
+  7. The empty-state wording "No {Thing} has been added yet." (4.2).
+  8. A load error on a screen shows only the plain message; only the
+     save dialog has Details.
+
+
+7. SYSTEM DOCUMENTATION
+-----------------------
+
+.claude/erpnext-planner/system-documentation.md is now issue 22:
+  - Section 0: status, change history row 22.
+  - 2.1: R10 lists this report. 2.2: note on ERPNext terms. New 2.4: the
+    on-screen word <-> ERPNext table.
+  - 4.1: C-6 met (label maps); C-11 rewritten.
+  - 5.3: stored_labels.dart; 678 messages.
+  - 5.7: D-122 (display-only plain words, label maps), D-123 (CSV names,
+    old-header refusal in pickCsv), D-124 (error copy, Details, empty
+    state).
+  - 6.8 stored_labels row; 6.9 showProblems(detail); 6.10 count.
+  - 9.5: b94ba32; issue 22 in the working tree.
+  - 10: 349 tests, new test rows, issue 22 device checks, review.
+  - 11: user guide in the new words, plus a "Words" note.
+  - 12: P-11 stored-value half closed; new P-23.
+  - 13: summary.
+
+
+8. KNOWN PROBLEMS AND OPEN ITEMS
+--------------------------------
+
+  1. P-23 (new): seeded record names ("All Item Groups", "Stores",
+     "Standard Selling") are data and still show; report CSV exports keep
+     stored values in cells (Stock History exports "Stock Entry"); headers
+     are the new words. Your decision.
+  2. arb keys keep ERPNext names while values changed (decided in 00
+     section 3).
+  3. "Cannot Save" is the title of the old-header refusal dialog too (the
+     shared showProblems title).
+  4. Plan 00 section 7 (both copies) still describes the old theme and
+     words: S4 (Q8). P-21 and P-22 unchanged.
+  5. A CSV exported before this build cannot be re-imported (by design,
+     Q20).
+  6. No real device has been tested.
+
+  Tester brief (mobile-agent-testers), to add to AGENT_BRIEF.md:
+    What changed:
+      - Plain words everywhere: Location, Category, Unit, Unit Cost,
+        Stock Movement (Stock In / Stock Out / Move Stock), Stock Count,
+        Stock History, Payment Method, Tax Profile, Item Tax Rate,
+        Register Settings, Open/Close Register, Starting/Counted Cash,
+        Refund, Post, Void, Subtotal, Total, Change Due, Document
+        Numbering, Receipt Header/Title.
+      - Buttons, titles and labels Title Case; messages sentence case.
+      - CSV templates use the new column names; old files are refused.
+      - Unexpected errors: a plain message, raw text under "Details".
+    Flows to stress:
+      - Read every screen, dialog, sheet, receipt and PDF for leftover
+        ERPNext words or mixed capitalization.
+      - Import an old CSV (Item Group / Warehouse / Valuation Rate
+        columns) and a new one; Stock Count and serial uploads too.
+      - Sale, refund, void, stock movement, stock count; Invoices status
+        filters.
+    Known, do not report:
+      - Seeded names "All Item Groups", "Stores", "Standard Selling";
+        stored values in exported report cells (P-23); chart colours
+        (P-22); faint greyed fields (P-21).
+
+
+9. FILES
+--------
+
+Added
+  lib/core/widgets/stored_labels.dart
+  test/core/widgets/stored_labels_test.dart
+  test/l10n/wording_test.dart
+  .claude/commits/2026-12-03_16-54-56.txt      this report
+
+Modified - app
+  lib/l10n/app_en.arb
+  lib/l10n/app_localizations.dart               generated
+  lib/l10n/app_localizations_en.dart            generated
+  lib/features/setup/logic/data_import.dart
+  lib/features/setup/ui/data_pages.dart
+  lib/features/setup/ui/form_kit.dart
+  lib/features/setup/ui/naming_series_page.dart
+  lib/features/setup/ui/settings_pages.dart
+  lib/features/setup/ui/simple_masters.dart
+  lib/features/setup/ui/tax_template_pages.dart
+  lib/features/stock/ui/item_pages.dart
+  lib/features/stock/ui/report_pages.dart
+  lib/features/stock/ui/serial_batch_editor.dart
+  lib/features/stock/ui/stock_entry_page.dart
+  lib/features/stock/ui/stock_masters_pages.dart
+  lib/features/stock/ui/stock_reconciliation_page.dart
+  lib/features/invoices/ui/invoice_detail.dart
+  lib/features/invoices/ui/invoices_screen.dart
+  lib/features/invoices/ui/return_form.dart
+  lib/features/pos/ui/closing_page.dart
+  lib/features/pos/ui/pos_screen.dart
+
+Modified - tests
+  test/app_test.dart
+  test/core/widgets/link_field_test.dart
+  test/core/widgets/status_chip_test.dart
+  test/features/dashboard/ui/dashboard_ui_test.dart
+  test/features/invoices/ui/invoices_ui_test.dart
+  test/features/pos/ui/pos_ui_test.dart
+  test/features/setup/logic/data_import_test.dart
+  test/features/setup/ui/number_field_test.dart
+  test/features/stock/ui/stock_ui_test.dart
+
+Modified - documents and tooling
+  .claude/erpnext-planner/system-documentation.md
+  .claude/Apple-Design-Overhaul-Plans/progress.txt
+  graphify-out/                                 "graphify update .": 2,785 nodes, 4,534
+                                                edges, 127 communities (was 2,761 /
+                                                4,501 / 128); backup in
+                                                graphify-out/2026-12-03/
+
+
+APPENDIX A. MESSAGES BEFORE AND AFTER
+-------------------------------------
+
+A.1 Changed values (219), key: before -> after
+  createNew
+    - Create new
+    + Create New
+  statusSubmitted
+    - Submitted
+    + Posted
+  statusReturn
+    - Return
+    + Refund
+  statusCreditNoteIssued
+    - Credit Note Issued
+    + Refunded
+  statusCancelled
+    - Cancelled
+    + Voided
+  emptyList
+    - Nothing here yet.
+    + No orders match.
+  problemsTitle
+    - Cannot save
+    + Cannot Save
+  lockedAfterSubmit
+    - Locked: documents have been submitted in this currency.
+    + Locked: documents have been posted in this currency.
+  refusedDefaultPriceList
+    - This is the Default Price List in Selling Settings, which the Cash Register sells from. It must stay enabled. Choose another Default Price List first.
+    + This is the Default Price List in Sales Settings, which the Cash Register sells from. It must stay enabled. Choose another Default Price List first.
+  refusedSessionOpen
+    - Close the open POS session before restoring.
+    + Close the register before restoring.
+  wizardStore
+    - Your store
+    + Your Store
+  wizardDone
+    - All set
+    + All Set
+  wizardDoneBody
+    - {store} is ready to sell. Sales are tax-free until a Sales Taxes and Charges Template is made the Default.
+    + {store} is ready to sell. Sales are tax-free until a Tax Profile is made the Default.
+  addFirstItem
+    - Add your first item
+    + Add Your First Item
+  globalDefaults
+    - Global Defaults
+    + Store Defaults
+  posSettings
+    - POS Settings
+    + Register Settings
+  modeOfPayment
+    - Mode of Payment
+    + Payment Method
+  sellingSettings
+    - Selling Settings
+    + Sales Settings
+  salesTaxesTemplate
+    - Sales Taxes and Charges Template
+    + Tax Profile
+  itemTaxTemplate
+    - Item Tax Template
+    + Item Tax Rate
+  letterHead
+    - Letter Head
+    + Receipt Header
+  printHeading
+    - Print Heading
+    + Receipt Title
+  namingSeries
+    - Naming Series
+    + Document Numbering
+  floatPrecision
+    - Float Precision
+    + Quantity Decimals
+  currencyPrecision
+    - Currency Precision
+    + Money Decimals
+  fallbackToDefaultPriceList
+    - Use prices from Default Price List as fallback
+    + Use Default Price List as Fallback
+  editablePriceListRate
+    - Allow editing Price List rate in transactions
+    + Allow Editing Price List Rate in Sales
+  validateSellingPrice
+    - Validate selling price against purchase or valuation rate
+    + Check Selling Price Against Unit Cost
+  priceNotUomDependent
+    - Price Not UOM Dependent
+    + Same Price for Every Unit
+  salesTaxesAndCharges
+    - Sales Taxes and Charges
+    + Taxes and Charges
+  amountPerUnit
+    - Amount per unit
+    + Amount per Unit
+  includedInBasicRate
+    - Is this Tax included in Basic Rate?
+    + Included in Price
+  tryIt
+    - Try it
+    + Try It
+  netTotal
+    - Net Total
+    + Subtotal
+  taxRowActualIncluded
+    - An Actual row cannot be included in the Basic Rate.
+    + A Fixed Amount row cannot be included in the price.
+  taxRowIncludedReferenceNotIncluded
+    - The referenced row must also be included in the Basic Rate.
+    + The referenced row must also be included in the price.
+  itemTaxTemplateHelp
+    - A rate here replaces the rate of the same tax for the items using this template. Not Applicable removes the tax; a rate of 0 keeps the item taxable at zero.
+    + A rate here replaces the rate of the same tax for the items given this Item Tax Rate. Not Applicable removes the tax; a rate of 0 keeps the item taxable at zero.
+  defaultModeOfPayment
+    - Default Mode of Payment
+    + Default Payment Method
+  hideImages
+    - Hide images
+    + Hide Images
+  hideUnavailableItems
+    - Hide unavailable Items
+    + Hide Unavailable Items
+  autoAddItemToCart
+    - Automatically Add Filtered Item To Cart
+    + Automatically Add Filtered Item to Cart
+  setGrandTotalToDefaultMop
+    - Set Grand Total to Default Payment Method
+    + Set Total to Default Payment Method
+  newPattern
+    - New series
+    + New Series
+  importNotes
+    - In the file, numbers use a dot for decimals and dates are YYYY‑MM‑DD; Maintain Stock and Is Sales Item are 1 or 0. Opening stock is entered through Stock Reconciliation.
+    + In the file, numbers use a dot for decimals and dates are YYYY‑MM‑DD; Maintain Stock and Is Sales Item are 1 or 0. Opening stock is entered through a Stock Count.
+  doNotImport
+    - Do not import
+    + Do Not Import
+  importLog
+    - Import log ({count})
+    + Import Log ({count})
+  importMissing
+    - Missing mandatory value
+    + Missing mandatory value.
+  importDuplicate
+    - Duplicate Name
+    + Duplicate name.
+  importNotFound
+    - Record not found
+    + Record not found.
+  importUnknownLink
+    - Does not exist
+    + Does not exist.
+  importBadValue
+    - Not an allowed value
+    + Not an allowed value.
+  importBadDate
+    - Not a valid date, or Valid Upto is before Valid From
+    + Not a valid date, or Valid Upto is before Valid From.
+  importBadBarcode
+    - Not a valid barcode for this Barcode Type
+    + Not a valid barcode for this Barcode Type.
+  importOverlappingPrice
+    - Overlaps another price for the same item, price list and unit
+    + Overlaps another price for the same item, price list and unit.
+  backUpNow
+    - Back up now
+    + Back Up Now
+  restoreFromFile
+    - Restore from file
+    + Restore from File
+  unexpectedError
+    - Something went wrong: {detail}
+    + This couldn't be completed. Try again; if it keeps failing, back up your data and restart the app.
+  restoreFromBackup
+    - Restore from backup
+    + Restore from Backup
+  groupSerialAndBatch
+    - Serial No and Batch
+    + Serial Numbers and Batches
+  itemGroup
+    - Item Group
+    + Category
+  itemAttribute
+    - Item Attribute
+    + Option
+  stockEntry
+    - Stock Entry
+    + Stock Movement
+  stockReconciliation
+    - Stock Reconciliation
+    + Stock Count
+  serialNo
+    - Serial No
+    + Serial Number
+  warehouse
+    - Warehouse
+    + Location
+  uom
+    - UOM
+    + Unit
+  reportStockLedger
+    - Stock Ledger
+    + Stock History
+  reportBatchBalance
+    - Batch-wise Balance History
+    + Batch Balance History
+  reportSerialNoLedger
+    - Serial No Ledger
+    + Serial Number History
+  submit
+    - Submit
+    + Post
+  submitTitle
+    - Submit this document?
+    + Post this document?
+  submitBody
+    - A submitted document changes stock and cannot be edited. To change it later, cancel and amend it.
+    + A posted document changes stock and cannot be edited. To change it later, void it and amend it.
+  cancelDocument
+    - Cancel
+    + Void
+  cancelTitle
+    - Cancel this document?
+    + Void this document?
+  cancelBody
+    - Its stock movements are reversed. The document stays, marked Cancelled.
+    + Its stock movements are reversed. The document stays, marked Voided.
+  noEntries
+    - No entries for these filters
+    + No entries for these filters.
+  treeView
+    - Tree view
+    + Tree View
+  listView
+    - List view
+    + List View
+  takePhoto
+    - Take photo
+    + Take Photo
+  choosePhoto
+    - Choose photo
+    + Choose Photo
+  chooseWarehouseFirst
+    - Choose the Default Warehouse first.
+    + Choose the Default Location first.
+  csvRowInvalid
+    - Item Code, Warehouse or Quantity is missing or not found.
+    + Item Code, Location or Quantity is missing or not found.
+  itemCodeBySeries
+    - Item Code (set on save from the naming series)
+    + Item Code (set on save from Document Numbering)
+  defaultUom
+    - Default Unit of Measure
+    + Default Unit
+  valuationRate
+    - Valuation Rate
+    + Unit Cost
+  shelfLifeInDays
+    - Shelf Life In Days
+    + Shelf Life in Days
+  warrantyPeriodDays
+    - Warranty Period (in days)
+    + Warranty Period (in Days)
+  valuationMethod
+    - Valuation Method
+    + Costing Method
+  allowNegativeStock
+    - Allow Negative Stock
+    + Allow Selling Below Zero
+  defaultWarehouse
+    - Default Warehouse
+    + Default Location
+  unitsOfMeasure
+    - Units of Measure
+    + Units
+  conversionFactor
+    - Conversion Factor
+    + Units per Pack
+  hasBatchNo
+    - Has Batch No
+    + Track Batches
+  hasSerialNo
+    - Has Serial No
+    + Track Serial Numbers
+  defaultSalesUom
+    - Default Sales Unit of Measure
+    + Default Sales Unit
+  lockedAfterStock
+    - Read-only: this item already has stock ledger entries.
+    + Read-only: this item already has stock history.
+  importItems
+    - Import items
+    + Import Items
+  addPrice
+    - Add price
+    + Add Price
+  itemTaxHelp
+    - The template whose Valid From is the latest on or before the sale applies; without one, the Item Group's template applies.
+    + The rate whose Valid From is the latest on or before the sale applies; without one, the Category's rate applies.
+  attributes
+    - Attributes
+    + Options
+  variantsHelp
+    - Turn on Has Variants to make this item a template, then add its attributes.
+    + Turn on Has Variants to make this item a template, then add its options.
+  variantsToCreate
+    - {count, plural, =0{Tick at least one value per attribute} =1{1 variant} other{{count} variants}}
+    + {count, plural, =0{Tick at least one value per option} =1{1 variant} other{{count} variants}}
+  attributeName
+    - Attribute Name
+    + Option Name
+  attributeValues
+    - Item Attribute Values
+    + Option Values
+  attributeValue
+    - Attribute Value
+    + Option Value
+  mustBeWholeNumber
+    - Must be Whole Number
+    + Must be a whole number.
+  warehouseName
+    - Warehouse Name
+    + Location Name
+  parentWarehouse
+    - Parent Warehouse
+    + Parent Location
+  warehouseType
+    - Warehouse Type
+    + Location Type
+  itemGroupName
+    - Item Group Name
+    + Category Name
+  parentItemGroup
+    - Parent Item Group
+    + Parent Category
+  defaultItemGroup
+    - Default Item Group
+    + Default Category
+  defaultStockUom
+    - Default Stock UOM
+    + Default Stock Unit
+  defaultValuationMethod
+    - Default Valuation Method
+    + Default Costing Method
+  autoInsertPriceListRate
+    - Auto insert Price List rate if missing
+    + Auto Insert Price List Rate if Missing
+  showLowStockAlerts
+    - Show low-stock alerts
+    + Show Low-Stock Alerts
+  stockFrozenUpto
+    - Stock Frozen Upto
+    + Lock Stock Before
+  enableSerialAndBatch
+    - Enable Serial and Batch No for Item
+    + Enable Serial Numbers and Batches for Items
+  pickSerialBatchBasedOn
+    - Pick Serial / Batch Based On
+    + Pick Serial Numbers and Batches By
+  autoCreateBundleForOutward
+    - Auto Create Serial and Batch Bundle For Outward
+    + Pick Serial Numbers and Batches Automatically on Stock Out
+  serialBatchEntries
+    - Serial / Batch Entries
+    + Serial Numbers / Batches
+  createSerialsFromRange
+    - Create Serial Nos from Range
+    + Create Serial Numbers from Range
+  materialReceipt
+    - Material Receipt
+    + Stock In
+  materialIssue
+    - Material Issue
+    + Stock Out
+  materialTransfer
+    - Material Transfer
+    + Move Stock
+  defaultSourceWarehouse
+    - Default Source Warehouse
+    + Default From Location
+  defaultTargetWarehouse
+    - Default Target Warehouse
+    + Default To Location
+  sourceWarehouse
+    - Source Warehouse
+    + From Location
+  targetWarehouse
+    - Target Warehouse
+    + To Location
+  stockQty
+    - Qty as per Stock UOM
+    + Qty in Stock Unit
+  basicRatePerStockUom
+    - Basic Rate (as per Stock UOM)
+    + Rate per Stock Unit
+  allowZeroValuationRate
+    - Allow Zero Valuation Rate
+    + Allow Zero Unit Cost
+  fetchItems
+    - Fetch Items from Warehouse
+    + Fetch Items from Location
+  currentValuationRate
+    - Current Valuation Rate
+    + Current Unit Cost
+  stockUom
+    - Stock UOM
+    + Stock Unit
+  voucherType
+    - Voucher Type
+    + Document Type
+  voucherNo
+    - Voucher #
+    + Document #
+  conversionFactorNotPositive
+    - Conversion Factor must be above zero.
+    + Units per Pack must be above zero.
+  lineSourceRequired
+    - Source Warehouse is mandatory.
+    + From Location is mandatory.
+  lineTargetRequired
+    - Target Warehouse is mandatory.
+    + To Location is mandatory.
+  lineSameWarehouse
+    - Source and Target Warehouse cannot be the same.
+    + From Location and To Location cannot be the same.
+  lineGroupWarehouse
+    - A group or disabled warehouse cannot be used in a transaction.
+    + A group or disabled location cannot be used in a transaction.
+  openingNeedsValuationRate
+    - Opening Stock needs a Valuation Rate above zero.
+    + Opening Stock needs a Unit Cost above zero.
+  refusedNegativeOpeningAmount
+    - An Opening Amount cannot be negative.
+    + Starting Cash cannot be negative.
+  lineZeroRate
+    - Valuation Rate is mandatory. Tick Allow Zero Valuation Rate to receive at zero.
+    + Unit Cost is mandatory. Tick Allow Zero Unit Cost to receive at zero.
+  lineEntriesQty
+    - The Serial / Batch Entries must add up to the quantity.
+    + The Serial Numbers / Batches must add up to the quantity.
+  lineBatchOrSerialItem
+    - Batch and serial items are counted with a Stock Entry (Material Receipt or Issue), not here.
+    + Batch and serial number items are counted with a Stock Movement (Stock In or Stock Out), not here.
+  lineDuplicateRow
+    - This item and warehouse are already on another row.
+    + This item and location are already on another row.
+  refusedNegativeStock
+    - {needed} units of {item} needed in {warehouse} on {date} for {voucher} to complete this transaction. Available then: {available}.
+    + {needed} units of {item} needed in Location {warehouse} on {date} for {voucher} to complete this transaction. Available then: {available}.
+  refusedNegativeBatch
+    - Batch {batch} of {item} would go below zero in {warehouse} on {date} for {voucher}.
+    + Batch {batch} of {item} would go below zero in Location {warehouse} on {date} for {voucher}.
+  refusedStockFrozen
+    - Stock is frozen up to {date}: nothing on or before it can be submitted or cancelled.
+    + Stock is locked up to {date}: nothing on or before it can be posted or voided.
+  refusedUnitInUse
+    - {uom} is used on a document: it cannot be removed or have its Conversion Factor changed.
+    + {uom} is used on a document: it cannot be removed or have its Units per Pack changed.
+  refusedDefaultWarehouse
+    - This is the Default Warehouse in Stock Settings, which the Cash Register sells from. It must stay enabled and cannot be a group. Choose another Default Warehouse first.
+    + This is the Default Location in Stock Settings, which the Cash Register sells from. It must stay enabled and cannot be a group. Choose another Default Location first.
+  refusedWarehouseHasLedger
+    - A warehouse with stock ledger entries cannot become a group.
+    + A location with stock history cannot become a group.
+  refusedNotEnoughEntries
+    - Not enough serial numbers or batches of {item} in the source warehouse. Choose them in Serial / Batch Entries.
+    + Not enough serial numbers or batches of {item} in the From Location. Choose them in Serial Numbers / Batches.
+  refusedExpiredBatch
+    - Batch {batch} has expired: it can leave stock only through a Material Issue.
+    + Batch {batch} has expired: it can leave stock only through Stock Out.
+  refusedSerialNotAvailable
+    - Serial No {serial} is not Available in the source warehouse.
+    + Serial Number {serial} is not Available in the From Location.
+  refusedSerialExists
+    - Serial No {serial} already exists in stock.
+    + Serial Number {serial} already exists in stock.
+  refusedSerialMovedSince
+    - Serial No {serial} has moved since this entry. Cancel the later documents first.
+    + Serial Number {serial} has moved since this entry. Void the later documents first.
+  refusedExpiryRequired
+    - Batch {batch} needs an Expiry Date: its item has Has Expiry Date and no Shelf Life In Days to work it out from.
+    + Batch {batch} needs an Expiry Date: its item has Has Expiry Date and no Shelf Life in Days to work it out from.
+  posOpeningEntry
+    - POS Opening Entry
+    + Open Register
+  posClosingEntry
+    - POS Closing Entry
+    + Close Register
+  openingAmount
+    - Opening Amount
+    + Starting Cash
+  openingHelp
+    - Count what is in the drawer for each payment mode, then open the session to start selling. Leave 0 if the drawer starts empty.
+    + Count what is in the drawer for each payment method, then open the register to start selling. Leave 0 if the drawer starts empty.
+  cancelLastClosing
+    - Cancel {name}
+    + Void {name}
+  cancelClosingBody
+    - The session it closed opens again.
+    + The register it closed opens again.
+  noItemsFound
+    - No items found
+    + No items found.
+  grandTotal
+    - Grand Total
+    + Total
+  changeAmount
+    - Change Amount
+    + Change Due
+  unsavedChangesTitle
+    - Unsaved changes
+    + Unsaved Changes
+  paymentReconciliation
+    - Payment Reconciliation
+    + Payments by Method
+  closingAmount
+    - Closing Amount
+    + Counted Cash
+  closedWithBackup
+    - Session closed. Backup saved.
+    + Register closed. Backup saved.
+  closedBackupFailed
+    - Session closed, but the backup failed: {error}
+    + Register closed, but the backup failed: {error}
+  lineNeedsEntries
+    - Serial / batch entries are picked at Submit.
+    + Serial numbers and batches are picked when you post.
+  refusedNoOpenSession
+    - Open a POS session (POS Opening Entry) first.
+    + Open the register first.
+  refusedAnotherSessionOpen
+    - A POS session is already open. Close it before opening another.
+    + The register is already open. Close it before opening it again.
+  refusedItemUnavailable
+    - Item is unavailable: {needed} of {item} needed in {warehouse}; available: {available}.
+    + Item is unavailable: {needed} of {item} needed in Location {warehouse}; available: {available}.
+  refusedNotLatestClosing
+    - Only the latest POS Closing Entry can be cancelled, and only while no newer session exists.
+    + Only the latest register closing can be voided, and only while the register has not been opened since.
+  lineBelowValuationRate
+    - Selling rate is below the item's valuation rate.
+    + Selling rate is below the item's unit cost.
+  returns
+    - Returns
+    + Refunds
+  setSalesTarget
+    - Set a monthly sales target
+    + Set a Monthly Sales Target
+  salesByItemGroup
+    - Sales by Item Group
+    + Sales by Category
+  paymentModes
+    - Payment Modes
+    + Payment Methods
+  noSalesInPeriod
+    - No sales in this period
+    + No sales in this period.
+  reportItemWiseSales
+    - Item-wise Sales
+    + Sales by Item
+  costMissing
+    - No buying or valuation rate
+    + No buying rate or unit cost.
+  refusedReturnOriginal
+    - Only a submitted sale can be returned, and a return cannot be returned again.
+    + Only a posted sale can be refunded, and a refund cannot be refunded again.
+  refusedReturnTooMuch
+    - Row {row}: at most {left} can still be returned.
+    + Row {row}: at most {left} can still be refunded.
+  refusedReturnRate
+    - Row {row}: a return keeps the original rate. To credit part of the price, turn Update Stock off and lower the rate.
+    + Row {row}: a refund keeps the original rate. To credit part of the price, turn Update Stock off and lower the rate.
+  refusedReturnEntries
+    - Row {row}: choose one serial number or batch quantity per unit, from those sold on this line and not yet returned.
+    + Row {row}: choose one serial number or batch quantity per unit, from those sold on this line and not yet refunded.
+  refusedCancelSessionClosed
+    - Its POS session is closed, so the drawer has been counted. Make a return instead.
+    + The register has closed since this sale, so the drawer has been counted. Make a refund instead.
+  refusedCancelHasReturns
+    - A return has been made against this sale. Cancel the return first, or make another return.
+    + A refund has been made against this sale. Void the refund first, or make another refund.
+  dateRange
+    - Date range
+    + Date Range
+  returnAgainst
+    - Return Against
+    + Refund Against
+  returnCreditNote
+    - Return / Credit Note
+    + Refund
+  cancelInvoiceBody
+    - Its stock movements are reversed and its payments leave the session's expected amounts. The invoice keeps its name, marked Cancelled.
+    + Its stock movements are reversed and its payments leave the register's expected amounts. The invoice keeps its number, marked Voided.
+  creditNote
+    - Credit Note
+    + Refund
+  cancelledMark
+    - CANCELLED
+    + VOIDED
+  formatPosReceipt
+    - POS Receipt
+    + Receipt
+  receiptPrinter
+    - Receipt printer
+    + Receipt Printer
+  printCancelledNotAllowed
+    - Cancelled invoices cannot be printed. Turn on Allow Print for Cancelled in Print Settings.
+    + Voided invoices cannot be printed. Turn on Allow Print for Voided in Print Settings.
+  withLetterhead
+    - Print With Letterhead
+    + Print with Letterhead
+  addDraftHeading
+    - Always add "Draft" Heading for printing draft documents
+    + Always Add "Draft" Heading to Printed Drafts
+  allowPrintForCancelled
+    - Allow Print for Cancelled
+    + Allow Print for Voided
+  paperWidth
+    - Paper width
+    + Paper Width
+  charsPerLine
+    - Characters per line
+    + Characters per Line
+  cutPaper
+    - Cut paper after printing
+    + Cut Paper After Printing
+  openCashDrawer
+    - Open cash drawer after printing
+    + Open Cash Drawer After Printing
+  bluetoothSettings
+    - Bluetooth settings
+    + Bluetooth Settings
+  appPermissions
+    - App permissions
+    + App Permissions
+  testPrint
+    - Test print
+    + Test Print
+  sampleItem
+    - Sample item
+    + Sample Item
+  receivingWarehouse
+    - Receiving warehouse
+    + Receiving Location
+  refundPaidIn
+    - Refund paid in
+    + Refund Paid In
+  returnable
+    - Still returnable: {qty}
+    + Still refundable: {qty}
+  submitReturnTitle
+    - Submit this return?
+    + Post this refund?
+  submitReturnBody
+    - Refund {amount} now. The return is numbered and cannot be edited; it can be cancelled while this session is open.
+    + Refund {amount} now. The refund is numbered and cannot be edited; it can be voided while the register is open.
+  allReturned
+    - Everything on this sale has been returned.
+    + Everything on this sale has been refunded.
+
+A.2 Added messages (19)
+  details: Details
+  emptyThing: No {thing} has been added yet.
+  importOldHeaders: This file uses the old column names. Download the new template.
+  chargeActual: Fixed Amount
+  chargeOnNetTotal: On Subtotal
+  chargeOnPreviousRowAmount: On Previous Row Amount
+  chargeOnPreviousRowTotal: On Previous Row Total
+  chargeOnItemQuantity: On Item Quantity
+  paymentTypeCash: Cash
+  paymentTypeBank: Bank
+  paymentTypeGeneral: General
+  paymentTypePhone: Phone
+  costingFifo: FIFO (Oldest First)
+  costingMovingAverage: Moving Average
+  pickFifo: Oldest First
+  pickLifo: Newest First
+  pickExpiry: Earliest Expiry
+  roundingBankers: Round Half to Even
+  roundingCommercial: Round Half Up

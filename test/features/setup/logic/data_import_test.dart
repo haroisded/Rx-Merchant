@@ -32,11 +32,23 @@ void main() {
     expect(
       matchHeaders(ImportRecordType.item, [
         'item code*',
-        ' Item  Group',
+        ' Default  Unit',
+        'category',
         'Colour',
       ]),
-      [Col.itemCode, Col.itemGroup, null],
+      [Col.itemCode, Col.stockUom, Col.itemGroup, null],
     );
+  });
+
+  test('a CSV with an old ERPNext column name is refused (Q20)', () {
+    expect(usesOldHeaders(['Item Code', 'Item Group*']), isTrue);
+    expect(usesOldHeaders(['Item Code', 'warehouse', 'Quantity']), isTrue);
+    expect(usesOldHeaders(['Serial No', 'Batch No', 'Qty']), isTrue);
+    expect(
+      usesOldHeaders([for (final c in ImportRecordType.item.columns) c.label]),
+      isFalse,
+    );
+    expect(usesOldHeaders(['Item Code', 'Location', 'Unit Cost']), isFalse);
   });
 
   test('rowsOf drops unmapped columns and blank rows', () {

@@ -28,7 +28,11 @@ import 'stock_providers.dart';
 // Stock Reconciliation list and form (STK-R42; 02-stock section 5).
 
 const _purposes = ['Opening Stock', 'Stock Reconciliation'];
-const _csvHeader = ['Item Code', 'Warehouse', 'Quantity', 'Valuation Rate'];
+
+/// A stored purpose in the app's words (Q18).
+String _purposeText(AppLocalizations l, String p) =>
+    p == _purposes[0] ? l.openingStock : l.stockReconciliation;
+const _csvHeader = ['Item Code', 'Location', 'Quantity', 'Unit Cost'];
 
 final _reconciliationsProvider = StreamProvider<List<StockReconciliationData>>((
   ref,
@@ -58,7 +62,7 @@ class StockReconciliationPage extends ConsumerWidget {
         rows: ref.watch(_reconciliationsProvider),
         labelOf: (r) => r.name ?? l.draftNumber(r.id),
         subtitleOf: (r) =>
-            '${r.purpose} · ${formats.date(DateTime.parse(r.postingDatetime))}',
+            '${_purposeText(l, r.purpose)} · ${formats.date(DateTime.parse(r.postingDatetime))}',
         trailingOf: (r) => StatusChip(docStatus(r.docstatus)),
         onOpen: (r) => context.go('$path/${r.id}'),
         onAdd: () => context.go('$path/new'),
@@ -201,7 +205,7 @@ class _ReconciliationFormState extends ConsumerState<_ReconciliationForm> {
   /// CSV upload: the four template columns, case-sensitive (STK-R42).
   Future<void> _upload() async {
     final l = AppLocalizations.of(context);
-    final picked = await pickCsv();
+    final picked = await pickCsv(context);
     if (picked == null || !mounted) return;
     final (_, rows) = picked;
     final header = rows.isEmpty ? const <String>[] : rows.first;
@@ -229,9 +233,9 @@ class _ReconciliationFormState extends ConsumerState<_ReconciliationForm> {
 
       if (r.every((c) => c.trim().isEmpty)) continue;
       final item = items[cell('Item Code')];
-      final wh = whs[cell('Warehouse')];
+      final wh = whs[cell('Location')];
       final qty = double.tryParse(cell('Quantity'));
-      final rate = double.tryParse(cell('Valuation Rate')) ?? 0;
+      final rate = double.tryParse(cell('Unit Cost')) ?? 0;
       if (item == null || wh == null || qty == null) {
         problems.add(l.rowProblem(i + 2, l.csvRowInvalid));
         continue;
@@ -413,12 +417,7 @@ class _ReconciliationFormState extends ConsumerState<_ReconciliationForm> {
               onSelected: (v) => setState(() => _purpose = v ?? _purpose),
               dropdownMenuEntries: [
                 for (final p in _purposes)
-                  DropdownMenuEntry(
-                    value: p,
-                    label: p == _purposes[0]
-                        ? l.openingStock
-                        : l.stockReconciliation,
-                  ),
+                  DropdownMenuEntry(value: p, label: _purposeText(l, p)),
               ],
             ),
             DropdownMenu<int?>(

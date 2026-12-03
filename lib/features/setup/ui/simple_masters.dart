@@ -7,6 +7,7 @@ import '../../../core/db/app_database.dart';
 import '../../../core/db/providers.dart';
 import '../../../core/numbers/format.dart';
 import '../../../core/widgets/spacing.dart';
+import '../../../core/widgets/stored_labels.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/setup_queries.dart';
 import 'form_kit.dart';
@@ -147,7 +148,9 @@ class NamedMasterForm extends StatefulWidget {
   final String listPath;
   final String name;
   final List<(String label, bool value)> switches;
-  final (String label, List<String> options, String value)? choice;
+
+  /// The label, the stored values with what each shows, and the value.
+  final (String label, Map<String, String> options, String value)? choice;
   final (String label, String value)? text;
   final Future<void> Function(
     String name,
@@ -225,8 +228,8 @@ class _NamedMasterFormState extends State<NamedMasterForm> {
                 expandedInsets: EdgeInsets.zero,
                 onSelected: (v) => setState(() => _choice = v),
                 dropdownMenuEntries: [
-                  for (final o in options)
-                    DropdownMenuEntry(value: o, label: o),
+                  for (final MapEntry(:key, :value) in options.entries)
+                    DropdownMenuEntry(value: key, label: value),
                 ],
               ),
             if (widget.text case (final label, _))
@@ -284,7 +287,7 @@ class ModeOfPaymentPage extends ConsumerWidget {
         title: l.modeOfPayment,
         rows: rows,
         labelOf: (m) => m.name,
-        subtitleOf: (m) => m.type,
+        subtitleOf: (m) => paymentTypeLabel(l, m.type),
         isDisabled: (m) => m.enabled == 0,
         onOpen: (m) => context.go('$path/${m.id}'),
         onAdd: () => context.go('$path/new'),
@@ -302,7 +305,10 @@ class ModeOfPaymentPage extends ConsumerWidget {
       // SET-R8: Type classifies the mode; change and cash counts use Cash.
       choice: (
         l.type,
-        const ['Cash', 'Bank', 'General', 'Phone'],
+        {
+          for (final t in const ['Cash', 'Bank', 'General', 'Phone'])
+            t: paymentTypeLabel(l, t),
+        },
         m?.type ?? 'General',
       ),
       switches: [(l.enabled, (m?.enabled ?? 1) == 1)],

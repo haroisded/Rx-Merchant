@@ -237,9 +237,7 @@ class _InvoiceListState extends ConsumerState<InvoiceList> {
           ),
         ),
         ...switch (rows) {
-          AsyncError(:final error) => [
-            sliverCentered(Text(l.unexpectedError('$error'))),
-          ],
+          AsyncError() => [sliverCentered(Text(l.unexpectedError))],
           AsyncData(value: final list) when list.isEmpty => [
             sliverCentered(
               Padding(

@@ -6,6 +6,7 @@ import '../../../core/db/singles.dart';
 import '../../../core/numbers/formats.dart';
 import '../../../core/widgets/date_field.dart';
 import '../../../core/widgets/spacing.dart';
+import '../../../core/widgets/stored_labels.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/country_info.dart';
 import '../data/setup_queries.dart';
@@ -262,11 +263,11 @@ List<String> _range(int from, int to) => [
 Widget _when<T>(AsyncValue<T> value, Widget Function(T) build) =>
     switch (value) {
       AsyncData(:final value) => build(value),
-      AsyncError(:final error) => Scaffold(
+      AsyncError() => Scaffold(
         body: Center(
           child: Builder(
             builder: (context) =>
-                Text(AppLocalizations.of(context).unexpectedError('$error')),
+                Text(AppLocalizations.of(context).unexpectedError),
           ),
         ),
       ),
@@ -435,6 +436,7 @@ class SystemSettingsPage extends ConsumerWidget {
                   l.roundingMethod,
                   kind: FieldKind.choice,
                   options: const ["Banker's Rounding", 'Commercial Rounding'],
+                  optionLabel: (o) => roundingLabel(l, o),
                   read: (v) => SystemSettings(v).roundingMethod,
                 ),
               ],
@@ -730,6 +732,7 @@ class PosSettingsPage extends ConsumerWidget {
                 l.applyDiscountOn,
                 kind: FieldKind.choice,
                 options: const ['Grand Total', 'Net Total'],
+                optionLabel: (o) => discountOnLabel(l, o),
                 read: (v) => PosSettings(v).applyDiscountOn,
               ),
             ],
@@ -742,6 +745,7 @@ class PosSettingsPage extends ConsumerWidget {
                 l.printFormat,
                 kind: FieldKind.choice,
                 options: const ['POS Receipt', 'Standard'],
+                optionLabel: (o) => printFormatLabel(l, o),
                 read: (v) => PosSettings(v).printFormat,
               ),
               SingleField(

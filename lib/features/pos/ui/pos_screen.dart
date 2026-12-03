@@ -179,8 +179,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     if (session.isLoading || cart.isLoading) {
       return scaffold(const Center(child: CircularProgressIndicator()));
     }
-    if (cart.error case final e?) {
-      return scaffold(Center(child: Text(l.unexpectedError('$e'))));
+    if (cart.hasError) {
+      return scaffold(Center(child: Text(l.unexpectedError)));
     }
     if (session.value == null) return scaffold(const OpeningForm());
     final sale = cart.requireValue;

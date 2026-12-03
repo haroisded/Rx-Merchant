@@ -14,6 +14,7 @@ import '../../../core/widgets/date_field.dart';
 import '../../../core/widgets/large_title_scaffold.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../core/widgets/status_colors.dart';
+import '../../../core/widgets/stored_labels.dart';
 import '../../../core/widgets/window_size.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../setup/data/setup_queries.dart';
@@ -137,7 +138,7 @@ class _ItemListState extends ConsumerState<_ItemList> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   spacing: AppSpacing.md,
                   children: [
-                    Text(l.emptyList),
+                    Text(l.emptyThing(l.item)),
                     FilledButton.tonalIcon(
                       onPressed: add,
                       icon: const Icon(Icons.add_rounded),
@@ -898,11 +899,8 @@ class _ItemFormState extends ConsumerState<_ItemForm> with DiscardGuard {
               onSelected: (v) => setState(() => _valuationMethod = v),
               dropdownMenuEntries: [
                 DropdownMenuEntry(value: null, label: l.asInStockSettings),
-                const DropdownMenuEntry(value: 'FIFO', label: 'FIFO'),
-                const DropdownMenuEntry(
-                  value: 'Moving Average',
-                  label: 'Moving Average',
-                ),
+                for (final m in const ['FIFO', 'Moving Average'])
+                  DropdownMenuEntry(value: m, label: costingMethodLabel(l, m)),
               ],
             ),
           ),

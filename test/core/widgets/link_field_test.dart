@@ -66,7 +66,7 @@ void main() {
     for (final group in groups) {
       expect(find.text(group), findsOneWidget);
     }
-    expect(find.text('Create new'), findsOneWidget);
+    expect(find.text('Create New'), findsOneWidget);
   });
 
   testWidgets('typing narrows the matches; picking one reports it', (
@@ -90,7 +90,7 @@ void main() {
     await tester.tap(find.text('Item Group'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Create new'));
+    await tester.tap(find.text('Create New'));
     await tester.pumpAndSettle();
 
     expect(created, isTrue);

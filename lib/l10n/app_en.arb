@@ -36,7 +36,7 @@
   "@startupError": {
     "description": "Shown when settings cannot be read at startup"
   },
-  "createNew": "Create new",
+  "createNew": "Create New",
   "@createNew": {
     "description": "Last entry of a link field's list: create a new master record"
   },
@@ -52,7 +52,7 @@
   "@statusDraft": {
     "description": "Document status: docstatus 0"
   },
-  "statusSubmitted": "Submitted",
+  "statusSubmitted": "Posted",
   "@statusSubmitted": {
     "description": "Document status: docstatus 1"
   },
@@ -60,15 +60,15 @@
   "@statusPaid": {
     "description": "Sales Invoice status"
   },
-  "statusReturn": "Return",
+  "statusReturn": "Refund",
   "@statusReturn": {
     "description": "Sales Invoice status: the invoice is a return"
   },
-  "statusCreditNoteIssued": "Credit Note Issued",
+  "statusCreditNoteIssued": "Refunded",
   "@statusCreditNoteIssued": {
     "description": "Sales Invoice status: a return exists against it"
   },
-  "statusCancelled": "Cancelled",
+  "statusCancelled": "Voided",
   "@statusCancelled": {
     "description": "Document status: docstatus 2"
   },
@@ -86,7 +86,7 @@
   "next": "Next",
   "none": "None",
   "export": "Export",
-  "emptyList": "Nothing here yet.",
+  "emptyList": "No orders match.",
   "disabled": "Disabled",
   "enabled": "Enabled",
   "isDefault": "Default",
@@ -95,7 +95,7 @@
   "type": "Type",
   "description": "Description",
   "preview": "Preview",
-  "problemsTitle": "Cannot save",
+  "problemsTitle": "Cannot Save",
   "fixFieldsToSave": "{count, plural, =1{Fix 1 field to save.} other{Fix {count} fields to save.}}",
   "@fixFieldsToSave": {
     "placeholders": {
@@ -175,12 +175,12 @@
       }
     }
   },
-  "lockedAfterSubmit": "Locked: documents have been submitted in this currency.",
+  "lockedAfterSubmit": "Locked: documents have been posted in this currency.",
   "setOnStoreProfile": "Set on Store Profile.",
   "fromDeviceSettings": "From the device's settings.",
   "refusedDuplicateName": "A record with this name already exists.",
   "refusedReferenced": "This record is used elsewhere. Disable it instead of deleting it.",
-  "refusedDefaultPriceList": "This is the Default Price List in Selling Settings, which the Cash Register sells from. It must stay enabled. Choose another Default Price List first.",
+  "refusedDefaultPriceList": "This is the Default Price List in Sales Settings, which the Cash Register sells from. It must stay enabled. Choose another Default Price List first.",
   "refusedSeriesBelowUsed": "Number {number} is already used in this series. Set {number} or higher.",
   "@refusedSeriesBelowUsed": {
     "placeholders": {
@@ -191,12 +191,12 @@
   },
   "refusedNotABackup": "This file is not a backup of this app. Nothing was changed.",
   "refusedBackupTooNew": "This backup comes from a newer version of the app. Update the app first.",
-  "refusedSessionOpen": "Close the open POS session before restoring.",
+  "refusedSessionOpen": "Close the register before restoring.",
   "wizardLanguage": "Language",
   "wizardRegion": "Region",
-  "wizardStore": "Your store",
-  "wizardDone": "All set",
-  "wizardDoneBody": "{store} is ready to sell. Sales are tax-free until a Sales Taxes and Charges Template is made the Default.",
+  "wizardStore": "Your Store",
+  "wizardDone": "All Set",
+  "wizardDoneBody": "{store} is ready to sell. Sales are tax-free until a Tax Profile is made the Default.",
   "@wizardDoneBody": {
     "placeholders": {
       "store": {
@@ -216,7 +216,7 @@
     }
   },
   "openCashRegister": "Open Cash Register",
-  "addFirstItem": "Add your first item",
+  "addFirstItem": "Add Your First Item",
   "groupStore": "Store",
   "groupSelling": "Selling",
   "groupTaxes": "Taxes",
@@ -225,21 +225,21 @@
   "groupData": "Data",
   "storeProfile": "Store Profile",
   "systemSettings": "System Settings",
-  "globalDefaults": "Global Defaults",
+  "globalDefaults": "Store Defaults",
   "currency": "Currency",
-  "posSettings": "POS Settings",
-  "modeOfPayment": "Mode of Payment",
+  "posSettings": "Register Settings",
+  "modeOfPayment": "Payment Method",
   "priceList": "Price List",
-  "sellingSettings": "Selling Settings",
+  "sellingSettings": "Sales Settings",
   "tax": "Tax",
-  "salesTaxesTemplate": "Sales Taxes and Charges Template",
-  "itemTaxTemplate": "Item Tax Template",
+  "salesTaxesTemplate": "Tax Profile",
+  "itemTaxTemplate": "Item Tax Rate",
   "stockSettings": "Stock Settings",
   "printSettings": "Print Settings",
-  "letterHead": "Letter Head",
-  "printHeading": "Print Heading",
+  "letterHead": "Receipt Header",
+  "printHeading": "Receipt Title",
   "termsAndConditions": "Terms and Conditions",
-  "namingSeries": "Naming Series",
+  "namingSeries": "Document Numbering",
   "dataImport": "Data Import",
   "dataExport": "Data Export",
   "backups": "Backups",
@@ -260,33 +260,33 @@
   "timeFormat": "Time Format",
   "numberFormat": "Number Format",
   "firstDayOfWeek": "First Day of the Week",
-  "floatPrecision": "Float Precision",
-  "currencyPrecision": "Currency Precision",
+  "floatPrecision": "Quantity Decimals",
+  "currencyPrecision": "Money Decimals",
   "roundingMethod": "Rounding Method",
   "numberOfBackups": "Number of Backups",
   "hideCurrencySymbol": "Hide Currency Symbol",
   "disableRoundedTotal": "Disable Rounded Total",
   "disableInWords": "Disable In Words",
   "defaultPriceList": "Default Price List",
-  "fallbackToDefaultPriceList": "Use prices from Default Price List as fallback",
-  "editablePriceListRate": "Allow editing Price List rate in transactions",
-  "validateSellingPrice": "Validate selling price against purchase or valuation rate",
+  "fallbackToDefaultPriceList": "Use Default Price List as Fallback",
+  "editablePriceListRate": "Allow Editing Price List Rate in Sales",
+  "validateSellingPrice": "Check Selling Price Against Unit Cost",
   "currencyCode": "Currency",
   "symbol": "Symbol",
   "fraction": "Fraction",
   "fractionUnits": "Fraction Units",
   "smallestCurrencyFractionValue": "Smallest Currency Fraction Value",
   "symbolOnRight": "Show Currency Symbol on Right Side",
-  "priceNotUomDependent": "Price Not UOM Dependent",
-  "salesTaxesAndCharges": "Sales Taxes and Charges",
+  "priceNotUomDependent": "Same Price for Every Unit",
+  "salesTaxesAndCharges": "Taxes and Charges",
   "taxRate": "Tax Rate",
   "taxAmount": "Tax Amount",
-  "amountPerUnit": "Amount per unit",
+  "amountPerUnit": "Amount per Unit",
   "referenceRow": "Reference Row #",
-  "includedInBasicRate": "Is this Tax included in Basic Rate?",
-  "tryIt": "Try it",
+  "includedInBasicRate": "Included in Price",
+  "tryIt": "Try It",
   "tryItFixRows": "Fix the rows above to see the amounts.",
-  "netTotal": "Net Total",
+  "netTotal": "Subtotal",
   "totalQuantity": "Total Quantity",
   "amount": "Amount",
   "total": "Total",
@@ -294,29 +294,29 @@
   "taxRowPreviousRowInFirstRow": "The first row cannot be On Previous Row Amount or On Previous Row Total.",
   "taxRowMissingReferenceRow": "Reference Row # is mandatory for this type.",
   "taxRowReferenceRowNotEarlier": "Reference Row # must point to an earlier row.",
-  "taxRowActualIncluded": "An Actual row cannot be included in the Basic Rate.",
-  "taxRowIncludedReferenceNotIncluded": "The referenced row must also be included in the Basic Rate.",
+  "taxRowActualIncluded": "A Fixed Amount row cannot be included in the price.",
+  "taxRowIncludedReferenceNotIncluded": "The referenced row must also be included in the price.",
   "taxRowDuplicateTax": "This tax is already in another row.",
   "taxRates": "Tax Rates",
   "notApplicable": "Not Applicable",
-  "itemTaxTemplateHelp": "A rate here replaces the rate of the same tax for the items using this template. Not Applicable removes the tax; a rate of 0 keeps the item taxable at zero.",
+  "itemTaxTemplateHelp": "A rate here replaces the rate of the same tax for the items given this Item Tax Rate. Not Applicable removes the tax; a rate of 0 keeps the item taxable at zero.",
   "paymentMethods": "Payment Methods",
-  "defaultModeOfPayment": "Default Mode of Payment",
+  "defaultModeOfPayment": "Default Payment Method",
   "configurations": "Configurations",
-  "hideImages": "Hide images",
-  "hideUnavailableItems": "Hide unavailable Items",
+  "hideImages": "Hide Images",
+  "hideUnavailableItems": "Hide Unavailable Items",
   "allowRateChange": "Allow User to Edit Rate",
-  "autoAddItemToCart": "Automatically Add Filtered Item To Cart",
+  "autoAddItemToCart": "Automatically Add Filtered Item to Cart",
   "allowDiscountChange": "Allow User to Edit Discount",
   "validateStockOnSave": "Validate Stock on Save",
-  "setGrandTotalToDefaultMop": "Set Grand Total to Default Payment Method",
+  "setGrandTotalToDefaultMop": "Set Total to Default Payment Method",
   "printReceiptOnOrderComplete": "Print Receipt on Order Complete",
   "actionOnNewInvoice": "Action on New Invoice",
   "printFormat": "Print Format",
   "applyDiscountOn": "Apply Discount On",
   "documentType": "Document",
   "seriesList": "Series List",
-  "newPattern": "New series",
+  "newPattern": "New Series",
   "namingSeriesHelp": "The first series is the default. In a series, \".YYYY.\", \".YY.\", \".MM.\" and \".DD.\" become the posting date's year, two-digit year, month and day. \"#####\" is the counter, one digit per \"#\"; with no \"#\", it has 5 digits.",
   "namingSeriesNeedsOne": "A document needs at least one series.",
   "nextNameExample": "Next name: {name}",
@@ -342,7 +342,7 @@
       }
     }
   },
-  "importNotes": "In the file, numbers use a dot for decimals and dates are YYYY\u2011MM\u2011DD; Maintain Stock and Is Sales Item are 1 or 0. Opening stock is entered through Stock Reconciliation.",
+  "importNotes": "In the file, numbers use a dot for decimals and dates are YYYY‑MM‑DD; Maintain Stock and Is Sales Item are 1 or 0. Opening stock is entered through a Stock Count.",
   "downloadTemplate": "Download Template",
   "chooseFile": "Choose File",
   "startImport": "Start Import",
@@ -365,7 +365,7 @@
       }
     }
   },
-  "doNotImport": "Do not import",
+  "doNotImport": "Do Not Import",
   "importWarnings": "Problems ({count}). Nothing was imported; fix the file and choose it again.",
   "@importWarnings": {
     "placeholders": {
@@ -374,7 +374,7 @@
       }
     }
   },
-  "importLog": "Import log ({count})",
+  "importLog": "Import Log ({count})",
   "@importLog": {
     "placeholders": {
       "count": {
@@ -388,14 +388,14 @@
   "value": "Value",
   "created": "Created",
   "updated": "Updated",
-  "importMissing": "Missing mandatory value",
-  "importDuplicate": "Duplicate Name",
-  "importNotFound": "Record not found",
-  "importUnknownLink": "Does not exist",
-  "importBadValue": "Not an allowed value",
-  "importBadDate": "Not a valid date, or Valid Upto is before Valid From",
-  "importBadBarcode": "Not a valid barcode for this Barcode Type",
-  "importOverlappingPrice": "Overlaps another price for the same item, price list and unit",
+  "importMissing": "Missing mandatory value.",
+  "importDuplicate": "Duplicate name.",
+  "importNotFound": "Record not found.",
+  "importUnknownLink": "Does not exist.",
+  "importBadValue": "Not an allowed value.",
+  "importBadDate": "Not a valid date, or Valid Upto is before Valid From.",
+  "importBadBarcode": "Not a valid barcode for this Barcode Type.",
+  "importOverlappingPrice": "Overlaps another price for the same item, price list and unit.",
   "exportedRows": "{count} rows exported.",
   "@exportedRows": {
     "placeholders": {
@@ -405,8 +405,8 @@
     }
   },
   "backupWarning": "Backups kept only on this device are lost with the device. Export them to another place.",
-  "backUpNow": "Back up now",
-  "restoreFromFile": "Restore from file",
+  "backUpNow": "Back Up Now",
+  "restoreFromFile": "Restore from File",
   "backedUp": "Backup taken.",
   "noBackups": "No backups yet.",
   "sizeKb": "{size} KB",
@@ -422,37 +422,30 @@
   "restoreBody": "The current data is backed up first and then replaced by the file you choose.",
   "restored": "Restored.",
   "namingSeriesNoFiscalYear": "There is no Fiscal Year: use .YYYY. instead of .FY.",
-  "unexpectedError": "Something went wrong: {detail}",
-  "@unexpectedError": {
-    "placeholders": {
-      "detail": {
-        "type": "String"
-      }
-    }
-  },
+  "unexpectedError": "This couldn't be completed. Try again; if it keeps failing, back up your data and restart the app.",
   "wizardRestoreHint": "Moving from another device? Restore a backup instead of setting up again.",
-  "restoreFromBackup": "Restore from backup",
+  "restoreFromBackup": "Restore from Backup",
   "groupItemsAndPricing": "Items and Pricing",
   "groupStockTransactions": "Stock Transactions",
-  "groupSerialAndBatch": "Serial No and Batch",
+  "groupSerialAndBatch": "Serial Numbers and Batches",
   "groupSettings": "Settings",
   "groupReports": "Reports",
   "item": "Item",
-  "itemGroup": "Item Group",
+  "itemGroup": "Category",
   "itemPrice": "Item Price",
   "brand": "Brand",
-  "itemAttribute": "Item Attribute",
-  "stockEntry": "Stock Entry",
-  "stockReconciliation": "Stock Reconciliation",
-  "serialNo": "Serial No",
+  "itemAttribute": "Option",
+  "stockEntry": "Stock Movement",
+  "stockReconciliation": "Stock Count",
+  "serialNo": "Serial Number",
   "batch": "Batch",
-  "warehouse": "Warehouse",
-  "uom": "UOM",
-  "reportStockLedger": "Stock Ledger",
+  "warehouse": "Location",
+  "uom": "Unit",
+  "reportStockLedger": "Stock History",
   "reportStockBalance": "Stock Balance",
   "reportQuickStockBalance": "Quick Stock Balance",
-  "reportBatchBalance": "Batch-wise Balance History",
-  "reportSerialNoLedger": "Serial No Ledger",
+  "reportBatchBalance": "Batch Balance History",
+  "reportSerialNoLedger": "Serial Number History",
   "reportItemPriceStock": "Item Price Stock",
   "reportLowStock": "Low Stock",
   "all": "All",
@@ -476,24 +469,24 @@
   "purpose": "Purpose",
   "remarks": "Remarks",
   "moreInformation": "More Information",
-  "submit": "Submit",
-  "submitTitle": "Submit this document?",
-  "submitBody": "A submitted document changes stock and cannot be edited. To change it later, cancel and amend it.",
-  "cancelDocument": "Cancel",
-  "cancelTitle": "Cancel this document?",
-  "cancelBody": "Its stock movements are reversed. The document stays, marked Cancelled.",
+  "submit": "Post",
+  "submitTitle": "Post this document?",
+  "submitBody": "A posted document changes stock and cannot be edited. To change it later, void it and amend it.",
+  "cancelDocument": "Void",
+  "cancelTitle": "Void this document?",
+  "cancelBody": "Its stock movements are reversed. The document stays, marked Voided.",
   "amend": "Amend",
   "noItems": "Add at least one item.",
-  "noEntries": "No entries for these filters",
-  "treeView": "Tree view",
-  "listView": "List view",
+  "noEntries": "No entries for these filters.",
+  "treeView": "Tree View",
+  "listView": "List View",
   "addChild": "Add Child",
   "isGroup": "Is Group",
   "image": "Image",
-  "takePhoto": "Take photo",
-  "choosePhoto": "Choose photo",
-  "chooseWarehouseFirst": "Choose the Default Warehouse first.",
-  "csvRowInvalid": "Item Code, Warehouse or Quantity is missing or not found.",
+  "takePhoto": "Take Photo",
+  "choosePhoto": "Choose Photo",
+  "chooseWarehouseFirst": "Choose the Default Location first.",
+  "csvRowInvalid": "Item Code, Location or Quantity is missing or not found.",
   "validFrom": "Valid From",
   "validUpto": "Valid Upto",
   "validUptoBeforeFrom": "Valid Upto is before Valid From.",
@@ -543,37 +536,37 @@
     }
   },
   "itemCode": "Item Code",
-  "itemCodeBySeries": "Item Code (set on save from the naming series)",
+  "itemCodeBySeries": "Item Code (set on save from Document Numbering)",
   "itemName": "Item Name",
-  "defaultUom": "Default Unit of Measure",
+  "defaultUom": "Default Unit",
   "maintainStock": "Maintain Stock",
   "hasVariants": "Has Variants",
   "openingStock": "Opening Stock",
-  "valuationRate": "Valuation Rate",
+  "valuationRate": "Unit Cost",
   "standardSellingRate": "Standard Selling Rate",
   "barcodes": "Barcodes",
   "barcode": "Barcode",
   "barcodeType": "Barcode Type",
   "badBarcodeHelp": "EAN needs 13 digits with a valid check digit; UPC needs 12 digits.",
-  "shelfLifeInDays": "Shelf Life In Days",
+  "shelfLifeInDays": "Shelf Life in Days",
   "endOfLife": "End of Life",
-  "warrantyPeriodDays": "Warranty Period (in days)",
-  "valuationMethod": "Valuation Method",
+  "warrantyPeriodDays": "Warranty Period (in Days)",
+  "valuationMethod": "Costing Method",
   "asInStockSettings": "As in Stock Settings",
-  "allowNegativeStock": "Allow Negative Stock",
-  "defaultWarehouse": "Default Warehouse",
-  "unitsOfMeasure": "Units of Measure",
-  "conversionFactor": "Conversion Factor",
+  "allowNegativeStock": "Allow Selling Below Zero",
+  "defaultWarehouse": "Default Location",
+  "unitsOfMeasure": "Units",
+  "conversionFactor": "Units per Pack",
   "autoReorder": "Auto Reorder",
   "reorderLevel": "Re-order Level",
   "reorderQty": "Re-order Qty",
-  "hasBatchNo": "Has Batch No",
+  "hasBatchNo": "Track Batches",
   "createNewBatch": "Automatically Create New Batch",
   "batchNumberSeries": "Batch Number Series",
   "hasExpiryDate": "Has Expiry Date",
-  "hasSerialNo": "Has Serial No",
+  "hasSerialNo": "Track Serial Numbers",
   "serialNoSeries": "Serial Number Series",
-  "defaultSalesUom": "Default Sales Unit of Measure",
+  "defaultSalesUom": "Default Sales Unit",
   "maxDiscount": "Max Discount (%)",
   "isSalesItem": "Is Sales Item",
   "tabDetails": "Details",
@@ -581,21 +574,21 @@
   "tabVariants": "Variants",
   "tabSales": "Sales",
   "tabTax": "Tax",
-  "lockedAfterStock": "Read-only: this item already has stock ledger entries.",
+  "lockedAfterStock": "Read-only: this item already has stock history.",
   "addItem": "Add Item",
-  "importItems": "Import items",
+  "importItems": "Import Items",
   "searchItems": "Item Code, Item Name or barcode",
-  "addPrice": "Add price",
+  "addPrice": "Add Price",
   "stockLevels": "Stock Levels",
-  "itemTaxHelp": "The template whose Valid From is the latest on or before the sale applies; without one, the Item Group's template applies.",
+  "itemTaxHelp": "The rate whose Valid From is the latest on or before the sale applies; without one, the Category's rate applies.",
   "itemCodificationTitle": "Item Codification",
   "itemCodificationHelp": "For a small catalogue, keep the Item Code and Item Name the same. For a large one, use a meaningful code scheme, for example a group prefix and a running number, and keep the description in the Item Name.",
   "variantOf": "Variant Of",
   "variants": "Variants",
-  "attributes": "Attributes",
+  "attributes": "Options",
   "singleVariant": "Single Variant",
   "multipleVariants": "Multiple Variants",
-  "variantsHelp": "Turn on Has Variants to make this item a template, then add its attributes.",
+  "variantsHelp": "Turn on Has Variants to make this item a template, then add its options.",
   "variantsCreated": "{count, plural, =0{No new variants: they all exist} =1{1 variant created} other{{count} variants created}}",
   "@variantsCreated": {
     "placeholders": {
@@ -604,7 +597,7 @@
       }
     }
   },
-  "variantsToCreate": "{count, plural, =0{Tick at least one value per attribute} =1{1 variant} other{{count} variants}}",
+  "variantsToCreate": "{count, plural, =0{Tick at least one value per option} =1{1 variant} other{{count} variants}}",
   "@variantsToCreate": {
     "placeholders": {
       "count": {
@@ -612,34 +605,34 @@
       }
     }
   },
-  "attributeName": "Attribute Name",
+  "attributeName": "Option Name",
   "numericValues": "Numeric Values",
   "fromRange": "From Range",
   "toRange": "To Range",
   "increment": "Increment",
-  "attributeValues": "Item Attribute Values",
-  "attributeValue": "Attribute Value",
+  "attributeValues": "Option Values",
+  "attributeValue": "Option Value",
   "badNumericRange": "The range must give at least one value: Increment above 0 and To Range at or above From Range.",
   "attributeNeedsValues": "Add at least one value.",
-  "mustBeWholeNumber": "Must be Whole Number",
-  "warehouseName": "Warehouse Name",
-  "parentWarehouse": "Parent Warehouse",
-  "warehouseType": "Warehouse Type",
-  "itemGroupName": "Item Group Name",
-  "parentItemGroup": "Parent Item Group",
+  "mustBeWholeNumber": "Must be a whole number.",
+  "warehouseName": "Location Name",
+  "parentWarehouse": "Parent Location",
+  "warehouseType": "Location Type",
+  "itemGroupName": "Category Name",
+  "parentItemGroup": "Parent Category",
   "itemNamingBy": "Item Naming By",
-  "defaultItemGroup": "Default Item Group",
-  "defaultStockUom": "Default Stock UOM",
-  "defaultValuationMethod": "Default Valuation Method",
+  "defaultItemGroup": "Default Category",
+  "defaultStockUom": "Default Stock Unit",
+  "defaultValuationMethod": "Default Costing Method",
   "lockedValuationMethod": "Locked: items that follow this method already have stock.",
   "sectionStockTransactions": "Stock Transactions Settings",
   "showBarcodeField": "Show Barcode Field",
-  "autoInsertPriceListRate": "Auto insert Price List rate if missing",
-  "showLowStockAlerts": "Show low-stock alerts",
-  "stockFrozenUpto": "Stock Frozen Upto",
-  "enableSerialAndBatch": "Enable Serial and Batch No for Item",
-  "pickSerialBatchBasedOn": "Pick Serial / Batch Based On",
-  "autoCreateBundleForOutward": "Auto Create Serial and Batch Bundle For Outward",
+  "autoInsertPriceListRate": "Auto Insert Price List Rate if Missing",
+  "showLowStockAlerts": "Show Low-Stock Alerts",
+  "stockFrozenUpto": "Lock Stock Before",
+  "enableSerialAndBatch": "Enable Serial Numbers and Batches for Items",
+  "pickSerialBatchBasedOn": "Pick Serial Numbers and Batches By",
+  "autoCreateBundleForOutward": "Pick Serial Numbers and Batches Automatically on Stock Out",
   "batchId": "Batch ID",
   "manufacturingDate": "Manufacturing Date",
   "expiryDate": "Expiry Date",
@@ -647,9 +640,9 @@
   "batchNotExpired": "Not Expired",
   "batchExpired": "Expired",
   "warrantyExpiryDate": "Warranty Expiry Date",
-  "serialBatchEntries": "Serial / Batch Entries",
+  "serialBatchEntries": "Serial Numbers / Batches",
   "autoFetch": "Auto Fetch",
-  "createSerialsFromRange": "Create Serial Nos from Range",
+  "createSerialsFromRange": "Create Serial Numbers from Range",
   "serialRange": "Range",
   "badSerialRange": "Type a range such as SN-01::10.",
   "serialScannedTwice": "{serial} is already in the list.",
@@ -668,18 +661,18 @@
       }
     }
   },
-  "materialReceipt": "Material Receipt",
-  "materialIssue": "Material Issue",
-  "materialTransfer": "Material Transfer",
+  "materialReceipt": "Stock In",
+  "materialIssue": "Stock Out",
+  "materialTransfer": "Move Stock",
   "editPostingDateTime": "Edit Posting Date and Time",
   "postingDateTime": "Posting Date and Time",
-  "defaultSourceWarehouse": "Default Source Warehouse",
-  "defaultTargetWarehouse": "Default Target Warehouse",
-  "sourceWarehouse": "Source Warehouse",
-  "targetWarehouse": "Target Warehouse",
-  "stockQty": "Qty as per Stock UOM",
-  "basicRatePerStockUom": "Basic Rate (as per Stock UOM)",
-  "allowZeroValuationRate": "Allow Zero Valuation Rate",
+  "defaultSourceWarehouse": "Default From Location",
+  "defaultTargetWarehouse": "Default To Location",
+  "sourceWarehouse": "From Location",
+  "targetWarehouse": "To Location",
+  "stockQty": "Qty in Stock Unit",
+  "basicRatePerStockUom": "Rate per Stock Unit",
+  "allowZeroValuationRate": "Allow Zero Unit Cost",
   "additionalCosts": "Additional Costs",
   "totalOutgoingValue": "Total Outgoing Value",
   "totalIncomingValue": "Total Incoming Value",
@@ -687,21 +680,21 @@
   "totalAmount": "Total Amount",
   "isOpening": "Is Opening",
   "scanMode": "Scan Mode",
-  "fetchItems": "Fetch Items from Warehouse",
+  "fetchItems": "Fetch Items from Location",
   "currentQty": "Current Qty",
-  "currentValuationRate": "Current Valuation Rate",
+  "currentValuationRate": "Current Unit Cost",
   "quantityDifference": "Quantity Difference",
   "amountDifference": "Amount Difference",
   "differenceAmount": "Difference Amount",
-  "stockUom": "Stock UOM",
+  "stockUom": "Stock Unit",
   "inQty": "In Qty",
   "outQty": "Out Qty",
   "balanceQty": "Balance Qty",
   "incomingRate": "Incoming Rate",
   "balanceValue": "Balance Value",
   "valueChange": "Value Change",
-  "voucherType": "Voucher Type",
-  "voucherNo": "Voucher #",
+  "voucherType": "Document Type",
+  "voucherNo": "Document #",
   "openingQty": "Opening Qty",
   "openingValue": "Opening Value",
   "inValue": "In Value",
@@ -712,11 +705,11 @@
   "shortage": "Shortage",
   "lineMissingItem": "Item is missing.",
   "lineQtyNotPositive": "Quantity must be above zero.",
-  "conversionFactorNotPositive": "Conversion Factor must be above zero.",
-  "lineSourceRequired": "Source Warehouse is mandatory.",
-  "lineTargetRequired": "Target Warehouse is mandatory.",
-  "lineSameWarehouse": "Source and Target Warehouse cannot be the same.",
-  "lineGroupWarehouse": "A group or disabled warehouse cannot be used in a transaction.",
+  "conversionFactorNotPositive": "Units per Pack must be above zero.",
+  "lineSourceRequired": "From Location is mandatory.",
+  "lineTargetRequired": "To Location is mandatory.",
+  "lineSameWarehouse": "From Location and To Location cannot be the same.",
+  "lineGroupWarehouse": "A group or disabled location cannot be used in a transaction.",
   "lineFraction": "Quantity cannot be a fraction.",
   "lineItemDisabled": "Item is disabled.",
   "lineItemEndOfLife": "Item has reached its End of Life.",
@@ -724,13 +717,13 @@
   "lineItemNotStock": "Item does not maintain stock.",
   "maxDiscountRange": "Max Discount (%) must be between 0 and 100.",
   "openingStockNegative": "Opening Stock cannot be negative.",
-  "openingNeedsValuationRate": "Opening Stock needs a Valuation Rate above zero.",
-  "refusedNegativeOpeningAmount": "An Opening Amount cannot be negative.",
-  "lineZeroRate": "Valuation Rate is mandatory. Tick Allow Zero Valuation Rate to receive at zero.",
+  "openingNeedsValuationRate": "Opening Stock needs a Unit Cost above zero.",
+  "refusedNegativeOpeningAmount": "Starting Cash cannot be negative.",
+  "lineZeroRate": "Unit Cost is mandatory. Tick Allow Zero Unit Cost to receive at zero.",
   "lineSerialCount": "The quantity must be a whole number equal to the number of serial numbers.",
-  "lineEntriesQty": "The Serial / Batch Entries must add up to the quantity.",
-  "lineBatchOrSerialItem": "Batch and serial items are counted with a Stock Entry (Material Receipt or Issue), not here.",
-  "lineDuplicateRow": "This item and warehouse are already on another row.",
+  "lineEntriesQty": "The Serial Numbers / Batches must add up to the quantity.",
+  "lineBatchOrSerialItem": "Batch and serial number items are counted with a Stock Movement (Stock In or Stock Out), not here.",
+  "lineDuplicateRow": "This item and location are already on another row.",
   "lineFractionAt": "Quantity cannot be a fraction at row {row}",
   "@lineFractionAt": {
     "placeholders": {
@@ -739,7 +732,7 @@
       }
     }
   },
-  "refusedNegativeStock": "{needed} units of {item} needed in {warehouse} on {date} for {voucher} to complete this transaction. Available then: {available}.",
+  "refusedNegativeStock": "{needed} units of {item} needed in Location {warehouse} on {date} for {voucher} to complete this transaction. Available then: {available}.",
   "@refusedNegativeStock": {
     "placeholders": {
       "item": {
@@ -762,7 +755,7 @@
       }
     }
   },
-  "refusedNegativeBatch": "Batch {batch} of {item} would go below zero in {warehouse} on {date} for {voucher}.",
+  "refusedNegativeBatch": "Batch {batch} of {item} would go below zero in Location {warehouse} on {date} for {voucher}.",
   "@refusedNegativeBatch": {
     "placeholders": {
       "batch": {
@@ -782,7 +775,7 @@
       }
     }
   },
-  "refusedStockFrozen": "Stock is frozen up to {date}: nothing on or before it can be submitted or cancelled.",
+  "refusedStockFrozen": "Stock is locked up to {date}: nothing on or before it can be posted or voided.",
   "@refusedStockFrozen": {
     "placeholders": {
       "date": {
@@ -799,7 +792,7 @@
       }
     }
   },
-  "refusedUnitInUse": "{uom} is used on a document: it cannot be removed or have its Conversion Factor changed.",
+  "refusedUnitInUse": "{uom} is used on a document: it cannot be removed or have its Units per Pack changed.",
   "@refusedUnitInUse": {
     "placeholders": {
       "uom": {
@@ -823,8 +816,8 @@
       }
     }
   },
-  "refusedDefaultWarehouse": "This is the Default Warehouse in Stock Settings, which the Cash Register sells from. It must stay enabled and cannot be a group. Choose another Default Warehouse first.",
-  "refusedWarehouseHasLedger": "A warehouse with stock ledger entries cannot become a group.",
+  "refusedDefaultWarehouse": "This is the Default Location in Stock Settings, which the Cash Register sells from. It must stay enabled and cannot be a group. Choose another Default Location first.",
+  "refusedWarehouseHasLedger": "A location with stock history cannot become a group.",
   "refusedBatchRequired": "Enter a Batch for {item}, or turn on Automatically Create New Batch.",
   "@refusedBatchRequired": {
     "placeholders": {
@@ -841,7 +834,7 @@
       }
     }
   },
-  "refusedNotEnoughEntries": "Not enough serial numbers or batches of {item} in the source warehouse. Choose them in Serial / Batch Entries.",
+  "refusedNotEnoughEntries": "Not enough serial numbers or batches of {item} in the From Location. Choose them in Serial Numbers / Batches.",
   "@refusedNotEnoughEntries": {
     "placeholders": {
       "item": {
@@ -849,7 +842,7 @@
       }
     }
   },
-  "refusedExpiredBatch": "Batch {batch} has expired: it can leave stock only through a Material Issue.",
+  "refusedExpiredBatch": "Batch {batch} has expired: it can leave stock only through Stock Out.",
   "@refusedExpiredBatch": {
     "placeholders": {
       "batch": {
@@ -865,7 +858,7 @@
       }
     }
   },
-  "refusedSerialNotAvailable": "Serial No {serial} is not Available in the source warehouse.",
+  "refusedSerialNotAvailable": "Serial Number {serial} is not Available in the From Location.",
   "@refusedSerialNotAvailable": {
     "placeholders": {
       "serial": {
@@ -873,7 +866,7 @@
       }
     }
   },
-  "refusedSerialExists": "Serial No {serial} already exists in stock.",
+  "refusedSerialExists": "Serial Number {serial} already exists in stock.",
   "@refusedSerialExists": {
     "placeholders": {
       "serial": {
@@ -881,7 +874,7 @@
       }
     }
   },
-  "refusedSerialMovedSince": "Serial No {serial} has moved since this entry. Cancel the later documents first.",
+  "refusedSerialMovedSince": "Serial Number {serial} has moved since this entry. Void the later documents first.",
   "@refusedSerialMovedSince": {
     "placeholders": {
       "serial": {
@@ -891,7 +884,7 @@
   },
   "refusedDocstatus": "This document has changed since it was opened. Open it again.",
   "lineDuplicateSerial": "A serial number is listed twice. Each serial number is one unit and can be on one line only.",
-  "refusedExpiryRequired": "Batch {batch} needs an Expiry Date: its item has Has Expiry Date and no Shelf Life In Days to work it out from.",
+  "refusedExpiryRequired": "Batch {batch} needs an Expiry Date: its item has Has Expiry Date and no Shelf Life in Days to work it out from.",
   "@refusedExpiryRequired": {
     "placeholders": {
       "batch": {
@@ -899,12 +892,12 @@
       }
     }
   },
-  "posOpeningEntry": "POS Opening Entry",
-  "posClosingEntry": "POS Closing Entry",
-  "openingAmount": "Opening Amount",
-  "openingHelp": "Count what is in the drawer for each payment mode, then open the session to start selling. Leave 0 if the drawer starts empty.",
+  "posOpeningEntry": "Open Register",
+  "posClosingEntry": "Close Register",
+  "openingAmount": "Starting Cash",
+  "openingHelp": "Count what is in the drawer for each payment method, then open the register to start selling. Leave 0 if the drawer starts empty.",
   "openSession": "Open",
-  "cancelLastClosing": "Cancel {name}",
+  "cancelLastClosing": "Void {name}",
   "@cancelLastClosing": {
     "placeholders": {
       "name": {
@@ -912,13 +905,13 @@
       }
     }
   },
-  "cancelClosingBody": "The session it closed opens again.",
+  "cancelClosingBody": "The register it closed opens again.",
   "searchItemHint": "Search by item code, serial number or barcode",
-  "noItemsFound": "No items found",
+  "noItemsFound": "No items found.",
   "cartEmpty": "Scan or tap an item to start a sale.",
   "addDiscount": "Add Discount",
   "checkout": "Checkout",
-  "grandTotal": "Grand Total",
+  "grandTotal": "Total",
   "roundedTotal": "Rounded Total",
   "roundingAdjustment": "Rounding Adjustment",
   "discountPercentage": "Discount (%)",
@@ -928,7 +921,7 @@
   "priceListRate": "Price List Rate",
   "paidAmount": "Paid Amount",
   "toBePaid": "To Be Paid",
-  "changeAmount": "Change Amount",
+  "changeAmount": "Change Due",
   "completeOrder": "Complete Order",
   "newOrder": "New Order",
   "inWords": "In Words",
@@ -937,7 +930,7 @@
   "closeRegister": "Close Register…",
   "applyDiscount": "Apply Discount",
   "remove": "Remove",
-  "unsavedChangesTitle": "Unsaved changes",
+  "unsavedChangesTitle": "Unsaved Changes",
   "unsavedChangesBody": "The current sale has changes that are not saved.",
   "saveChanges": "Save Changes",
   "discardChanges": "Discard Changes",
@@ -960,13 +953,13 @@
   },
   "periodStartDate": "Period Start Date",
   "periodEndDate": "Period End Date",
-  "paymentReconciliation": "Payment Reconciliation",
+  "paymentReconciliation": "Payments by Method",
   "expectedAmount": "Expected Amount",
-  "closingAmount": "Closing Amount",
+  "closingAmount": "Counted Cash",
   "difference": "Difference",
   "totalTaxesAndCharges": "Total Taxes and Charges",
-  "closedWithBackup": "Session closed. Backup saved.",
-  "closedBackupFailed": "Session closed, but the backup failed: {error}",
+  "closedWithBackup": "Register closed. Backup saved.",
+  "closedBackupFailed": "Register closed, but the backup failed: {error}",
   "@closedBackupFailed": {
     "placeholders": {
       "error": {
@@ -983,11 +976,11 @@
       }
     }
   },
-  "lineNeedsEntries": "Serial / batch entries are picked at Submit.",
-  "refusedNoOpenSession": "Open a POS session (POS Opening Entry) first.",
-  "refusedAnotherSessionOpen": "A POS session is already open. Close it before opening another.",
+  "lineNeedsEntries": "Serial numbers and batches are picked when you post.",
+  "refusedNoOpenSession": "Open the register first.",
+  "refusedAnotherSessionOpen": "The register is already open. Close it before opening it again.",
   "refusedEmptyCart": "Add at least one item to the cart.",
-  "refusedItemUnavailable": "Item is unavailable: {needed} of {item} needed in {warehouse}; available: {available}.",
+  "refusedItemUnavailable": "Item is unavailable: {needed} of {item} needed in Location {warehouse}; available: {available}.",
   "@refusedItemUnavailable": {
     "placeholders": {
       "item": {
@@ -1016,11 +1009,11 @@
     }
   },
   "refusedNonCashOverpaid": "Change is given in cash only: card or bank payments cannot be more than the amount due, and once they cover it, clear the cash amount.",
-  "refusedNotLatestClosing": "Only the latest POS Closing Entry can be cancelled, and only while no newer session exists.",
+  "refusedNotLatestClosing": "Only the latest register closing can be voided, and only while the register has not been opened since.",
   "lineNotSalesItem": "Item is not a sales item.",
   "lineDiscountAboveMax": "Discount is above the item's Max Discount (%).",
   "lineRateNegative": "Rate cannot be negative.",
-  "lineBelowValuationRate": "Selling rate is below the item's valuation rate.",
+  "lineBelowValuationRate": "Selling rate is below the item's unit cost.",
   "periodToday": "Today",
   "periodYesterday": "Yesterday",
   "periodThisWeek": "This Week",
@@ -1033,20 +1026,20 @@
   "grossProfit": "Gross Profit",
   "grossProfitPercent": "Gross Profit %",
   "taxes": "Taxes",
-  "returns": "Returns",
+  "returns": "Refunds",
   "stockValue": "Stock Value",
   "totalMonthlySales": "Total Monthly Sales",
   "achievement": "Achievement",
-  "setSalesTarget": "Set a monthly sales target",
+  "setSalesTarget": "Set a Monthly Sales Target",
   "salesTrend": "Sales Trend",
-  "salesByItemGroup": "Sales by Item Group",
+  "salesByItemGroup": "Sales by Category",
   "topItems": "Top Items",
-  "paymentModes": "Payment Modes",
+  "paymentModes": "Payment Methods",
   "other": "Other",
-  "noSalesInPeriod": "No sales in this period",
+  "noSalesInPeriod": "No sales in this period.",
   "firstSaleHint": "Complete your first sale to see your dashboard",
   "reportSalesAnalytics": "Sales Analytics",
-  "reportItemWiseSales": "Item-wise Sales",
+  "reportItemWiseSales": "Sales by Item",
   "treeType": "Tree Type",
   "rangeLabel": "Range",
   "rangeDaily": "Daily",
@@ -1071,14 +1064,14 @@
   "buyingAmount": "Buying Amount",
   "averageSellingRate": "Average Selling Rate",
   "check": "Check",
-  "costMissing": "No buying or valuation rate",
+  "costMissing": "No buying rate or unit cost.",
   "netAmount": "Net Amount",
   "notSet": "Not Set",
   "valueOrQty": "Value or Qty",
   "dashboardLoadError": "The sales figures could not be read.",
-  "refusedReturnOriginal": "Only a submitted sale can be returned, and a return cannot be returned again.",
+  "refusedReturnOriginal": "Only a posted sale can be refunded, and a refund cannot be refunded again.",
   "refusedNothingToReturn": "Nothing is coming back. Set the quantity of at least one line.",
-  "refusedReturnTooMuch": "Row {row}: at most {left} can still be returned.",
+  "refusedReturnTooMuch": "Row {row}: at most {left} can still be refunded.",
   "@refusedReturnTooMuch": {
     "placeholders": {
       "row": {
@@ -1089,7 +1082,7 @@
       }
     }
   },
-  "refusedReturnRate": "Row {row}: a return keeps the original rate. To credit part of the price, turn Update Stock off and lower the rate.",
+  "refusedReturnRate": "Row {row}: a refund keeps the original rate. To credit part of the price, turn Update Stock off and lower the rate.",
   "@refusedReturnRate": {
     "placeholders": {
       "row": {
@@ -1097,7 +1090,7 @@
       }
     }
   },
-  "refusedReturnEntries": "Row {row}: choose one serial number or batch quantity per unit, from those sold on this line and not yet returned.",
+  "refusedReturnEntries": "Row {row}: choose one serial number or batch quantity per unit, from those sold on this line and not yet refunded.",
   "@refusedReturnEntries": {
     "placeholders": {
       "row": {
@@ -1124,10 +1117,10 @@
       }
     }
   },
-  "refusedCancelSessionClosed": "Its POS session is closed, so the drawer has been counted. Make a return instead.",
-  "refusedCancelHasReturns": "A return has been made against this sale. Cancel the return first, or make another return.",
+  "refusedCancelSessionClosed": "The register has closed since this sale, so the drawer has been counted. Make a refund instead.",
+  "refusedCancelHasReturns": "A refund has been made against this sale. Void the refund first, or make another refund.",
   "invoicesEmpty": "Sales you complete at the Cash Register appear here.",
-  "dateRange": "Date range",
+  "dateRange": "Date Range",
   "noInvoiceNamed": "No invoice is named {name}.",
   "@noInvoiceNamed": {
     "placeholders": {
@@ -1136,50 +1129,50 @@
       }
     }
   },
-  "returnAgainst": "Return Against",
-  "returnCreditNote": "Return / Credit Note",
+  "returnAgainst": "Refund Against",
+  "returnCreditNote": "Refund",
   "print": "Print",
   "printReceipt": "Print Receipt",
   "share": "Share",
   "payments": "Payments",
   "priceOnlyCredit": "Price-only credit: no goods came back.",
-  "cancelInvoiceBody": "Its stock movements are reversed and its payments leave the session's expected amounts. The invoice keeps its name, marked Cancelled.",
+  "cancelInvoiceBody": "Its stock movements are reversed and its payments leave the register's expected amounts. The invoice keeps its number, marked Voided.",
   "included": "included",
   "salesInvoice": "Sales Invoice",
-  "creditNote": "Credit Note",
+  "creditNote": "Refund",
   "draftMark": "DRAFT",
-  "cancelledMark": "CANCELLED",
+  "cancelledMark": "VOIDED",
   "invoiceNo": "Invoice No.",
   "serialNumberColumn": "Sr",
   "discountLabel": "Discount",
   "formatStandard": "Standard",
-  "formatPosReceipt": "POS Receipt",
-  "receiptPrinter": "Receipt printer",
+  "formatPosReceipt": "Receipt",
+  "receiptPrinter": "Receipt Printer",
   "printerUnreachable": "The receipt printer could not be reached. The sale is saved; print the PDF instead.",
   "receiptSent": "Sent to the receipt printer.",
   "printDraftNotAllowed": "Drafts cannot be printed. Turn on Allow Print for Draft in Print Settings.",
-  "printCancelledNotAllowed": "Cancelled invoices cannot be printed. Turn on Allow Print for Cancelled in Print Settings.",
+  "printCancelledNotAllowed": "Voided invoices cannot be printed. Turn on Allow Print for Voided in Print Settings.",
   "pdfPageSize": "PDF Page Size",
   "repeatHeaderFooter": "Repeat Header and Footer in PDF",
-  "withLetterhead": "Print With Letterhead",
+  "withLetterhead": "Print with Letterhead",
   "compactItemPrint": "Compact Item Print",
   "allowPrintForDraft": "Allow Print for Draft",
-  "addDraftHeading": "Always add \"Draft\" Heading for printing draft documents",
-  "allowPrintForCancelled": "Allow Print for Cancelled",
+  "addDraftHeading": "Always Add \"Draft\" Heading to Printed Drafts",
+  "allowPrintForCancelled": "Allow Print for Voided",
   "printTaxesWithZeroAmount": "Print Taxes with Zero Amount",
   "enableRawPrinting": "Enable Raw Printing",
-  "paperWidth": "Paper width",
-  "charsPerLine": "Characters per line",
-  "cutPaper": "Cut paper after printing",
-  "openCashDrawer": "Open cash drawer after printing",
+  "paperWidth": "Paper Width",
+  "charsPerLine": "Characters per Line",
+  "cutPaper": "Cut Paper After Printing",
+  "openCashDrawer": "Open Cash Drawer After Printing",
   "bluetoothNoPermission": "Rx Merchant may not use Bluetooth. Allow Nearby devices for the app to list the receipt printer.",
   "bluetoothOff": "Bluetooth is off. Turn it on to use the receipt printer.",
   "noPairedPrinters": "No Bluetooth printer is paired. Pair the printer in Android's Bluetooth settings first.",
-  "bluetoothSettings": "Bluetooth settings",
-  "appPermissions": "App permissions",
+  "bluetoothSettings": "Bluetooth Settings",
+  "appPermissions": "App Permissions",
   "refresh": "Refresh",
-  "testPrint": "Test print",
-  "sampleItem": "Sample item",
+  "testPrint": "Test Print",
+  "sampleItem": "Sample Item",
   "logo": "Logo",
   "headerText": "Header",
   "headerTextHelp": "Lines under the logo: store name, address, phone, tax ID",
@@ -1188,10 +1181,10 @@
   "updateStock": "Update Stock",
   "updateStockOn": "The goods come back into stock.",
   "updateStockOff": "Nothing moves in stock: a price-only credit.",
-  "receivingWarehouse": "Receiving warehouse",
+  "receivingWarehouse": "Receiving Location",
   "refundAmount": "Refund",
-  "refundPaidIn": "Refund paid in",
-  "returnable": "Still returnable: {qty}",
+  "refundPaidIn": "Refund Paid In",
+  "returnable": "Still refundable: {qty}",
   "@returnable": {
     "placeholders": {
       "qty": {
@@ -1207,8 +1200,8 @@
       }
     }
   },
-  "submitReturnTitle": "Submit this return?",
-  "submitReturnBody": "Refund {amount} now. The return is numbered and cannot be edited; it can be cancelled while this session is open.",
+  "submitReturnTitle": "Post this refund?",
+  "submitReturnBody": "Refund {amount} now. The refund is numbered and cannot be edited; it can be voided while the register is open.",
   "@submitReturnBody": {
     "placeholders": {
       "amount": {
@@ -1216,7 +1209,7 @@
       }
     }
   },
-  "allReturned": "Everything on this sale has been returned.",
+  "allReturned": "Everything on this sale has been refunded.",
   "sectionAccessibility": "Accessibility",
   "increaseContrast": "Increase Contrast",
   "increaseContrastHelp": "Makes text, borders and colors stand out more.",
@@ -1244,5 +1237,31 @@
         "type": "String"
       }
     }
-  }
+  },
+  "details": "Details",
+  "emptyThing": "No {thing} has been added yet.",
+  "@emptyThing": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "importOldHeaders": "This file uses the old column names. Download the new template.",
+  "chargeActual": "Fixed Amount",
+  "chargeOnNetTotal": "On Subtotal",
+  "chargeOnPreviousRowAmount": "On Previous Row Amount",
+  "chargeOnPreviousRowTotal": "On Previous Row Total",
+  "chargeOnItemQuantity": "On Item Quantity",
+  "paymentTypeCash": "Cash",
+  "paymentTypeBank": "Bank",
+  "paymentTypeGeneral": "General",
+  "paymentTypePhone": "Phone",
+  "costingFifo": "FIFO (Oldest First)",
+  "costingMovingAverage": "Moving Average",
+  "pickFifo": "Oldest First",
+  "pickLifo": "Newest First",
+  "pickExpiry": "Earliest Expiry",
+  "roundingBankers": "Round Half to Even",
+  "roundingCommercial": "Round Half Up"
 }

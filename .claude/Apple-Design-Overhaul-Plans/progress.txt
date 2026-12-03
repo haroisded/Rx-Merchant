@@ -86,3 +86,42 @@ Graphify is refreshed.
 
 ( note ):
 already commited
+
+
+## 03-s3-plain-words-and-capitalization.md
+Session S3 (plain words and capitalization) is built. Nothing is committed; it's in the working tree for you.
+
+Checks (all run after the last code change):
+- flutter test: 349 of 349 pass (was 345).
+- flutter analyze, dart fix, dart format: clean.
+- flutter build apk --release: builds, 90.8 MB.
+- Phone and tablet emulators, run the CLAUDE.txt way: no Flutter errors in either log.
+
+What changed:
+- Glossary words on screens, receipts and CSV: Location, Category, Unit Cost, Stock Movement, Stock Count, Payment Method, Tax Profile, Register Settings, Refund, Post, Void, Subtotal, Total, Change Due, and the rest. 219 messages rewritten; keys unchanged.
+- Labels are Title Case, messages sentence case.
+- Stored data is unchanged. Statuses, stock purposes, payment types, costing methods, tax row types and the like are shown through label maps; P-11's stored-value half is closed.
+- CSV templates and uploads use the new column names; a file with old ERPNext names is refused: "This file uses the old column names. Download the new template."
+- Unexpected errors give a plain cause and a next step; the raw text is under "Details".
+- Empty lists: "No {Thing} has been added yet." with "Add {Thing}".
+- The Void sheet now reads "Void ACC-SINV-…" (S2's open item).
+- Both reviews (Ponytail, then Flutter standards and spec) ran; I fixed what they found.
+
+Decisions I made for you:
+- Refund / Refunded for the return statuses; "Fixed Amount" and "On Subtotal" for tax row types; "FIFO (Oldest First)"; "Round Half to Even / Up".
+- Words for terms the glossary didn't list (Payments by Method, Document Type, Sales by Item, …); all listed in the report.
+
+Not done or still open:
+- P-23 (new): seeded names ("All Item Groups", "Stores") and stored values inside exported report cells still use ERPNext words.
+- TalkBack not switched on; no real device.
+- Plan 00 §7 still describes the old theme and words (S4, Q8).
+
+Files are in .claude/:
+- commits/2026-12-03_16-54-56.txt — session report (with every message before and after)
+- erpnext-planner/system-documentation.md — now issue 22
+- Apple-Design-Overhaul-Plans/progress.txt — S3 done, S4 next
+
+Graphify is refreshed.
+
+( note ):
+already commited

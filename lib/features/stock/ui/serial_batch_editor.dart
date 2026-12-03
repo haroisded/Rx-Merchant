@@ -10,7 +10,7 @@ import '../logic/stock_documents.dart';
 import 'scan.dart';
 
 const _perPage = 10;
-const _csvHeader = ['Serial No', 'Batch No', 'Qty'];
+const _csvHeader = ['Serial Number', 'Batch', 'Qty'];
 
 /// The Serial / Batch Entries of one line (STK-R27, "Use Inline Serial /
 /// Batch Editor"): add, edit and delete; Auto Fetch; Scan; Create Serial Nos
@@ -122,8 +122,8 @@ class _SerialBatchEditorState extends State<SerialBatchEditor> {
   }
 
   Future<void> _upload() async {
-    final picked = await pickCsv();
-    if (picked == null) return;
+    final picked = await pickCsv(context);
+    if (picked == null || !mounted) return;
     final (_, rows) = picked;
     if (rows.isEmpty) return;
     final header = rows.first;
@@ -136,11 +136,11 @@ class _SerialBatchEditorState extends State<SerialBatchEditor> {
       ..clear()
       ..addAll([
         for (final r in rows.skip(1))
-          if (cell(r, 'Serial No') != null || cell(r, 'Batch No') != null)
+          if (cell(r, 'Serial Number') != null || cell(r, 'Batch') != null)
             SbEntry(
-              serialNo: cell(r, 'Serial No'),
-              batchNo: cell(r, 'Batch No'),
-              qty: cell(r, 'Serial No') != null
+              serialNo: cell(r, 'Serial Number'),
+              batchNo: cell(r, 'Batch'),
+              qty: cell(r, 'Serial Number') != null
                   ? 1
                   : double.tryParse(cell(r, 'Qty') ?? '') ?? 1,
             ),

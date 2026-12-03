@@ -73,7 +73,7 @@ void main() {
   testWidgets('POS-R1 the register asks for a session, then sells on a '
       'phone: scan, checkout, complete', (tester) async {
     final db = await pumpPos(tester);
-    expect(find.text('POS Opening Entry'), findsOneWidget);
+    expect(find.text('Open Register'), findsOneWidget);
     await tester.tap(find.text('Open'));
     await settle(tester);
 
@@ -82,7 +82,7 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await settle(tester);
     expect(find.text('Total Quantity: 1.000'), findsOneWidget);
-    expect(find.text('Grand Total: ₱\u00a025.00'), findsOneWidget);
+    expect(find.text('Total: ₱\u00a025.00'), findsOneWidget);
 
     await tester.tap(find.text('Total Quantity: 1.000'));
     await settle(tester);
