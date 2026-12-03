@@ -104,6 +104,19 @@ void main() {
     expect((sold!.status, sold.grandTotal), ('Paid', 25));
   });
 
+  // Hard Audit finding 3: out of stock was the error colour only.
+  testWidgets('stock is in words: "in Stock" and "Out of Stock"', (
+    tester,
+  ) async {
+    final db = await pumpPos(tester);
+    await tester.runAsync(() => newItem(db, 'TEA'));
+    await tester.tap(find.text('Open'));
+    await settle(tester);
+
+    expect(find.text('20.000 in Stock'), findsOneWidget);
+    expect(find.text('Out of Stock'), findsOneWidget);
+  });
+
   testWidgets('a small phone at text size 1.3: Complete Order, the number pad '
       'sheet and the receipt buttons need no scrolling', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
@@ -222,7 +235,9 @@ void main() {
     await pumpPos(tester, width: 700, height: 900);
     await tester.tap(find.text('Open'));
     await settle(tester);
-    await tester.tap(find.text('SOAP'));
+    // The pane beside the cart is too narrow for two cells: the list, whose
+    // row shows SOAP as name and code.
+    await tester.tap(find.text('SOAP').first);
     await settle(tester);
     final cartLine = find.text('1.000 × ₱\u00a025.00');
     final cartLeft = tester.getTopLeft(cartLine).dx;

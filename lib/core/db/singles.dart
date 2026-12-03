@@ -94,6 +94,10 @@ class SystemSettings {
   String get roundingMethod => v['rounding_method'] ?? "Banker's Rounding";
   int get numberOfBackups => _int(v, 'number_of_backups', 3);
 
+  /// The high-contrast themes, whatever the device says (Android never sets
+  /// Flutter's high-contrast flag).
+  bool get increaseContrast => _flag(v, 'increase_contrast', false);
+
   /// Set by the first-run wizard (SET-R1).
   bool get setupComplete => _flag(v, 'setup_complete', false);
 }

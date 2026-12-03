@@ -25,6 +25,7 @@ class SingleField {
     this.optionLabel,
     this.mandatory = false,
     this.lockReason,
+    this.help,
   });
 
   final String key;
@@ -37,6 +38,9 @@ class SingleField {
 
   /// Non-null makes the field read-only, with this reason under it.
   final String? lockReason;
+
+  /// One sentence under a check's title.
+  final String? help;
 }
 
 /// A one-record settings page kept in `singles` (00-overview 6.5): sections
@@ -147,6 +151,7 @@ class _SinglesFormState extends ConsumerState<SinglesForm> {
       ),
       FieldKind.check => SwitchListTile(
         title: Text(f.label),
+        subtitle: f.help == null ? null : Text(f.help!),
         value: value == '1',
         onChanged: locked ? null : (on) => set(on ? '1' : '0'),
       ),
@@ -442,6 +447,18 @@ class SystemSettingsPage extends ConsumerWidget {
                   l.numberOfBackups,
                   kind: FieldKind.wholeNumber,
                   read: (v) => '${SystemSettings(v).numberOfBackups}',
+                ),
+              ],
+            ),
+            (
+              l.sectionAccessibility,
+              [
+                SingleField(
+                  'increase_contrast',
+                  l.increaseContrast,
+                  kind: FieldKind.check,
+                  help: l.increaseContrastHelp,
+                  read: (v) => _flag(SystemSettings(v).increaseContrast),
                 ),
               ],
             ),

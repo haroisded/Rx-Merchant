@@ -1,0 +1,48 @@
+# Apple Design Overhaul — progress
+
+## S-1
+I built session S1 of the Apple Design overhaul (accessibility and tokens), as you chose, and left P-21 #2 alone. Nothing is committed; it's all in the working tree for you.
+
+Checks (all run after the last code change):
+- flutter test: 338 of 338 pass (was 328).
+- flutter analyze, dart fix, dart format: clean.
+- flutter build apk --release: builds, 90.8 MB.
+- Phone and tablet emulators, run the CLAUDE.txt way: no Flutter errors in either log.
+
+What changed:
+- Colours: the teal seed is replaced by four themes: light, dark, and a high-contrast version of each. Every pair of text and background colours passes 4.5:1 in a new test. Bars are solid with no selection pill; cards are flat with a thin border.
+- Increase Contrast: a new switch in Setup › System Settings › Accessibility. On the phone it took effect on Save with no restart, in light and dark.
+- Blue means only actions now. Status colours moved to green, orange or red: the Paid chip is green, Draft is orange, the backup warning is orange, and the Dashboard's "up" and the Stock list's dot are green.
+- Dashboard: the change against the previous period reads "+12.5%" / "−3.0%", and TalkBack says "Up 12.5% from the previous period".
+- Register: items say "Out of Stock" (in red) or "{qty} in Stock".
+- Text: anything a person must read is now at least 14sp.
+- At large text (1.5× and up): the totals put the label above the amount, the Dashboard uses fewer card columns, and phones show the Register as a list.
+- Tablet: the navigation rail shows labels at every width.
+- Both reviews (Ponytail, then Flutter standards and spec) ran, and I fixed what they found. The report lists each fix and what was left with the reason.
+
+Decisions I made for you:
+- I picked the colour values S1 left open (error, success and warning for dark and both high-contrast themes, two chart colours, five tints). All are covered by the contrast test.
+- The Register grid now fits as many cards as the pane beside the cart holds, and switches to the list when fewer than two fit. This differs from plan 03 §5 ("2 to 3 on Medium, 4 or more on Expanded"): with 14sp stock text, the narrow cards beside the cart overflowed in a test.
+- Dialogs use the same slightly grey background as sheets; the plan said plain white.
+
+Not done or still open:
+- P-22 (new):
+  - Charts still draw in the blue accent.
+  - In Sales Analytics, the 4th and 5th lines are pale and hard to see on white.
+  - S4 reworks the charts.
+- Plan 00 §7 (both copies) still describes the old teal theme; decision Q8 updates it in S4.
+- I didn't see the Dashboard's change line on a device, because it needs a sale in an earlier period; a widget test covers it.
+- I didn't switch TalkBack itself on. I read the same accessibility labels through uiautomator.
+- I checked Increase Contrast on the phone only, and no real device was used.
+
+The session report has a brief for the AI testers.
+
+Files are in .claude/:
+- commits/2026-12-03_13-59-49.txt — session report
+- erpnext-planner/system-documentation.md — now issue 20
+- Apple-Design-Overhaul-Plans/progress.txt — S1 done, S2 next
+
+Graphify is refreshed.
+
+## note
+already commited

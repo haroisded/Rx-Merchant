@@ -1,17 +1,38 @@
 {
-  "version": 2,
   "skills": {
+    "apple-design": {
+      "commit": "ab027f02f51572fcf494cbc182dd26b888a1d2bd",
+      "computedHash": "062014578059df4f38873a2469e4ce5a29e4f5625745ff2ee191a9a5d3276efa",
+      "skillPath": "SKILL.md",
+      "source": "dickwu/apple-design-skill",
+      "sourceType": "github"
+    },
     "flutter-drift": {
-      "source": "MADTeacher/mad-agents-skills",
-      "sourceType": "github",
+      "computedHash": "9265c1026182ed4e12ae29bda808d3f5af077af61b9b436945959759363496ee",
       "skillPath": "flutter-drift/SKILL.md",
-      "computedHash": "9265c1026182ed4e12ae29bda808d3f5af077af61b9b436945959759363496ee"
+      "source": "MADTeacher/mad-agents-skills",
+      "sourceType": "github"
+    },
+    "grill-me": {
+      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9",
+      "skillPath": "skills/productivity/grill-me/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "grilling": {
+      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "computedHash": "485451958784497cd4c4dbea13cb5bbb579da58fac0d0e45f3bcb310fab68ac7",
+      "skillPath": "skills/productivity/grilling/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "material-theming": {
-      "source": "VeryGoodOpenSource/vgv-ai-flutter-plugin",
-      "sourceType": "github",
+      "computedHash": "8d8ff4b7dc1c8d6ccb33276ad0e7e8dab8d2e2824a2a4c7d23357eaf852781ea",
       "skillPath": "skills/material-theming/SKILL.md",
-      "computedHash": "8d8ff4b7dc1c8d6ccb33276ad0e7e8dab8d2e2824a2a4c7d23357eaf852781ea"
+      "source": "VeryGoodOpenSource/vgv-ai-flutter-plugin",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

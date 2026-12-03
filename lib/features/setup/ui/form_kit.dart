@@ -561,9 +561,7 @@ class LockNote extends StatelessWidget {
           color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
         const SizedBox(width: AppSpacing.xs),
-        Expanded(
-          child: Text(reason, style: Theme.of(context).textTheme.bodySmall),
-        ),
+        Expanded(child: Text(reason)),
       ],
     ),
   );

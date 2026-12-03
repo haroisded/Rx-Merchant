@@ -119,6 +119,13 @@ class _ItemSelectorState extends ConsumerState<ItemSelector> {
     final pos = ref.watch(posSettingsProvider);
     final groups = ref.watch(itemGroupsProvider).value ?? [];
     final shown = _shown(ref.watch(registerItemsProvider).value ?? []);
+    final size = WindowSize.of(context);
+    final large = largeText(context);
+    final tiles = ListView(
+      children: [
+        for (final i in shown) _ItemTile(item: i, onTap: () => _add(i)),
+      ],
+    );
     return Column(
       children: [
         Padding(
@@ -170,36 +177,33 @@ class _ItemSelectorState extends ConsumerState<ItemSelector> {
                   ),
                 )
               : pos.hideImages
-              ? ListView(
-                  children: [
-                    for (final i in shown)
-                      _ItemTile(item: i, onTap: () => _add(i)),
-                  ],
-                )
+              ? tiles
               : LayoutBuilder(
-                  builder: (context, box) => GridView.count(
-                    padding: const EdgeInsets.all(AppSpacing.sm),
-                    // Section 5: 2 columns on a phone, 2 to 3 on Medium, 4 or
-                    // more on Expanded.
-                    crossAxisCount: switch (WindowSize.of(context)) {
-                      WindowSize.compact => 2,
-                      WindowSize.medium => (box.maxWidth / 170).floor().clamp(
-                        2,
-                        3,
-                      ),
-                      WindowSize.expanded => math.max(
-                        4,
-                        (box.maxWidth / 170).floor(),
-                      ),
-                    },
-                    childAspectRatio: 0.8,
-                    mainAxisSpacing: AppSpacing.sm,
-                    crossAxisSpacing: AppSpacing.sm,
-                    children: [
-                      for (final i in shown)
-                        _ItemCard(item: i, onTap: () => _add(i)),
-                    ],
-                  ),
+                  builder: (context, box) {
+                    // Section 5 asked 2 columns on a phone, 2 to 3 on Medium,
+                    // 4 or more on Expanded. With 14sp stock text a cell needs
+                    // 170dp (255dp at large text), so the pane decides; when
+                    // fewer than two fit, the list. A phone at large text
+                    // always gets the list.
+                    final fit = (box.maxWidth / (large ? 255 : 170)).floor();
+                    final columns = switch (size) {
+                      WindowSize.compact => large ? 1 : 2,
+                      WindowSize.medium => math.min(fit, 3),
+                      WindowSize.expanded => fit,
+                    };
+                    if (columns < 2) return tiles;
+                    return GridView.count(
+                      padding: const EdgeInsets.all(AppSpacing.sm),
+                      crossAxisCount: columns,
+                      childAspectRatio: 0.8,
+                      mainAxisSpacing: AppSpacing.sm,
+                      crossAxisSpacing: AppSpacing.sm,
+                      children: [
+                        for (final i in shown)
+                          _ItemCard(item: i, onTap: () => _add(i)),
+                      ],
+                    );
+                  },
                 ),
         ),
       ],
@@ -267,13 +271,7 @@ class _ItemCard extends ConsumerWidget {
                     style: text.titleSmall,
                   ),
                   Text(formats.money(item.price ?? 0), style: text.bodyMedium),
-                  if (item.stockItem)
-                    Text(
-                      formats.number(item.qty),
-                      style: text.bodySmall?.copyWith(
-                        color: item.qty <= 0 ? scheme.error : null,
-                      ),
-                    ),
+                  if (item.stockItem) _StockText(item),
                 ],
               ),
             ),
@@ -294,23 +292,36 @@ class _ItemTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final formats = ref.watch(formatsProvider);
-    final scheme = Theme.of(context).colorScheme;
+    // The stock line sits under the code: in the trailing column it would
+    // take the whole row at large text.
     return ListTile(
       title: Text(item.name),
-      subtitle: Text(item.code),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(formats.money(item.price ?? 0)),
-          if (item.stockItem)
-            Text(
-              formats.number(item.qty),
-              style: TextStyle(color: item.qty <= 0 ? scheme.error : null),
-            ),
-        ],
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [Text(item.code), if (item.stockItem) _StockText(item)],
       ),
+      trailing: Text(formats.money(item.price ?? 0)),
       onTap: onTap,
+    );
+  }
+}
+
+/// "Out of Stock" or "{qty} in Stock" at body size: words, with the error
+/// colour as a second cue (color.md, "Inclusive color").
+class _StockText extends ConsumerWidget {
+  const _StockText(this.item);
+
+  final RegisterItem item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final out = item.qty <= 0;
+    return Text(
+      out
+          ? l.outOfStock
+          : l.inStock(ref.watch(formatsProvider).number(item.qty)),
+      style: TextStyle(color: out ? Theme.of(context).colorScheme.error : null),
     );
   }
 }

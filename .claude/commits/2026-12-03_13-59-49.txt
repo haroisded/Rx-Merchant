@@ -1,0 +1,416 @@
+RX MERCHANT - SESSION REPORT
+============================
+
+Written:      2026-12-03 13:59 (+08:00)
+Branch:       main
+Based on:     bd6710d "RX MERCHANT - SESSION REPORT" (issue 19, bug report 12)
+Committed:    nothing. Every change below is in the working tree, for you to commit.
+Covers:       the request in .claude/current-user-prompt.txt: "read and do"
+              .claude/Apple-Design-Overhaul-Plans/00-overview-and-decisions.md.
+              You chose to build session S1 only (01-s1-accessibility-and-
+              tokens.md) and to leave P-21 #2 open. Then the wrap-up the
+              CLAUDE file and plan 00 section 7 ask for (Flutter and Ponytail
+              reviews, Ponytail fixes, this report, the system documentation,
+              progress.txt, Graphify).
+
+
+1. SUGGESTED COMMIT MESSAGE
+---------------------------
+
+Apple Design Overhaul S1: colour tokens, Increase Contrast, 14sp floor
+
+- AppTheme: four themes (light, dark, high-contrast light and dark) from
+  explicit tokens; every ColorScheme role set, no surface tint; solid
+  bars without a selection pill; flat cards with a hairline edge
+- StatusColors theme extension (success, warning); blue now means only
+  actions, selection and links (status chips, Dashboard up, backup
+  warning, Stock list dot moved to green or orange)
+- System Settings > Accessibility > Increase Contrast (increase_contrast)
+- Dashboard change "+12.5%" / "−3.0%", read as "Up 12.5% from the
+  previous period"; Register items "Out of Stock" / "{qty} in Stock"
+- 14sp floor for meaningful text; largeText(): totals stack, fewer
+  Dashboard columns, Register list; rail labels at every tablet width
+- System documentation issue 20; progress.txt; graphify refreshed
+- Tests: 328 -> 338
+
+
+2. RESULT IN SHORT
+------------------
+
+S1 is built. Hard Audit findings 1, 2, 3 and 5 are closed, finding 4 is
+closed in part (the 14sp floor) and finding 8 for colour. Two reviews ran
+and their findings were fixed.
+
+  dart format (check)           136 files, 0 changed
+  flutter analyze               No issues found
+  dart fix --dry-run            Nothing to fix
+  flutter test --timeout 60s    338 of 338 pass (was 328)
+  flutter build apk --release   builds, 90.8 MB
+  Phone emulator                themes, Increase Contrast (light, dark),
+                                stock words, text 2.0; no Flutter errors
+  Tablet emulator               rail labels landscape and portrait, grid,
+                                text 2.0; no Flutter errors
+
+Not done, stated plainly:
+  - No real device was used.
+  - TalkBack itself was not switched on. Its tree was read through
+    uiautomator, which shows the same labels.
+  - The Dashboard's change line was not seen on a device. It needs a sale
+    in an earlier period, which cannot be made from the app's screens. A
+    widget test covers the text and the TalkBack label.
+  - Increase Contrast was checked on the phone only.
+  - Plan 00 section 7 (both copies) still describes the old teal Material
+    theme. Decision Q8 updates it, and 00's slicing puts documents in S4.
+
+
+3. WHAT WAS DONE
+----------------
+
+3.1 Your decisions this session
+  - Build S1 only (00 section 5 slices the overhaul into four sessions).
+  - P-21 #2 (faint greyed fields) stays open.
+
+3.2 S1-1 Tokens and themes (lib/app.dart)
+  - _Tokens per appearance. AppTheme.light, dark, hcLight and hcDark are
+    static final and built by one _from(). The tokens are the only colour
+    values. The comment about the teal seed is gone.
+  - Values from 00 section 4. Those S1 had to choose are below. Every one
+    is checked by test/app_theme_test.dart.
+                 light     dark      HC light  HC dark
+      error      C62828    FF6B6B    8E1B1B    FFA3A3
+      success    1B7A4B    4CD08A    0E5A35    8BE3B4
+      warning    9A5B00    FFB340    6B3F00    FFD08A
+      chart 2    5856D6    8E8CFF    3634A3    B8B7FF
+      chart 3    8944AB    D18CF0    5E2A78    E6BDF7
+      tints (accent/error/success/warning/chart 3), label colour on top:
+        light and HC light  E3ECFB FDE7E7 E1F3E8 FDF0DC F1E6F7
+        dark and HC dark    1B2E4F 4A1C1C 173A27 3D2C0F 3A2547
+      Text on a fill: white in light, black in dark. White on the dark
+      accent #5E9CFF is 2.9:1, which fails.
+  - Role map. Surface is cell. surfaceDim and surfaceContainerHighest are
+    the grouped background. surfaceContainer and surfaceContainerHigh are
+    cell 2. onSurfaceVariant is label 2. outline is label 2, so field
+    borders keep 3:1. outlineVariant is the separator. primary is the
+    accent. primaryContainer and secondaryContainer are the accent tint
+    (selection). secondary and tertiary are chart hues with no status
+    meaning. inversePrimary is the other appearance's accent (the snack
+    bar action). surfaceTint is transparent.
+  - Widget themes set explicitly:
+      scaffold
+      navigation bar and rail: solid, no indicator, accent when selected,
+        label 2 otherwise
+      cards: elevation 0, separator border; each variant keeps its fill
+      bottom sheet and dialog: cell 2, no tint
+      switch: accent track, no thumb icon
+      list tile: D-98 kept
+      divider
+  - lib/core/widgets/status_colors.dart (new): StatusColors
+    ThemeExtension with success, warning and their tints.
+  - "One colour means one thing" (00 section 4) applied where blue meant
+    status:
+      status_chip.dart      Paid and Submitted on green, Draft on orange,
+                            Cancelled on red; text in the label colour
+      dashboard_screen.dart up is green
+      data_pages.dart       the backup warning is on the orange tint
+      item_pages.dart       the Stock list's stock dot is green (spec
+                            review)
+  - adaptive_shell.dart: a hairline Divider above the compact
+    NavigationBar.
+
+3.3 S1-2 Increase Contrast
+  - singles.dart: SystemSettings.increaseContrast ('increase_contrast',
+    default off).
+  - settings_pages.dart: SingleField.help, shown as the switch's
+    subtitle, and a new "Accessibility" section on System Settings.
+  - app.dart: App reads the setting with the language. theme and
+    darkTheme become the high-contrast pair. highContrastTheme and
+    highContrastDarkTheme are set too.
+
+3.4 S1-3 Dashboard change (finding 2)
+  - _NumberCard: "+12.5%" or "−3.0%" (U+2212), with the arrow; 0 shows
+    "0.0%" with no arrow. Semantics(label: changeUp/changeDown,
+    excludeSemantics: true); the card is a button, so TalkBack reads it
+    inside the card's label. bodyMedium. Green when up, red when down.
+
+3.5 S1-4 Out of stock (finding 3)
+  - item_selector.dart _StockText: "Out of Stock" in the error colour at
+    qty <= 0, otherwise "{qty} in Stock". Shared by the card and the list
+    tile.
+  - The list tile's stock line moved from the trailing column into the
+    subtitle. At text 2.0 the trailing column took the whole row: Flutter
+    asserted "Trailing widget consumes the entire tile width".
+
+3.6 S1-5 The 14sp floor. Every hit of bodySmall|labelSmall|labelMedium|
+    fontSize in lib, judged:
+  Raised to body size (the explicit bodySmall was deleted; Material's
+  default text style is bodyMedium):
+    form_kit.dart            LockNote
+    naming_series_page.dart  Naming Series help; "Next name: ..."
+    tax_template_pages.dart  Item Tax Template help
+    item_pages.dart          Item tax help
+    item_selector.dart       the stock line (was bodySmall 12)
+    dashboard_screen.dart    the change line (was labelMedium 12)
+  Kept small (captions or print):
+    dashboard_charts.dart:135    chart axis labels (captions)
+    closing_page.dart:247, 269   "Difference" and the captions above
+                                 values; the values are 14sp
+    printing_pages.dart:486      receipt footer preview (mirrors print)
+    invoice_pdf.dart             PDF sizes (print, not screen)
+
+3.7 S1-6 Layout at large text
+  - window_size.dart: largeText(context) = textScalerOf(context)
+    .scale(14) >= 21, measured because Android scales text nonlinearly.
+  - pos_widgets.dart TotalRow: label above, value end-aligned below.
+  - Dashboard cards: Compact 2 -> 1 and Medium 4 -> 2 per row at large
+    text; Expanded stays 4.
+  - Register grid (item_selector.dart): the size class and largeText are
+    read once. Cells are 170dp, or 255dp at large text. Compact gets 2
+    columns, or the list at large text. Medium gets up to 3. Expanded
+    takes what fits. Both fall back to the list when fewer than two
+    cells fit.
+    This departs from plan 03 section 5 ("2 to 3 on Medium, 4 or more on
+    Expanded"): a 95dp cell beside the cart overflowed with the 14sp
+    stock line. Recorded as D-116.
+  - report_table.dart: checked, unchanged (it already measures its text).
+
+3.8 S1-7 Rail labels (finding 5)
+  - NavigationRailLabelType.all at every tablet width; scrollable kept.
+
+3.9 Messages (657, was 650)
+  sectionAccessibility "Accessibility", increaseContrast "Increase
+  Contrast", increaseContrastHelp "Makes text, borders and colors stand
+  out more.", outOfStock "Out of Stock", inStock "{qty} in Stock",
+  changeUp "Up {percent} from the previous period", changeDown "Down
+  {percent} from the previous period". Existing values untouched (S3).
+
+3.10 Tests (328 -> 338)
+  New   test/app_theme_test.dart (5): each of the four themes keeps every
+        listed pair at 4.5:1 or more and has no surface tint; plus the
+        formula against a known value (#636366 on white = 5.99)
+        app_test.dart (2): Increase Contrast off gives the light scheme,
+        on gives hcLight
+        dashboard_ui_test.dart (2): "+100.0%" and "Up 100.0% from the
+        previous period" (one sale posted yesterday); one card per row at
+        text 2.0
+        pos_ui_test.dart (1): "20.000 in Stock" and "Out of Stock"
+  Changed  rail tests expect labels at 600, 800 and 839dp; status chip
+        colours; the Medium item detail test taps the list row (the pane
+        beside the cart now shows the list)
+
+3.11 Documents
+  .claude/erpnext-planner/system-documentation.md  issue 20 (section 7)
+  .claude/Apple-Design-Overhaul-Plans/progress.txt  S1 done, S2 next
+  graphify-out/  "graphify update ." (counts in section 9)
+
+
+4. CODE REVIEW RESULTS
+----------------------
+
+4.1 Ponytail review (ponytail-review skill, on the diff)
+  One shrink, applied: _StockText's style parameter (both callers were
+  already at body size).
+
+4.2 Flutter review (analyze, dart fix, code-review skill: standards +
+    spec reviewers)
+  Standards. Taken:
+    - item selector: WindowSize.of read twice (plan 00 section 7.2: once
+      per screen). Now read once, with largeText.
+    - The switch theme repeated the selection ternary. One
+      bySelection(on, off) now serves the bars and the switch.
+    - The explicit bodyMedium styles were redundant: deleted.
+    - Hand-made white/black/transparent: now Colors.*.
+    - The test date string: toStorage().
+  Left, with the reason:
+    - Chart series still use the accent and pale tints. Logged as P-22,
+      for S4's dashboard work.
+    - Plan 00 section 7 and comments citing it describe the old theme.
+      R12 Q8 updates it later.
+    - StatusColors sits in core/widgets/, beside its first user,
+      status_chip.dart.
+    - The column numbers (170, 255) stay inline. D-116 names them.
+    - Names cell2/label2 follow 00 section 4's token names.
+  Spec. Taken:
+    - Expanded forced 4 columns of about 80dp beside the cart. Now both
+      wider classes follow the pane and fall back to the list.
+    - The Stock list's stock dot was the accent. Now success green.
+  Left:
+    - The snack bar and tint contrast checks go past the plan's list.
+      Kept: they cost nothing.
+
+
+5. VERIFICATION EVIDENCE
+------------------------
+
+All run on 2026-12-03, after the last code change.
+
+  $ dart format --output=none --set-exit-if-changed lib test
+  Formatted 136 files (0 changed)
+  $ flutter analyze
+  No issues found!
+  $ dart fix --dry-run
+  Nothing to fix!
+  $ flutter test --timeout 60s
+  00:43 +338: All tests passed!
+  $ flutter build apk --release
+  Built build\app\outputs\flutter-apk\app-release.apk (90.8MB)
+
+  Phone (Medium_Phone_API_36.1). CLAUDE.txt flow: -no-snapshot-load,
+  uninstall, flutter run --no-enable-impeller. United States,
+  "TestStore"; APPL (50 at 2.00, sells at 25.00); PEAR (no stock, 10.00).
+    - Wizard and forms: blue accent, outlined fields, no tab pill, a
+      hairline above the tab bar.
+    - Stock list: APPL's dot is green.
+    - Register: "50.000 in Stock"; "Out of Stock" in red. The
+      accessibility tree reads "Pear, $ 10.00, Out of Stock".
+    - One sale (ACC-SINV-2026-00001). The Paid chip is on its green tint.
+      Dashboard cards are 2 per row, flat with borders.
+    - System Settings > Accessibility > Increase Contrast on, Save.
+      "Saved"; the darker accent (#0B3F91) and separators apply at once,
+      with no restart. Dark appearance: the HC dark theme, "Out of Stock"
+      in #FFA3A3.
+    - Text size 2.0: the Register shows the list, the cart totals stack,
+      Dashboard cards are 1 per row, nothing is cut.
+    - logcat: no Flutter errors.
+  Tablet (Medium_Tablet), same flow, "TabStore", APPL:
+    - Landscape (expanded): rail with labels and no pill; grid of 4 cells
+      beside the cart and number pad.
+    - Portrait (medium): rail with labels; grid of 2. At text 2.0: the
+      list, stacked totals, a wider rail with whole labels.
+    - logcat: no Flutter errors.
+  Both emulators were reset (text 1.0, light, rotation auto) and shut
+  down.
+
+
+6. DECISIONS MADE ON YOUR BEHALF
+--------------------------------
+
+  1. The error, success and warning colours for dark and both
+     high-contrast sets, two chart hues and five tints (3.2). All are
+     tested.
+  2. surfaceContainerHighest is the grouped background. This is the
+     neutral chip, the item card placeholder and the switch's off track.
+  3. The rule "green, orange and red are for status only" was applied to
+     four places beyond the plan's list:
+       status chips  Draft orange, Paid green
+       backup        the warning banner is orange
+       Stock list    the stock dot is green
+  4. Dialogs use cell 2, like sheets. The plan said "surface".
+  5. The Register grid follows its pane and falls back to the list
+     (D-116). This departs from plan 03 section 5, which stays as
+     history (Q8).
+  6. Increase Contrast's help text: "Makes text, borders and colors stand
+     out more."
+  7. A change of exactly 0 shows "0.0%" with no arrow and no Up/Down
+     label.
+
+
+7. SYSTEM DOCUMENTATION
+-----------------------
+
+.claude/erpnext-planner/system-documentation.md is now issue 20, in the
+same ISO/IEC/IEEE 15289 structure. What changed:
+  - Section 0: status and change history.
+  - Section 2.1: new reference R12 (the overhaul plans) and this report.
+  - Section 4.1: C-5 rewritten; new C-12, the 17 pt accepted gap (Q3).
+  - Section 4.2: the navigation requirement.
+  - Section 5.3: folder map; 657 messages.
+  - Section 5.7: D-13 marked replaced; new D-113 (tokens and themes),
+    D-114 (Increase Contrast), D-115 (findings 2 and 3, the 14sp floor)
+    and D-116 (large text, grid, rail).
+  - Sections 6.1 and 6.8.
+  - Section 7.6: increase_contrast.
+  - Section 8.1: rail labels, status tints, theme, item cards, Dashboard.
+  - Section 9.5: bd6710d.
+  - Section 10: summary, tests (338), issue 20 device checks, review.
+  - Section 11: navigation, Increase Contrast, Compare.
+  - Section 12: new P-22.
+  - Section 13: summary.
+
+
+8. KNOWN PROBLEMS AND OPEN ITEMS
+--------------------------------
+
+  1. P-22 (new). Charts still draw series in the accent blue, and
+     Sales Analytics' 4th and 5th series use pale tints that are hard to
+     see on white. S4 reworks the charts.
+  2. P-21 is unchanged (your decision): greyed fields are faint, and
+     Gross Profit's "Check" column has no explanation.
+  3. Plan 00 section 7 (both copies) still describes the teal Material 3
+     theme. Q8 updates it, in S4 by 00's slicing.
+  4. P-19 and P-20 are still open. On the tablet at text 2.0 the rail
+     grows wider to hold whole labels, which narrows the panes.
+  5. No real device has been tested.
+  6. In pos_ui_test.dart, a failing widget test makes the next ones in
+     the file hang until their 60s timeout. This was already so before
+     this session, and it slows a failing run only.
+
+  Tester brief (mobile-agent-testers), to add to AGENT_BRIEF.md:
+    What changed:
+      - New colours: blue accent, neutral greys, flat cards; status
+        chips green (Paid), orange (Draft) and red (Cancelled).
+      - Setup > System Settings > Accessibility > Increase Contrast.
+      - Dashboard changes read "+x%" / "−x%".
+      - Register items read "Out of Stock" / "{qty} in Stock".
+      - The rail shows labels at every tablet width.
+      - At text 1.5 and up: totals stack, fewer Dashboard columns, and
+        the Register list on phones.
+    Flows to stress:
+      - Increase Contrast on and off, in light and dark.
+      - Text 2.0 on the Register (phone and tablet portrait) and the
+        Dashboard.
+      - TalkBack on the item cards and on a Dashboard card that has a
+        change. To get a change, sell on two different days, or compare
+        This Month with last month.
+    Known, do not report:
+      - The faint greyed fields (P-21).
+      - The chart colours (P-22).
+
+
+9. FILES
+--------
+
+Added
+  lib/core/widgets/status_colors.dart
+  test/app_theme_test.dart
+  .claude/commits/2026-12-03_13-59-49.txt      this report
+
+Modified - app
+  lib/app.dart
+  lib/core/db/singles.dart
+  lib/core/widgets/adaptive_shell.dart
+  lib/core/widgets/status_chip.dart
+  lib/core/widgets/window_size.dart
+  lib/features/dashboard/ui/dashboard_screen.dart
+  lib/features/pos/ui/item_selector.dart
+  lib/features/pos/ui/pos_widgets.dart
+  lib/features/setup/ui/data_pages.dart
+  lib/features/setup/ui/form_kit.dart
+  lib/features/setup/ui/naming_series_page.dart
+  lib/features/setup/ui/settings_pages.dart
+  lib/features/setup/ui/tax_template_pages.dart
+  lib/features/stock/ui/item_pages.dart
+  lib/l10n/app_en.arb
+  lib/l10n/app_localizations.dart              generated
+  lib/l10n/app_localizations_en.dart           generated
+
+Modified - tests
+  test/app_test.dart
+  test/core/widgets/status_chip_test.dart
+  test/features/dashboard/ui/dashboard_ui_test.dart
+  test/features/pos/ui/pos_ui_test.dart
+
+Modified - documents and tooling
+  .claude/erpnext-planner/system-documentation.md
+  .claude/Apple-Design-Overhaul-Plans/progress.txt
+  graphify-out/                                "graphify update .": 2,728
+                                               nodes, 4,450 edges, 134
+                                               communities (was 2,687 /
+                                               4,392 / 125); backup in
+                                               graphify-out/2026-12-03/
+
+Changed by you, not by me (untracked or modified before this session)
+  .claude/current-user-prompt.txt, skills-lock.json, the deleted
+  .claude/erpnext-planner/Plans/ files, .claude/erpnext-planner/
+  Foundation-Plans/, .claude/Apple-Design-Overhaul-Plans/ (the plans),
+  .agents/skills/apple-design/, .claude/skills/ (apple-design,
+  grill-me, grilling)

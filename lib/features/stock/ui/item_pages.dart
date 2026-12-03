@@ -13,6 +13,7 @@ import '../../../core/widgets/child_table.dart';
 import '../../../core/widgets/date_field.dart';
 import '../../../core/widgets/list_detail_pane.dart';
 import '../../../core/widgets/spacing.dart';
+import '../../../core/widgets/status_colors.dart';
 import '../../../core/widgets/window_size.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../setup/data/setup_queries.dart';
@@ -223,7 +224,7 @@ class _ItemListState extends ConsumerState<_ItemList> {
                                     Icons.circle,
                                     size: 10,
                                     color: r.qty > 0
-                                        ? scheme.primary
+                                        ? StatusColors.of(context).success
                                         : scheme.error,
                                   ),
                                 ),
@@ -1159,7 +1160,7 @@ class _ItemFormState extends ConsumerState<_ItemForm> with DiscardGuard {
     String title(int id) =>
         templates.where((t) => t.id == id).firstOrNull?.title ?? '';
     return [
-      Text(l.itemTaxHelp, style: Theme.of(context).textTheme.bodySmall),
+      Text(l.itemTaxHelp),
       const SizedBox(height: AppSpacing.sm),
       ChildTable<_Tax>(
         rows: _taxes,

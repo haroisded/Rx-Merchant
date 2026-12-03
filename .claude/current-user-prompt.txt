@@ -30,6 +30,4 @@
 
 
 # user-prompt
-- fix only "B:\Development-Projects\rx_merchant\.claude\reports\bugs\12-bug-report.txt", 
-  
-before you start fixing them - confirm first if they really are bugs or not
+- read and do "B:\Development-Projects\rx_merchant\.claude\Apple-Design-Overhaul-Plans\00-overview-and-decisions.md"

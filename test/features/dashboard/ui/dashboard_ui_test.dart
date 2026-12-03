@@ -7,6 +7,7 @@ import 'package:rx_merchant/app.dart';
 import 'package:rx_merchant/core/db/app_database.dart';
 import 'package:rx_merchant/core/db/providers.dart';
 import 'package:rx_merchant/core/db/singles.dart';
+import 'package:rx_merchant/core/numbers/format.dart' show toStorage;
 import 'package:rx_merchant/features/dashboard/ui/dashboard_charts.dart'
     show BarsChart, axisStep;
 import 'package:rx_merchant/features/dashboard/ui/dashboard_screen.dart';
@@ -26,11 +27,13 @@ import '../../stock/data/stock_db_test.dart' show idOf, move, newItem;
 String _plain(double v) => '$v';
 
 /// The Dashboard on a store with SOAP in stock; [sell] completes one sale
-/// of 2 × 25.00 first.
+/// of 2 × 25.00 first; [soldYesterday] above 0 adds one sale of 1 × that,
+/// posted yesterday.
 Future<AppDatabase> pumpDashboard(
   WidgetTester tester, {
   double width = 400,
   bool sell = true,
+  double soldYesterday = 0,
   double target = 0,
   Widget home = const DashboardScreen(),
 }) async {
@@ -60,6 +63,17 @@ Future<AppDatabase> pumpDashboard(
     if (sell) {
       await db.openSessionWith({await idOf(db, 'mode_of_payment', 'Cash'): 0});
       await db.submitSale(await paid(db, await cart(db, [(soap, 2, 25)])));
+    }
+    if (soldYesterday > 0) {
+      final name = await db.submitSale(
+        await paid(db, await cart(db, [(soap, 1, soldYesterday)])),
+      );
+      final yesterday = DateTime.now().subtract(const Duration(days: 1));
+      await (db.update(
+        db.salesInvoice,
+      )..where((s) => s.name.equals(name))).write(
+        SalesInvoiceCompanion(postingDatetime: Value(toStorage(yesterday))),
+      );
     }
   });
   await tester.pumpWidget(
@@ -103,6 +117,32 @@ void main() {
     expect(find.text('Set a monthly sales target'), findsOneWidget);
     expect(find.text('Achievement'), findsNothing);
     expect(find.text('Sales Trend'), findsOneWidget);
+  });
+
+  // Hard Audit finding 2: the direction was an arrow and a colour only.
+  testWidgets('a change shows its direction in the text and to TalkBack', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    // Net Sales 50.00 today against 25.00 yesterday.
+    await pumpDashboard(tester, soldYesterday: 25);
+    expect(find.text('+100.0%'), findsWidgets);
+    // The card is one button: TalkBack reads the change inside its label.
+    expect(
+      find.bySemanticsLabel(RegExp('Up 100.0% from the previous period')),
+      findsWidgets,
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('phone at text size 2.0: one card per row', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpDashboard(tester, width: 360);
+    final net = tester.getTopLeft(find.text('Net Sales'));
+    final invoices = tester.getTopLeft(find.text('Invoices'));
+    expect(invoices.dx, net.dx);
+    expect(invoices.dy, greaterThan(net.dy));
   });
 
   // Bug report 7 #6 (felipe 25, deuteranopia): Value / Quantity showed the

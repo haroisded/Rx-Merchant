@@ -123,7 +123,7 @@ class _NamingSeriesPageState extends ConsumerState<NamingSeriesPage> {
           ],
         ),
         SectionHeading(l.seriesList),
-        Text(l.namingSeriesHelp, style: Theme.of(context).textTheme.bodySmall),
+        Text(l.namingSeriesHelp),
         ReorderableListView(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -181,7 +181,6 @@ class _NamingSeriesPageState extends ConsumerState<NamingSeriesPage> {
             padding: const EdgeInsets.only(top: AppSpacing.sm),
             child: Text(
               l.nextNameExample(_example(patterns.first, today, series)),
-              style: Theme.of(context).textTheme.bodySmall,
             ),
           ),
         SectionHeading(l.updateSeries),

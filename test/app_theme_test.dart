@@ -1,0 +1,52 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:rx_merchant/app.dart';
+import 'package:rx_merchant/core/widgets/status_colors.dart';
+
+/// WCAG contrast ratio of two opaque colours.
+double contrast(Color a, Color b) {
+  final (x, y) = (a.computeLuminance(), b.computeLuminance());
+  return (x > y ? x + 0.05 : y + 0.05) / (x > y ? y + 0.05 : x + 0.05);
+}
+
+void main() {
+  // Apple Design Overhaul 00, section 4: every pair at least 4.5:1, measured
+  // on the real colours.
+  final themes = {
+    'light': AppTheme.light,
+    'dark': AppTheme.dark,
+    'high-contrast light': AppTheme.hcLight,
+    'high-contrast dark': AppTheme.hcDark,
+  };
+
+  for (final MapEntry(key: name, value: theme) in themes.entries) {
+    test('$name: text pairs are at least 4.5:1, with no tint', () {
+      final s = theme.colorScheme;
+      final status = theme.extension<StatusColors>()!;
+      final pairs = {
+        'label on cell': (s.onSurface, s.surface),
+        'label on grouped background': (s.onSurface, s.surfaceDim),
+        'label 2 on cell': (s.onSurfaceVariant, s.surface),
+        'label 2 on cell 2': (s.onSurfaceVariant, s.surfaceContainer),
+        'accent on cell': (s.primary, s.surface),
+        'text on accent': (s.onPrimary, s.primary),
+        'error on cell': (s.error, s.surface),
+        'success on cell': (status.success, s.surface),
+        'warning on cell': (status.warning, s.surface),
+        'label on a status tint': (s.onSurface, status.successContainer),
+        'snack bar action': (s.inversePrimary, s.inverseSurface),
+      };
+      for (final MapEntry(key: pair, value: (fg, bg)) in pairs.entries) {
+        expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: pair);
+      }
+      expect(s.surfaceTint.a, 0);
+    });
+  }
+
+  test('the contrast formula matches a known value', () {
+    expect(
+      contrast(const Color(0xFF636366), const Color(0xFFFFFFFF)),
+      closeTo(5.99, 0.01),
+    );
+  });
+}

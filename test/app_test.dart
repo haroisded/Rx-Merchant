@@ -13,6 +13,7 @@ Future<void> pumpApp(
   WidgetTester tester, {
   required double width,
   bool setupComplete = true,
+  bool increaseContrast = false,
 }) async {
   tester.view.physicalSize = Size(width, 900);
   tester.view.devicePixelRatio = 1;
@@ -27,7 +28,10 @@ Future<void> pumpApp(
   addTearDown(db.close);
   if (setupComplete) {
     await tester.runAsync(
-      () => db.writeSingle(SystemSettings.doctype, {'setup_complete': true}),
+      () => db.writeSingle(SystemSettings.doctype, {
+        'setup_complete': true,
+        'increase_contrast': increaseContrast,
+      }),
     );
   }
 
@@ -234,14 +238,15 @@ void main() {
       expect(find.byType(NavigationBar), findsOneWidget);
     });
 
+    // tab-bars.md: "Include tab labels", at every tablet width.
     for (final width in [600.0, 839.0]) {
-      testWidgets('${width.toInt()}dp is medium: a rail without labels', (
+      testWidgets('${width.toInt()}dp is medium: a rail with labels', (
         tester,
       ) async {
         await pumpApp(tester, width: width);
 
         final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
-        expect(rail.labelType, NavigationRailLabelType.none);
+        expect(rail.labelType, NavigationRailLabelType.all);
         expect(rail.destinations, hasLength(5));
         expect(find.byType(NavigationBar), findsNothing);
       });
@@ -265,11 +270,13 @@ void main() {
       expect(find.widgetWithText(AppBar, 'Cash Register'), findsNothing);
     });
 
-    testWidgets('rotating a tablet moves between rail layouts', (tester) async {
+    testWidgets('rotating a tablet keeps the rail and its labels', (
+      tester,
+    ) async {
       await pumpApp(tester, width: 800);
       expect(
         tester.widget<NavigationRail>(find.byType(NavigationRail)).labelType,
-        NavigationRailLabelType.none,
+        NavigationRailLabelType.all,
       );
 
       tester.view.physicalSize = const Size(1280, 800);
@@ -279,6 +286,23 @@ void main() {
         tester.widget<NavigationRail>(find.byType(NavigationRail)).labelType,
         NavigationRailLabelType.all,
       );
+    });
+  });
+
+  group('Increase Contrast (System Settings)', () {
+    ColorScheme schemeOf(WidgetTester tester) =>
+        Theme.of(tester.element(find.byType(NavigationBar))).colorScheme;
+
+    testWidgets('off: the standard theme', (tester) async {
+      await pumpApp(tester, width: 400);
+
+      expect(schemeOf(tester), AppTheme.light.colorScheme);
+    });
+
+    testWidgets('on: the high-contrast theme', (tester) async {
+      await pumpApp(tester, width: 400, increaseContrast: true);
+
+      expect(schemeOf(tester), AppTheme.hcLight.colorScheme);
     });
   });
 }
