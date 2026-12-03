@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/providers.dart';
+import '../../../core/widgets/figures.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../setup/ui/simple_masters.dart' show taxesProvider;
@@ -67,7 +68,26 @@ class CartPanel extends ConsumerWidget {
                             ),
                           ),
                         ),
-                        onDismissed: (_) => cart.remove(line),
+                        // Undo covers the swipe (finding 12); Remove in the
+                        // line detail and on the pad is the alternative.
+                        onDismissed: (_) {
+                          cart.remove(line);
+                          ScaffoldMessenger.of(context)
+                            ..hideCurrentSnackBar()
+                            ..showSnackBar(
+                              SnackBar(
+                                // The default duration, not until dismissed
+                                // (Flutter keeps an action's SnackBar): it
+                                // would cover Checkout on a phone.
+                                persist: false,
+                                content: Text(l.removedLine(line.itemName)),
+                                action: SnackBarAction(
+                                  label: l.undo,
+                                  onPressed: () => cart.restore(sale, line, i),
+                                ),
+                              ),
+                            );
+                        },
                         child: ListTile(
                           selected: identical(line, selected),
                           title: Text(line.itemName),
@@ -80,7 +100,10 @@ class CartPanel extends ConsumerWidget {
                                     '${formats.number(line.discountPercentage, 2)}',
                             ].join('  ·  '),
                           ),
-                          trailing: Text(formats.money(totals.lines[i].amount)),
+                          trailing: Text(
+                            formats.money(totals.lines[i].amount),
+                            style: tabular(),
+                          ),
                           onTap: () => onOpenLine(line),
                         ),
                       ),

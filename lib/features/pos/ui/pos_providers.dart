@@ -122,6 +122,14 @@ class CartNotifier extends AsyncNotifier<Sale> {
     changed();
   }
 
+  /// Undo of [remove]: [line] goes back at [index], unless the cart has
+  /// moved on to another sale since [from].
+  void restore(Sale from, SaleLine line, int index) {
+    if (!identical(sale, from)) return;
+    sale.lines.insert(index.clamp(0, sale.lines.length), line);
+    changed();
+  }
+
   void setQty(SaleLine line, double qty) {
     line.qty = qty;
     changed();

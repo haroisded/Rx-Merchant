@@ -3137,6 +3137,18 @@ abstract class AppLocalizations {
   /// **'Remove'**
   String get remove;
 
+  /// No description provided for @removedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {item}'**
+  String removedLine(String item);
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
   /// No description provided for @unsavedChangesTitle.
   ///
   /// In en, this message translates to:
@@ -3459,6 +3471,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No sales in this period.'**
   String get noSalesInPeriod;
+
+  /// No description provided for @showAsTable.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as Table'**
+  String get showAsTable;
+
+  /// No description provided for @showAsChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as Chart'**
+  String get showAsChart;
+
+  /// No description provided for @moreFigures.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get moreFigures;
 
   /// No description provided for @firstSaleHint.
   ///

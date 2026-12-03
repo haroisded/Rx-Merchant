@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -56,10 +57,15 @@ class _ItemSelectorState extends ConsumerState<ItemSelector> {
     ];
   }
 
-  Future<void> _add(RegisterItem item, {int? uomId, SbEntry? entry}) => attempt(
-    context,
-    () => ref.read(cartProvider.notifier).add(item, uomId: uomId, entry: entry),
-  );
+  Future<void> _add(RegisterItem item, {int? uomId, SbEntry? entry}) async {
+    final added = await attempt(
+      context,
+      () =>
+          ref.read(cartProvider.notifier).add(item, uomId: uomId, entry: entry),
+    );
+    // A light tick for the item in the cart (finding 22).
+    if (added) HapticFeedback.selectionClick();
+  }
 
   void _clear() {
     _search.clear();

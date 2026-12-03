@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/providers.dart';
 import '../../../core/numbers/formats.dart';
+import '../../../core/widgets/figures.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/dashboard_db.dart';
@@ -34,10 +35,11 @@ String bucketLabel(
 /// A percentage with one decimal (DSH-R11).
 String percent(Formats formats, double v) => '${formats.number(v, 1)}%';
 
-/// A chart in a card. Tapping its title opens the same data as a table,
-/// the chart's text alternative; [onRowTap] makes its rows open what the
-/// bars open, with a full-size touch target.
-class ChartCard extends StatelessWidget {
+/// A chart in a card. "Show as Table" in its header shows the same data as
+/// a table in the card, the chart's text alternative (finding 19);
+/// [onRowTap] makes its rows open what the bars open, with a full-size
+/// touch target.
+class ChartCard extends StatefulWidget {
   const ChartCard({
     super.key,
     required this.title,
@@ -59,76 +61,73 @@ class ChartCard extends StatelessWidget {
   final Widget? action;
   final ValueChanged<int>? onRowTap;
 
-  void _table(BuildContext context) => showDialog<void>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: ListView(
-          shrinkWrap: true,
+  @override
+  State<ChartCard> createState() => _ChartCardState();
+}
+
+class _ChartCardState extends State<ChartCard> {
+  var _showsTable = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final onRowTap = widget.onRowTap;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final (i, (label, value)) in rows.indexed)
-              ListTile(
-                title: Text(label),
-                trailing: Text(value),
-                onTap: onRowTap == null
-                    ? null
-                    : () {
-                        Navigator.pop(context);
-                        onRowTap!(i);
-                      },
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              child: Text(
+                widget.title,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            // The toggle and the action go under each other when both do
+            // not fit (text size 2.0 on a phone, bug report 7 #6).
+            OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
+              children: [
+                if (!widget.empty)
+                  TextButton.icon(
+                    onPressed: () => setState(() => _showsTable = !_showsTable),
+                    icon: Icon(
+                      _showsTable
+                          ? Icons.bar_chart_rounded
+                          : Icons.table_rows_rounded,
+                    ),
+                    label: Text(_showsTable ? l.showAsChart : l.showAsTable),
+                  ),
+                ?widget.action,
+              ],
+            ),
+            if (widget.empty)
+              SizedBox(
+                height: chartHeight,
+                child: Center(child: Text(l.noSalesInPeriod)),
+              )
+            else if (_showsTable)
+              for (final (i, (label, value)) in widget.rows.indexed)
+                ListTile(
+                  title: Text(label),
+                  trailing: Text(value, style: tabular()),
+                  onTap: onRowTap == null ? null : () => onRowTap(i),
+                )
+            else
+              SizedBox(
+                height: chartHeight,
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  child: widget.chart,
+                ),
               ),
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(MaterialLocalizations.of(context).closeButtonLabel),
-        ),
-      ],
-    ),
-  );
-
-  @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.sm),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // The action goes under the title when both do not fit (text size
-          // 2.0 on a phone, bug report 7 #6).
-          OverflowBar(
-            alignment: MainAxisAlignment.spaceBetween,
-            children: [
-              TextButton.icon(
-                onPressed: () => _table(context),
-                icon: const Icon(Icons.table_rows_rounded),
-                label: Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-              ?action,
-            ],
-          ),
-          SizedBox(
-            height: chartHeight,
-            child: empty
-                ? Center(
-                    child: Text(AppLocalizations.of(context).noSalesInPeriod),
-                  )
-                : Padding(
-                    padding: const EdgeInsets.all(AppSpacing.sm),
-                    child: chart,
-                  ),
-          ),
-        ],
-      ),
-    ),
-  );
+    );
+  }
 }
 
 TextStyle? _small(BuildContext context) =>

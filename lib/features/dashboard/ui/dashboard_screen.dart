@@ -118,6 +118,7 @@ class _BodyState extends ConsumerState<_Body> {
     String money(double v) => formats.money(v);
     String number(double v) => formats.number(v);
 
+    // Four figures on top; the rest under "More" (finding 8, S4-7).
     final cards = [
       _NumberCard(
         label: l.netSales,
@@ -143,19 +144,21 @@ class _BodyState extends ConsumerState<_Body> {
         onTap: () => go(invoicesIn(span, const {'Paid', 'Credit Note Issued'})),
       ),
       _NumberCard(
-        label: l.itemsSold,
-        value: number(x.itemsSold),
-        now: x.itemsSold,
-        before: d.before.itemsSold,
-        onTap: () => go(reportLink(SalesReport.salesAnalytics, span, '&qty=1')),
-      ),
-      _NumberCard(
         label: l.grossProfit,
         value: money(x.grossProfit),
         detail: percent(formats, x.grossProfitPercent),
         now: x.grossProfit,
         before: d.before.grossProfit,
         onTap: () => go(reportLink(SalesReport.grossProfit, span)),
+      ),
+    ];
+    final more = [
+      _NumberCard(
+        label: l.itemsSold,
+        value: number(x.itemsSold),
+        now: x.itemsSold,
+        before: d.before.itemsSold,
+        onTap: () => go(reportLink(SalesReport.salesAnalytics, span, '&qty=1')),
       ),
       _NumberCard(
         label: l.taxes,
@@ -188,6 +191,13 @@ class _BodyState extends ConsumerState<_Body> {
               ),
       ),
     ];
+
+    // At large text a figure needs the width: fewer columns.
+    final columns = switch (size) {
+      WindowSize.compact => largeText(context) ? 1 : 2,
+      WindowSize.medium => largeText(context) ? 2 : 4,
+      WindowSize.expanded => 4,
+    };
 
     final labels = [
       for (final b in d.buckets)
@@ -300,12 +310,16 @@ class _BodyState extends ConsumerState<_Body> {
         children: [
           const _PeriodBar(),
           const SizedBox(height: AppSpacing.sm),
-          // At large text a figure needs the width: fewer columns.
-          ..._grid(cards, switch (size) {
-            WindowSize.compact => largeText(context) ? 1 : 2,
-            WindowSize.medium => largeText(context) ? 2 : 4,
-            WindowSize.expanded => 4,
-          }),
+          ..._grid(cards, columns),
+          // Closed, it still says when stock is low.
+          ExpansionTile(
+            title: Text(l.moreFigures),
+            subtitle: low == 0 ? null : Text('${l.reportLowStock}: $low'),
+            shape: const Border(),
+            collapsedShape: const Border(),
+            childrenPadding: EdgeInsets.zero,
+            children: _grid(more, columns),
+          ),
           ...switch (size) {
             WindowSize.compact => [goal, trendChart, ...charts],
             WindowSize.medium => [

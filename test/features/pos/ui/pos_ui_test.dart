@@ -7,6 +7,7 @@ import 'package:rx_merchant/app.dart';
 import 'package:rx_merchant/core/db/app_database.dart';
 import 'package:rx_merchant/core/db/providers.dart';
 import 'package:rx_merchant/core/db/singles.dart';
+import 'package:rx_merchant/features/pos/ui/item_detail.dart';
 import 'package:rx_merchant/features/setup/data/seed.dart';
 import 'package:rx_merchant/features/stock/data/stock_masters.dart';
 import 'package:rx_merchant/features/stock/logic/stock_documents.dart';
@@ -248,6 +249,56 @@ void main() {
       tester.getTopLeft(find.text('Available Qty')).dx,
       lessThan(cartLeft),
     );
+  });
+
+  /// Opens the register and puts one SOAP in the cart (phone, cart open).
+  Future<void> openCartWithSoap(WidgetTester tester) async {
+    await tester.tap(find.text('Open'));
+    await settle(tester);
+    await tester.enterText(find.byType(SearchBar), '4800');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await settle(tester);
+    await tester.tap(find.text('Total Quantity: 1.000'));
+    await settle(tester);
+  }
+
+  // Hard Audit finding 12: a swiped-away line was gone for good.
+  testWidgets('a line swiped away comes back with Undo, same total', (
+    tester,
+  ) async {
+    await pumpPos(tester);
+    await openCartWithSoap(tester);
+    final line = find.text('1.000 × ₱ 25.00');
+    await tester.drag(line, const Offset(-500, 0));
+    await settle(tester);
+    expect(line, findsNothing);
+    expect(find.text('Removed SOAP'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    await settle(tester);
+    expect(line, findsOneWidget);
+    expect(find.text('₱ 25.00'), findsWidgets);
+  });
+
+  // Hard Audit finding 21: the phone's item detail opens at half height
+  // and drags up to full.
+  testWidgets('a phone opens the item detail at half height; the grabber '
+      'drags it to full and a tap brings it back', (tester) async {
+    final semantics = tester.ensureSemantics();
+    const screen = 900.0;
+    await pumpPos(tester, height: screen);
+    await openCartWithSoap(tester);
+    await tester.tap(find.text('1.000 × ₱ 25.00'));
+    await settle(tester);
+    final sheet = find.byType(ItemDetail);
+    final half = tester.getSize(sheet).height;
+    expect(half, lessThan(screen * 0.6));
+    await tester.drag(find.bySemanticsLabel('Expand'), const Offset(0, -600));
+    await settle(tester);
+    expect(tester.getSize(sheet).height, greaterThan(screen * 0.8));
+    await tester.tap(find.bySemanticsLabel('Collapse'));
+    await settle(tester);
+    expect(tester.getSize(sheet).height, half);
+    semantics.dispose();
   });
 
   // Bug report 11 #4 (grace 34): at text size 2.0 the cart line sheet cut

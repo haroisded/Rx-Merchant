@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -195,11 +196,14 @@ Future<bool> attempt(
   try {
     await action();
   } on RefusedException catch (e) {
+    // A refusal is felt as well as read (finding 22).
+    HapticFeedback.vibrate();
     if (context.mounted) {
       await showProblems(context, [refusalText(l, e, formats)]);
     }
     return false;
   } on RefusedAll catch (e) {
+    HapticFeedback.vibrate();
     if (context.mounted) {
       await showProblems(context, [
         for (final x in e.all) refusalText(l, x, formats),
