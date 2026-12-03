@@ -103,7 +103,7 @@ class _ReturnFormState extends ConsumerState<ReturnForm> {
             child: Text(
               error is RefusedException
                   ? refusalText(l, error, ref.watch(formatsProvider))
-                  : l.unexpectedError('$error'),
+                  : l.unexpectedError,
               textAlign: TextAlign.center,
             ),
           ),

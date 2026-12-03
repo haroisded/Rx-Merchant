@@ -2,24 +2,25 @@ import '../../../core/numbers/format.dart' show maxNumber;
 import '../../stock/logic/barcode.dart';
 import '../../stock/logic/stock_rules.dart';
 
-/// Column labels of the import templates (SET-R16). The file's header row
-/// uses these, and the import reads cells by them.
+/// Column labels of the import templates (SET-R16), in the app's words
+/// (Q19). The file's header row uses these, and the import reads cells by
+/// them.
 abstract final class Col {
   static const itemCode = 'Item Code';
   static const itemName = 'Item Name';
-  static const itemGroup = 'Item Group';
-  static const stockUom = 'Default Unit of Measure';
+  static const itemGroup = 'Category';
+  static const stockUom = 'Default Unit';
   static const maintainStock = 'Maintain Stock';
   static const isSalesItem = 'Is Sales Item';
   static const standardRate = 'Standard Selling Rate';
-  static const valuationRate = 'Valuation Rate';
+  static const valuationRate = 'Unit Cost';
   static const barcode = 'Barcode';
   static const brand = 'Brand';
   static const description = 'Description';
   static const maxDiscount = 'Max Discount (%)';
-  static const itemTaxTemplate = 'Item Tax Template';
+  static const itemTaxTemplate = 'Item Tax Rate';
   static const priceList = 'Price List';
-  static const uom = 'UOM';
+  static const uom = 'Unit';
   static const rate = 'Rate';
   static const validFrom = 'Valid From';
   static const validUpto = 'Valid Upto';
@@ -163,6 +164,24 @@ String _normal(String header) => header
     .trim()
     .toLowerCase()
     .replaceAll(RegExp(r'\s+'), ' ');
+
+/// ERPNext column names that files used before Q20, in every CSV the app
+/// reads (Data Import, Stock Count and Serial Numbers / Batches uploads).
+const _oldHeaders = {
+  'item group',
+  'default unit of measure',
+  'valuation rate',
+  'item tax template',
+  'uom',
+  'warehouse',
+  'serial no',
+  'batch no',
+};
+
+/// True when [header] has an old column name: the file is refused whole
+/// (Q20), so it is never half read.
+bool usesOldHeaders(List<String> header) =>
+    header.any((h) => _oldHeaders.contains(_normal(h)));
 
 /// The column each header cell names, or null for a header the user has to
 /// map by hand. Case, spacing and a trailing `*` are ignored.

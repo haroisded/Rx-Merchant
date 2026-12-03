@@ -16,8 +16,13 @@ import '../data/refusal.dart';
 
 /// Blocking validation errors: an AlertDialog listing each problem. The form
 /// behind it keeps its contents. Focus leaves the field first, so closing
-/// the dialog does not reopen the keyboard.
-Future<void> showProblems(BuildContext context, List<String> problems) {
+/// the dialog does not reopen the keyboard. [detail] (an unexpected error's
+/// raw text) stays folded under "Details" (finding 15).
+Future<void> showProblems(
+  BuildContext context,
+  List<String> problems, {
+  String? detail,
+}) {
   FocusManager.instance.primaryFocus?.unfocus();
   return showDialog<void>(
     context: context,
@@ -32,6 +37,14 @@ Future<void> showProblems(BuildContext context, List<String> problems) {
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                 child: Text('• $p'),
+              ),
+            if (detail != null)
+              ExpansionTile(
+                title: Text(AppLocalizations.of(context).details),
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                expandedAlignment: AlignmentDirectional.centerStart,
+                children: [SelectableText(detail)],
               ),
           ],
         ),
@@ -195,7 +208,9 @@ Future<bool> attempt(
     return false;
   } catch (e) {
     // Anything else is shown too, so a failed save never passes silently.
-    if (context.mounted) await showProblems(context, [l.unexpectedError('$e')]);
+    if (context.mounted) {
+      await showProblems(context, [l.unexpectedError], detail: '$e');
+    }
     return false;
   }
   if (done != null && context.mounted) {
@@ -896,20 +911,18 @@ class _MasterListState<T> extends State<MasterList<T>> {
         ),
       ],
       slivers: switch (widget.rows) {
-        AsyncError(:final error) => [
-          sliverCentered(Text(l.unexpectedError('$error'))),
-        ],
+        AsyncError() => [sliverCentered(Text(l.unexpectedError))],
         AsyncData() when rows.isEmpty => [
           sliverCentered(
             Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(l.emptyList),
+                Text(l.emptyThing(widget.title)),
                 const SizedBox(height: AppSpacing.md),
                 FilledButton.tonalIcon(
                   onPressed: widget.onAdd,
                   icon: const Icon(Icons.add_rounded),
-                  label: Text(l.add),
+                  label: Text(l.addThing(widget.title)),
                 ),
               ],
             ),

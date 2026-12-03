@@ -37,7 +37,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startupError => 'The database could not be opened.';
 
   @override
-  String get createNew => 'Create new';
+  String get createNew => 'Create New';
 
   @override
   String get addRow => 'Add Row';
@@ -49,19 +49,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusDraft => 'Draft';
 
   @override
-  String get statusSubmitted => 'Submitted';
+  String get statusSubmitted => 'Posted';
 
   @override
   String get statusPaid => 'Paid';
 
   @override
-  String get statusReturn => 'Return';
+  String get statusReturn => 'Refund';
 
   @override
-  String get statusCreditNoteIssued => 'Credit Note Issued';
+  String get statusCreditNoteIssued => 'Refunded';
 
   @override
-  String get statusCancelled => 'Cancelled';
+  String get statusCancelled => 'Voided';
 
   @override
   String get languageName => 'English';
@@ -97,7 +97,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get export => 'Export';
 
   @override
-  String get emptyList => 'Nothing here yet.';
+  String get emptyList => 'No orders match.';
 
   @override
   String get disabled => 'Disabled';
@@ -124,7 +124,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get preview => 'Preview';
 
   @override
-  String get problemsTitle => 'Cannot save';
+  String get problemsTitle => 'Cannot Save';
 
   @override
   String fixFieldsToSave(int count) {
@@ -191,7 +191,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lockedAfterSubmit =>
-      'Locked: documents have been submitted in this currency.';
+      'Locked: documents have been posted in this currency.';
 
   @override
   String get setOnStoreProfile => 'Set on Store Profile.';
@@ -208,7 +208,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get refusedDefaultPriceList =>
-      'This is the Default Price List in Selling Settings, which the Cash Register sells from. It must stay enabled. Choose another Default Price List first.';
+      'This is the Default Price List in Sales Settings, which the Cash Register sells from. It must stay enabled. Choose another Default Price List first.';
 
   @override
   String refusedSeriesBelowUsed(String number) {
@@ -224,8 +224,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This backup comes from a newer version of the app. Update the app first.';
 
   @override
-  String get refusedSessionOpen =>
-      'Close the open POS session before restoring.';
+  String get refusedSessionOpen => 'Close the register before restoring.';
 
   @override
   String get wizardLanguage => 'Language';
@@ -234,14 +233,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wizardRegion => 'Region';
 
   @override
-  String get wizardStore => 'Your store';
+  String get wizardStore => 'Your Store';
 
   @override
-  String get wizardDone => 'All set';
+  String get wizardDone => 'All Set';
 
   @override
   String wizardDoneBody(String store) {
-    return '$store is ready to sell. Sales are tax-free until a Sales Taxes and Charges Template is made the Default.';
+    return '$store is ready to sell. Sales are tax-free until a Tax Profile is made the Default.';
   }
 
   @override
@@ -253,7 +252,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openCashRegister => 'Open Cash Register';
 
   @override
-  String get addFirstItem => 'Add your first item';
+  String get addFirstItem => 'Add Your First Item';
 
   @override
   String get groupStore => 'Store';
@@ -280,31 +279,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get systemSettings => 'System Settings';
 
   @override
-  String get globalDefaults => 'Global Defaults';
+  String get globalDefaults => 'Store Defaults';
 
   @override
   String get currency => 'Currency';
 
   @override
-  String get posSettings => 'POS Settings';
+  String get posSettings => 'Register Settings';
 
   @override
-  String get modeOfPayment => 'Mode of Payment';
+  String get modeOfPayment => 'Payment Method';
 
   @override
   String get priceList => 'Price List';
 
   @override
-  String get sellingSettings => 'Selling Settings';
+  String get sellingSettings => 'Sales Settings';
 
   @override
   String get tax => 'Tax';
 
   @override
-  String get salesTaxesTemplate => 'Sales Taxes and Charges Template';
+  String get salesTaxesTemplate => 'Tax Profile';
 
   @override
-  String get itemTaxTemplate => 'Item Tax Template';
+  String get itemTaxTemplate => 'Item Tax Rate';
 
   @override
   String get stockSettings => 'Stock Settings';
@@ -313,16 +312,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get printSettings => 'Print Settings';
 
   @override
-  String get letterHead => 'Letter Head';
+  String get letterHead => 'Receipt Header';
 
   @override
-  String get printHeading => 'Print Heading';
+  String get printHeading => 'Receipt Title';
 
   @override
   String get termsAndConditions => 'Terms and Conditions';
 
   @override
-  String get namingSeries => 'Naming Series';
+  String get namingSeries => 'Document Numbering';
 
   @override
   String get dataImport => 'Data Import';
@@ -385,10 +384,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get firstDayOfWeek => 'First Day of the Week';
 
   @override
-  String get floatPrecision => 'Float Precision';
+  String get floatPrecision => 'Quantity Decimals';
 
   @override
-  String get currencyPrecision => 'Currency Precision';
+  String get currencyPrecision => 'Money Decimals';
 
   @override
   String get roundingMethod => 'Rounding Method';
@@ -409,16 +408,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get defaultPriceList => 'Default Price List';
 
   @override
-  String get fallbackToDefaultPriceList =>
-      'Use prices from Default Price List as fallback';
+  String get fallbackToDefaultPriceList => 'Use Default Price List as Fallback';
 
   @override
-  String get editablePriceListRate =>
-      'Allow editing Price List rate in transactions';
+  String get editablePriceListRate => 'Allow Editing Price List Rate in Sales';
 
   @override
-  String get validateSellingPrice =>
-      'Validate selling price against purchase or valuation rate';
+  String get validateSellingPrice => 'Check Selling Price Against Unit Cost';
 
   @override
   String get currencyCode => 'Currency';
@@ -440,10 +436,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get symbolOnRight => 'Show Currency Symbol on Right Side';
 
   @override
-  String get priceNotUomDependent => 'Price Not UOM Dependent';
+  String get priceNotUomDependent => 'Same Price for Every Unit';
 
   @override
-  String get salesTaxesAndCharges => 'Sales Taxes and Charges';
+  String get salesTaxesAndCharges => 'Taxes and Charges';
 
   @override
   String get taxRate => 'Tax Rate';
@@ -452,22 +448,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taxAmount => 'Tax Amount';
 
   @override
-  String get amountPerUnit => 'Amount per unit';
+  String get amountPerUnit => 'Amount per Unit';
 
   @override
   String get referenceRow => 'Reference Row #';
 
   @override
-  String get includedInBasicRate => 'Is this Tax included in Basic Rate?';
+  String get includedInBasicRate => 'Included in Price';
 
   @override
-  String get tryIt => 'Try it';
+  String get tryIt => 'Try It';
 
   @override
   String get tryItFixRows => 'Fix the rows above to see the amounts.';
 
   @override
-  String get netTotal => 'Net Total';
+  String get netTotal => 'Subtotal';
 
   @override
   String get totalQuantity => 'Total Quantity';
@@ -495,11 +491,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get taxRowActualIncluded =>
-      'An Actual row cannot be included in the Basic Rate.';
+      'A Fixed Amount row cannot be included in the price.';
 
   @override
   String get taxRowIncludedReferenceNotIncluded =>
-      'The referenced row must also be included in the Basic Rate.';
+      'The referenced row must also be included in the price.';
 
   @override
   String get taxRowDuplicateTax => 'This tax is already in another row.';
@@ -512,28 +508,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get itemTaxTemplateHelp =>
-      'A rate here replaces the rate of the same tax for the items using this template. Not Applicable removes the tax; a rate of 0 keeps the item taxable at zero.';
+      'A rate here replaces the rate of the same tax for the items given this Item Tax Rate. Not Applicable removes the tax; a rate of 0 keeps the item taxable at zero.';
 
   @override
   String get paymentMethods => 'Payment Methods';
 
   @override
-  String get defaultModeOfPayment => 'Default Mode of Payment';
+  String get defaultModeOfPayment => 'Default Payment Method';
 
   @override
   String get configurations => 'Configurations';
 
   @override
-  String get hideImages => 'Hide images';
+  String get hideImages => 'Hide Images';
 
   @override
-  String get hideUnavailableItems => 'Hide unavailable Items';
+  String get hideUnavailableItems => 'Hide Unavailable Items';
 
   @override
   String get allowRateChange => 'Allow User to Edit Rate';
 
   @override
-  String get autoAddItemToCart => 'Automatically Add Filtered Item To Cart';
+  String get autoAddItemToCart => 'Automatically Add Filtered Item to Cart';
 
   @override
   String get allowDiscountChange => 'Allow User to Edit Discount';
@@ -542,8 +538,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get validateStockOnSave => 'Validate Stock on Save';
 
   @override
-  String get setGrandTotalToDefaultMop =>
-      'Set Grand Total to Default Payment Method';
+  String get setGrandTotalToDefaultMop => 'Set Total to Default Payment Method';
 
   @override
   String get printReceiptOnOrderComplete => 'Print Receipt on Order Complete';
@@ -564,7 +559,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seriesList => 'Series List';
 
   @override
-  String get newPattern => 'New series';
+  String get newPattern => 'New Series';
 
   @override
   String get namingSeriesHelp =>
@@ -606,7 +601,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importNotes =>
-      'In the file, numbers use a dot for decimals and dates are YYYY‑MM‑DD; Maintain Stock and Is Sales Item are 1 or 0. Opening stock is entered through Stock Reconciliation.';
+      'In the file, numbers use a dot for decimals and dates are YYYY‑MM‑DD; Maintain Stock and Is Sales Item are 1 or 0. Opening stock is entered through a Stock Count.';
 
   @override
   String get downloadTemplate => 'Download Template';
@@ -628,7 +623,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get doNotImport => 'Do not import';
+  String get doNotImport => 'Do Not Import';
 
   @override
   String importWarnings(int count) {
@@ -637,7 +632,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String importLog(int count) {
-    return 'Import log ($count)';
+    return 'Import Log ($count)';
   }
 
   @override
@@ -659,30 +654,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updated => 'Updated';
 
   @override
-  String get importMissing => 'Missing mandatory value';
+  String get importMissing => 'Missing mandatory value.';
 
   @override
-  String get importDuplicate => 'Duplicate Name';
+  String get importDuplicate => 'Duplicate name.';
 
   @override
-  String get importNotFound => 'Record not found';
+  String get importNotFound => 'Record not found.';
 
   @override
-  String get importUnknownLink => 'Does not exist';
+  String get importUnknownLink => 'Does not exist.';
 
   @override
-  String get importBadValue => 'Not an allowed value';
+  String get importBadValue => 'Not an allowed value.';
 
   @override
   String get importBadDate =>
-      'Not a valid date, or Valid Upto is before Valid From';
+      'Not a valid date, or Valid Upto is before Valid From.';
 
   @override
-  String get importBadBarcode => 'Not a valid barcode for this Barcode Type';
+  String get importBadBarcode => 'Not a valid barcode for this Barcode Type.';
 
   @override
   String get importOverlappingPrice =>
-      'Overlaps another price for the same item, price list and unit';
+      'Overlaps another price for the same item, price list and unit.';
 
   @override
   String exportedRows(int count) {
@@ -694,10 +689,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Backups kept only on this device are lost with the device. Export them to another place.';
 
   @override
-  String get backUpNow => 'Back up now';
+  String get backUpNow => 'Back Up Now';
 
   @override
-  String get restoreFromFile => 'Restore from file';
+  String get restoreFromFile => 'Restore from File';
 
   @override
   String get backedUp => 'Backup taken.';
@@ -728,16 +723,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'There is no Fiscal Year: use .YYYY. instead of .FY.';
 
   @override
-  String unexpectedError(String detail) {
-    return 'Something went wrong: $detail';
-  }
+  String get unexpectedError =>
+      'This couldn\'t be completed. Try again; if it keeps failing, back up your data and restart the app.';
 
   @override
   String get wizardRestoreHint =>
       'Moving from another device? Restore a backup instead of setting up again.';
 
   @override
-  String get restoreFromBackup => 'Restore from backup';
+  String get restoreFromBackup => 'Restore from Backup';
 
   @override
   String get groupItemsAndPricing => 'Items and Pricing';
@@ -746,7 +740,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupStockTransactions => 'Stock Transactions';
 
   @override
-  String get groupSerialAndBatch => 'Serial No and Batch';
+  String get groupSerialAndBatch => 'Serial Numbers and Batches';
 
   @override
   String get groupSettings => 'Settings';
@@ -758,7 +752,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get item => 'Item';
 
   @override
-  String get itemGroup => 'Item Group';
+  String get itemGroup => 'Category';
 
   @override
   String get itemPrice => 'Item Price';
@@ -767,28 +761,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get brand => 'Brand';
 
   @override
-  String get itemAttribute => 'Item Attribute';
+  String get itemAttribute => 'Option';
 
   @override
-  String get stockEntry => 'Stock Entry';
+  String get stockEntry => 'Stock Movement';
 
   @override
-  String get stockReconciliation => 'Stock Reconciliation';
+  String get stockReconciliation => 'Stock Count';
 
   @override
-  String get serialNo => 'Serial No';
+  String get serialNo => 'Serial Number';
 
   @override
   String get batch => 'Batch';
 
   @override
-  String get warehouse => 'Warehouse';
+  String get warehouse => 'Location';
 
   @override
-  String get uom => 'UOM';
+  String get uom => 'Unit';
 
   @override
-  String get reportStockLedger => 'Stock Ledger';
+  String get reportStockLedger => 'Stock History';
 
   @override
   String get reportStockBalance => 'Stock Balance';
@@ -797,10 +791,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportQuickStockBalance => 'Quick Stock Balance';
 
   @override
-  String get reportBatchBalance => 'Batch-wise Balance History';
+  String get reportBatchBalance => 'Batch Balance History';
 
   @override
-  String get reportSerialNoLedger => 'Serial No Ledger';
+  String get reportSerialNoLedger => 'Serial Number History';
 
   @override
   String get reportItemPriceStock => 'Item Price Stock';
@@ -872,24 +866,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreInformation => 'More Information';
 
   @override
-  String get submit => 'Submit';
+  String get submit => 'Post';
 
   @override
-  String get submitTitle => 'Submit this document?';
+  String get submitTitle => 'Post this document?';
 
   @override
   String get submitBody =>
-      'A submitted document changes stock and cannot be edited. To change it later, cancel and amend it.';
+      'A posted document changes stock and cannot be edited. To change it later, void it and amend it.';
 
   @override
-  String get cancelDocument => 'Cancel';
+  String get cancelDocument => 'Void';
 
   @override
-  String get cancelTitle => 'Cancel this document?';
+  String get cancelTitle => 'Void this document?';
 
   @override
   String get cancelBody =>
-      'Its stock movements are reversed. The document stays, marked Cancelled.';
+      'Its stock movements are reversed. The document stays, marked Voided.';
 
   @override
   String get amend => 'Amend';
@@ -898,13 +892,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noItems => 'Add at least one item.';
 
   @override
-  String get noEntries => 'No entries for these filters';
+  String get noEntries => 'No entries for these filters.';
 
   @override
-  String get treeView => 'Tree view';
+  String get treeView => 'Tree View';
 
   @override
-  String get listView => 'List view';
+  String get listView => 'List View';
 
   @override
   String get addChild => 'Add Child';
@@ -916,17 +910,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get image => 'Image';
 
   @override
-  String get takePhoto => 'Take photo';
+  String get takePhoto => 'Take Photo';
 
   @override
-  String get choosePhoto => 'Choose photo';
+  String get choosePhoto => 'Choose Photo';
 
   @override
-  String get chooseWarehouseFirst => 'Choose the Default Warehouse first.';
+  String get chooseWarehouseFirst => 'Choose the Default Location first.';
 
   @override
   String get csvRowInvalid =>
-      'Item Code, Warehouse or Quantity is missing or not found.';
+      'Item Code, Location or Quantity is missing or not found.';
 
   @override
   String get validFrom => 'Valid From';
@@ -973,13 +967,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get itemCodeBySeries =>
-      'Item Code (set on save from the naming series)';
+      'Item Code (set on save from Document Numbering)';
 
   @override
   String get itemName => 'Item Name';
 
   @override
-  String get defaultUom => 'Default Unit of Measure';
+  String get defaultUom => 'Default Unit';
 
   @override
   String get maintainStock => 'Maintain Stock';
@@ -991,7 +985,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openingStock => 'Opening Stock';
 
   @override
-  String get valuationRate => 'Valuation Rate';
+  String get valuationRate => 'Unit Cost';
 
   @override
   String get standardSellingRate => 'Standard Selling Rate';
@@ -1010,31 +1004,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'EAN needs 13 digits with a valid check digit; UPC needs 12 digits.';
 
   @override
-  String get shelfLifeInDays => 'Shelf Life In Days';
+  String get shelfLifeInDays => 'Shelf Life in Days';
 
   @override
   String get endOfLife => 'End of Life';
 
   @override
-  String get warrantyPeriodDays => 'Warranty Period (in days)';
+  String get warrantyPeriodDays => 'Warranty Period (in Days)';
 
   @override
-  String get valuationMethod => 'Valuation Method';
+  String get valuationMethod => 'Costing Method';
 
   @override
   String get asInStockSettings => 'As in Stock Settings';
 
   @override
-  String get allowNegativeStock => 'Allow Negative Stock';
+  String get allowNegativeStock => 'Allow Selling Below Zero';
 
   @override
-  String get defaultWarehouse => 'Default Warehouse';
+  String get defaultWarehouse => 'Default Location';
 
   @override
-  String get unitsOfMeasure => 'Units of Measure';
+  String get unitsOfMeasure => 'Units';
 
   @override
-  String get conversionFactor => 'Conversion Factor';
+  String get conversionFactor => 'Units per Pack';
 
   @override
   String get autoReorder => 'Auto Reorder';
@@ -1046,7 +1040,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reorderQty => 'Re-order Qty';
 
   @override
-  String get hasBatchNo => 'Has Batch No';
+  String get hasBatchNo => 'Track Batches';
 
   @override
   String get createNewBatch => 'Automatically Create New Batch';
@@ -1058,13 +1052,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hasExpiryDate => 'Has Expiry Date';
 
   @override
-  String get hasSerialNo => 'Has Serial No';
+  String get hasSerialNo => 'Track Serial Numbers';
 
   @override
   String get serialNoSeries => 'Serial Number Series';
 
   @override
-  String get defaultSalesUom => 'Default Sales Unit of Measure';
+  String get defaultSalesUom => 'Default Sales Unit';
 
   @override
   String get maxDiscount => 'Max Discount (%)';
@@ -1089,26 +1083,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lockedAfterStock =>
-      'Read-only: this item already has stock ledger entries.';
+      'Read-only: this item already has stock history.';
 
   @override
   String get addItem => 'Add Item';
 
   @override
-  String get importItems => 'Import items';
+  String get importItems => 'Import Items';
 
   @override
   String get searchItems => 'Item Code, Item Name or barcode';
 
   @override
-  String get addPrice => 'Add price';
+  String get addPrice => 'Add Price';
 
   @override
   String get stockLevels => 'Stock Levels';
 
   @override
   String get itemTaxHelp =>
-      'The template whose Valid From is the latest on or before the sale applies; without one, the Item Group\'s template applies.';
+      'The rate whose Valid From is the latest on or before the sale applies; without one, the Category\'s rate applies.';
 
   @override
   String get itemCodificationTitle => 'Item Codification';
@@ -1124,7 +1118,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get variants => 'Variants';
 
   @override
-  String get attributes => 'Attributes';
+  String get attributes => 'Options';
 
   @override
   String get singleVariant => 'Single Variant';
@@ -1134,7 +1128,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get variantsHelp =>
-      'Turn on Has Variants to make this item a template, then add its attributes.';
+      'Turn on Has Variants to make this item a template, then add its options.';
 
   @override
   String variantsCreated(int count) {
@@ -1155,13 +1149,13 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count variants',
       one: '1 variant',
-      zero: 'Tick at least one value per attribute',
+      zero: 'Tick at least one value per option',
     );
     return '$_temp0';
   }
 
   @override
-  String get attributeName => 'Attribute Name';
+  String get attributeName => 'Option Name';
 
   @override
   String get numericValues => 'Numeric Values';
@@ -1176,10 +1170,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get increment => 'Increment';
 
   @override
-  String get attributeValues => 'Item Attribute Values';
+  String get attributeValues => 'Option Values';
 
   @override
-  String get attributeValue => 'Attribute Value';
+  String get attributeValue => 'Option Value';
 
   @override
   String get badNumericRange =>
@@ -1189,34 +1183,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attributeNeedsValues => 'Add at least one value.';
 
   @override
-  String get mustBeWholeNumber => 'Must be Whole Number';
+  String get mustBeWholeNumber => 'Must be a whole number.';
 
   @override
-  String get warehouseName => 'Warehouse Name';
+  String get warehouseName => 'Location Name';
 
   @override
-  String get parentWarehouse => 'Parent Warehouse';
+  String get parentWarehouse => 'Parent Location';
 
   @override
-  String get warehouseType => 'Warehouse Type';
+  String get warehouseType => 'Location Type';
 
   @override
-  String get itemGroupName => 'Item Group Name';
+  String get itemGroupName => 'Category Name';
 
   @override
-  String get parentItemGroup => 'Parent Item Group';
+  String get parentItemGroup => 'Parent Category';
 
   @override
   String get itemNamingBy => 'Item Naming By';
 
   @override
-  String get defaultItemGroup => 'Default Item Group';
+  String get defaultItemGroup => 'Default Category';
 
   @override
-  String get defaultStockUom => 'Default Stock UOM';
+  String get defaultStockUom => 'Default Stock Unit';
 
   @override
-  String get defaultValuationMethod => 'Default Valuation Method';
+  String get defaultValuationMethod => 'Default Costing Method';
 
   @override
   String get lockedValuationMethod =>
@@ -1230,23 +1224,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autoInsertPriceListRate =>
-      'Auto insert Price List rate if missing';
+      'Auto Insert Price List Rate if Missing';
 
   @override
-  String get showLowStockAlerts => 'Show low-stock alerts';
+  String get showLowStockAlerts => 'Show Low-Stock Alerts';
 
   @override
-  String get stockFrozenUpto => 'Stock Frozen Upto';
+  String get stockFrozenUpto => 'Lock Stock Before';
 
   @override
-  String get enableSerialAndBatch => 'Enable Serial and Batch No for Item';
+  String get enableSerialAndBatch =>
+      'Enable Serial Numbers and Batches for Items';
 
   @override
-  String get pickSerialBatchBasedOn => 'Pick Serial / Batch Based On';
+  String get pickSerialBatchBasedOn => 'Pick Serial Numbers and Batches By';
 
   @override
   String get autoCreateBundleForOutward =>
-      'Auto Create Serial and Batch Bundle For Outward';
+      'Pick Serial Numbers and Batches Automatically on Stock Out';
 
   @override
   String get batchId => 'Batch ID';
@@ -1270,13 +1265,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get warrantyExpiryDate => 'Warranty Expiry Date';
 
   @override
-  String get serialBatchEntries => 'Serial / Batch Entries';
+  String get serialBatchEntries => 'Serial Numbers / Batches';
 
   @override
   String get autoFetch => 'Auto Fetch';
 
   @override
-  String get createSerialsFromRange => 'Create Serial Nos from Range';
+  String get createSerialsFromRange => 'Create Serial Numbers from Range';
 
   @override
   String get serialRange => 'Range';
@@ -1301,13 +1296,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get materialReceipt => 'Material Receipt';
+  String get materialReceipt => 'Stock In';
 
   @override
-  String get materialIssue => 'Material Issue';
+  String get materialIssue => 'Stock Out';
 
   @override
-  String get materialTransfer => 'Material Transfer';
+  String get materialTransfer => 'Move Stock';
 
   @override
   String get editPostingDateTime => 'Edit Posting Date and Time';
@@ -1316,25 +1311,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postingDateTime => 'Posting Date and Time';
 
   @override
-  String get defaultSourceWarehouse => 'Default Source Warehouse';
+  String get defaultSourceWarehouse => 'Default From Location';
 
   @override
-  String get defaultTargetWarehouse => 'Default Target Warehouse';
+  String get defaultTargetWarehouse => 'Default To Location';
 
   @override
-  String get sourceWarehouse => 'Source Warehouse';
+  String get sourceWarehouse => 'From Location';
 
   @override
-  String get targetWarehouse => 'Target Warehouse';
+  String get targetWarehouse => 'To Location';
 
   @override
-  String get stockQty => 'Qty as per Stock UOM';
+  String get stockQty => 'Qty in Stock Unit';
 
   @override
-  String get basicRatePerStockUom => 'Basic Rate (as per Stock UOM)';
+  String get basicRatePerStockUom => 'Rate per Stock Unit';
 
   @override
-  String get allowZeroValuationRate => 'Allow Zero Valuation Rate';
+  String get allowZeroValuationRate => 'Allow Zero Unit Cost';
 
   @override
   String get additionalCosts => 'Additional Costs';
@@ -1358,13 +1353,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanMode => 'Scan Mode';
 
   @override
-  String get fetchItems => 'Fetch Items from Warehouse';
+  String get fetchItems => 'Fetch Items from Location';
 
   @override
   String get currentQty => 'Current Qty';
 
   @override
-  String get currentValuationRate => 'Current Valuation Rate';
+  String get currentValuationRate => 'Current Unit Cost';
 
   @override
   String get quantityDifference => 'Quantity Difference';
@@ -1376,7 +1371,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get differenceAmount => 'Difference Amount';
 
   @override
-  String get stockUom => 'Stock UOM';
+  String get stockUom => 'Stock Unit';
 
   @override
   String get inQty => 'In Qty';
@@ -1397,10 +1392,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get valueChange => 'Value Change';
 
   @override
-  String get voucherType => 'Voucher Type';
+  String get voucherType => 'Document Type';
 
   @override
-  String get voucherNo => 'Voucher #';
+  String get voucherNo => 'Document #';
 
   @override
   String get openingQty => 'Opening Qty';
@@ -1434,21 +1429,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get conversionFactorNotPositive =>
-      'Conversion Factor must be above zero.';
+      'Units per Pack must be above zero.';
 
   @override
-  String get lineSourceRequired => 'Source Warehouse is mandatory.';
+  String get lineSourceRequired => 'From Location is mandatory.';
 
   @override
-  String get lineTargetRequired => 'Target Warehouse is mandatory.';
+  String get lineTargetRequired => 'To Location is mandatory.';
 
   @override
   String get lineSameWarehouse =>
-      'Source and Target Warehouse cannot be the same.';
+      'From Location and To Location cannot be the same.';
 
   @override
   String get lineGroupWarehouse =>
-      'A group or disabled warehouse cannot be used in a transaction.';
+      'A group or disabled location cannot be used in a transaction.';
 
   @override
   String get lineFraction => 'Quantity cannot be a fraction.';
@@ -1474,15 +1469,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openingNeedsValuationRate =>
-      'Opening Stock needs a Valuation Rate above zero.';
+      'Opening Stock needs a Unit Cost above zero.';
 
   @override
   String get refusedNegativeOpeningAmount =>
-      'An Opening Amount cannot be negative.';
+      'Starting Cash cannot be negative.';
 
   @override
   String get lineZeroRate =>
-      'Valuation Rate is mandatory. Tick Allow Zero Valuation Rate to receive at zero.';
+      'Unit Cost is mandatory. Tick Allow Zero Unit Cost to receive at zero.';
 
   @override
   String get lineSerialCount =>
@@ -1490,15 +1485,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lineEntriesQty =>
-      'The Serial / Batch Entries must add up to the quantity.';
+      'The Serial Numbers / Batches must add up to the quantity.';
 
   @override
   String get lineBatchOrSerialItem =>
-      'Batch and serial items are counted with a Stock Entry (Material Receipt or Issue), not here.';
+      'Batch and serial number items are counted with a Stock Movement (Stock In or Stock Out), not here.';
 
   @override
   String get lineDuplicateRow =>
-      'This item and warehouse are already on another row.';
+      'This item and location are already on another row.';
 
   @override
   String lineFractionAt(int row) {
@@ -1514,7 +1509,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String date,
     String voucher,
   ) {
-    return '$needed units of $item needed in $warehouse on $date for $voucher to complete this transaction. Available then: $available.';
+    return '$needed units of $item needed in Location $warehouse on $date for $voucher to complete this transaction. Available then: $available.';
   }
 
   @override
@@ -1525,12 +1520,12 @@ class AppLocalizationsEn extends AppLocalizations {
     String date,
     String voucher,
   ) {
-    return 'Batch $batch of $item would go below zero in $warehouse on $date for $voucher.';
+    return 'Batch $batch of $item would go below zero in Location $warehouse on $date for $voucher.';
   }
 
   @override
   String refusedStockFrozen(String date) {
-    return 'Stock is frozen up to $date: nothing on or before it can be submitted or cancelled.';
+    return 'Stock is locked up to $date: nothing on or before it can be posted or voided.';
   }
 
   @override
@@ -1544,7 +1539,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String refusedUnitInUse(String uom) {
-    return '$uom is used on a document: it cannot be removed or have its Conversion Factor changed.';
+    return '$uom is used on a document: it cannot be removed or have its Units per Pack changed.';
   }
 
   @override
@@ -1559,11 +1554,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get refusedDefaultWarehouse =>
-      'This is the Default Warehouse in Stock Settings, which the Cash Register sells from. It must stay enabled and cannot be a group. Choose another Default Warehouse first.';
+      'This is the Default Location in Stock Settings, which the Cash Register sells from. It must stay enabled and cannot be a group. Choose another Default Location first.';
 
   @override
   String get refusedWarehouseHasLedger =>
-      'A warehouse with stock ledger entries cannot become a group.';
+      'A location with stock history cannot become a group.';
 
   @override
   String refusedBatchRequired(String item) {
@@ -1577,12 +1572,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String refusedNotEnoughEntries(String item) {
-    return 'Not enough serial numbers or batches of $item in the source warehouse. Choose them in Serial / Batch Entries.';
+    return 'Not enough serial numbers or batches of $item in the From Location. Choose them in Serial Numbers / Batches.';
   }
 
   @override
   String refusedExpiredBatch(String batch) {
-    return 'Batch $batch has expired: it can leave stock only through a Material Issue.';
+    return 'Batch $batch has expired: it can leave stock only through Stock Out.';
   }
 
   @override
@@ -1592,17 +1587,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String refusedSerialNotAvailable(String serial) {
-    return 'Serial No $serial is not Available in the source warehouse.';
+    return 'Serial Number $serial is not Available in the From Location.';
   }
 
   @override
   String refusedSerialExists(String serial) {
-    return 'Serial No $serial already exists in stock.';
+    return 'Serial Number $serial already exists in stock.';
   }
 
   @override
   String refusedSerialMovedSince(String serial) {
-    return 'Serial No $serial has moved since this entry. Cancel the later documents first.';
+    return 'Serial Number $serial has moved since this entry. Void the later documents first.';
   }
 
   @override
@@ -1615,38 +1610,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String refusedExpiryRequired(String batch) {
-    return 'Batch $batch needs an Expiry Date: its item has Has Expiry Date and no Shelf Life In Days to work it out from.';
+    return 'Batch $batch needs an Expiry Date: its item has Has Expiry Date and no Shelf Life in Days to work it out from.';
   }
 
   @override
-  String get posOpeningEntry => 'POS Opening Entry';
+  String get posOpeningEntry => 'Open Register';
 
   @override
-  String get posClosingEntry => 'POS Closing Entry';
+  String get posClosingEntry => 'Close Register';
 
   @override
-  String get openingAmount => 'Opening Amount';
+  String get openingAmount => 'Starting Cash';
 
   @override
   String get openingHelp =>
-      'Count what is in the drawer for each payment mode, then open the session to start selling. Leave 0 if the drawer starts empty.';
+      'Count what is in the drawer for each payment method, then open the register to start selling. Leave 0 if the drawer starts empty.';
 
   @override
   String get openSession => 'Open';
 
   @override
   String cancelLastClosing(String name) {
-    return 'Cancel $name';
+    return 'Void $name';
   }
 
   @override
-  String get cancelClosingBody => 'The session it closed opens again.';
+  String get cancelClosingBody => 'The register it closed opens again.';
 
   @override
   String get searchItemHint => 'Search by item code, serial number or barcode';
 
   @override
-  String get noItemsFound => 'No items found';
+  String get noItemsFound => 'No items found.';
 
   @override
   String get cartEmpty => 'Scan or tap an item to start a sale.';
@@ -1658,7 +1653,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkout => 'Checkout';
 
   @override
-  String get grandTotal => 'Grand Total';
+  String get grandTotal => 'Total';
 
   @override
   String get roundedTotal => 'Rounded Total';
@@ -1688,7 +1683,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toBePaid => 'To Be Paid';
 
   @override
-  String get changeAmount => 'Change Amount';
+  String get changeAmount => 'Change Due';
 
   @override
   String get completeOrder => 'Complete Order';
@@ -1715,7 +1710,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remove => 'Remove';
 
   @override
-  String get unsavedChangesTitle => 'Unsaved changes';
+  String get unsavedChangesTitle => 'Unsaved Changes';
 
   @override
   String get unsavedChangesBody =>
@@ -1754,13 +1749,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get periodEndDate => 'Period End Date';
 
   @override
-  String get paymentReconciliation => 'Payment Reconciliation';
+  String get paymentReconciliation => 'Payments by Method';
 
   @override
   String get expectedAmount => 'Expected Amount';
 
   @override
-  String get closingAmount => 'Closing Amount';
+  String get closingAmount => 'Counted Cash';
 
   @override
   String get difference => 'Difference';
@@ -1769,11 +1764,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get totalTaxesAndCharges => 'Total Taxes and Charges';
 
   @override
-  String get closedWithBackup => 'Session closed. Backup saved.';
+  String get closedWithBackup => 'Register closed. Backup saved.';
 
   @override
   String closedBackupFailed(String error) {
-    return 'Session closed, but the backup failed: $error';
+    return 'Register closed, but the backup failed: $error';
   }
 
   @override
@@ -1785,15 +1780,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get lineNeedsEntries => 'Serial / batch entries are picked at Submit.';
+  String get lineNeedsEntries =>
+      'Serial numbers and batches are picked when you post.';
 
   @override
-  String get refusedNoOpenSession =>
-      'Open a POS session (POS Opening Entry) first.';
+  String get refusedNoOpenSession => 'Open the register first.';
 
   @override
   String get refusedAnotherSessionOpen =>
-      'A POS session is already open. Close it before opening another.';
+      'The register is already open. Close it before opening it again.';
 
   @override
   String get refusedEmptyCart => 'Add at least one item to the cart.';
@@ -1805,7 +1800,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String available,
     String needed,
   ) {
-    return 'Item is unavailable: $needed of $item needed in $warehouse; available: $available.';
+    return 'Item is unavailable: $needed of $item needed in Location $warehouse; available: $available.';
   }
 
   @override
@@ -1819,7 +1814,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get refusedNotLatestClosing =>
-      'Only the latest POS Closing Entry can be cancelled, and only while no newer session exists.';
+      'Only the latest register closing can be voided, and only while the register has not been opened since.';
 
   @override
   String get lineNotSalesItem => 'Item is not a sales item.';
@@ -1833,7 +1828,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lineBelowValuationRate =>
-      'Selling rate is below the item\'s valuation rate.';
+      'Selling rate is below the item\'s unit cost.';
 
   @override
   String get periodToday => 'Today';
@@ -1872,7 +1867,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taxes => 'Taxes';
 
   @override
-  String get returns => 'Returns';
+  String get returns => 'Refunds';
 
   @override
   String get stockValue => 'Stock Value';
@@ -1884,25 +1879,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get achievement => 'Achievement';
 
   @override
-  String get setSalesTarget => 'Set a monthly sales target';
+  String get setSalesTarget => 'Set a Monthly Sales Target';
 
   @override
   String get salesTrend => 'Sales Trend';
 
   @override
-  String get salesByItemGroup => 'Sales by Item Group';
+  String get salesByItemGroup => 'Sales by Category';
 
   @override
   String get topItems => 'Top Items';
 
   @override
-  String get paymentModes => 'Payment Modes';
+  String get paymentModes => 'Payment Methods';
 
   @override
   String get other => 'Other';
 
   @override
-  String get noSalesInPeriod => 'No sales in this period';
+  String get noSalesInPeriod => 'No sales in this period.';
 
   @override
   String get firstSaleHint => 'Complete your first sale to see your dashboard';
@@ -1911,7 +1906,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportSalesAnalytics => 'Sales Analytics';
 
   @override
-  String get reportItemWiseSales => 'Item-wise Sales';
+  String get reportItemWiseSales => 'Sales by Item';
 
   @override
   String get treeType => 'Tree Type';
@@ -1958,7 +1953,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get check => 'Check';
 
   @override
-  String get costMissing => 'No buying or valuation rate';
+  String get costMissing => 'No buying rate or unit cost.';
 
   @override
   String get netAmount => 'Net Amount';
@@ -1974,7 +1969,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get refusedReturnOriginal =>
-      'Only a submitted sale can be returned, and a return cannot be returned again.';
+      'Only a posted sale can be refunded, and a refund cannot be refunded again.';
 
   @override
   String get refusedNothingToReturn =>
@@ -1982,17 +1977,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String refusedReturnTooMuch(int row, String left) {
-    return 'Row $row: at most $left can still be returned.';
+    return 'Row $row: at most $left can still be refunded.';
   }
 
   @override
   String refusedReturnRate(int row) {
-    return 'Row $row: a return keeps the original rate. To credit part of the price, turn Update Stock off and lower the rate.';
+    return 'Row $row: a refund keeps the original rate. To credit part of the price, turn Update Stock off and lower the rate.';
   }
 
   @override
   String refusedReturnEntries(int row) {
-    return 'Row $row: choose one serial number or batch quantity per unit, from those sold on this line and not yet returned.';
+    return 'Row $row: choose one serial number or batch quantity per unit, from those sold on this line and not yet refunded.';
   }
 
   @override
@@ -2007,18 +2002,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get refusedCancelSessionClosed =>
-      'Its POS session is closed, so the drawer has been counted. Make a return instead.';
+      'The register has closed since this sale, so the drawer has been counted. Make a refund instead.';
 
   @override
   String get refusedCancelHasReturns =>
-      'A return has been made against this sale. Cancel the return first, or make another return.';
+      'A refund has been made against this sale. Void the refund first, or make another refund.';
 
   @override
   String get invoicesEmpty =>
       'Sales you complete at the Cash Register appear here.';
 
   @override
-  String get dateRange => 'Date range';
+  String get dateRange => 'Date Range';
 
   @override
   String noInvoiceNamed(String name) {
@@ -2026,10 +2021,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get returnAgainst => 'Return Against';
+  String get returnAgainst => 'Refund Against';
 
   @override
-  String get returnCreditNote => 'Return / Credit Note';
+  String get returnCreditNote => 'Refund';
 
   @override
   String get print => 'Print';
@@ -2048,7 +2043,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancelInvoiceBody =>
-      'Its stock movements are reversed and its payments leave the session\'s expected amounts. The invoice keeps its name, marked Cancelled.';
+      'Its stock movements are reversed and its payments leave the register\'s expected amounts. The invoice keeps its number, marked Voided.';
 
   @override
   String get included => 'included';
@@ -2057,13 +2052,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get salesInvoice => 'Sales Invoice';
 
   @override
-  String get creditNote => 'Credit Note';
+  String get creditNote => 'Refund';
 
   @override
   String get draftMark => 'DRAFT';
 
   @override
-  String get cancelledMark => 'CANCELLED';
+  String get cancelledMark => 'VOIDED';
 
   @override
   String get invoiceNo => 'Invoice No.';
@@ -2078,10 +2073,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formatStandard => 'Standard';
 
   @override
-  String get formatPosReceipt => 'POS Receipt';
+  String get formatPosReceipt => 'Receipt';
 
   @override
-  String get receiptPrinter => 'Receipt printer';
+  String get receiptPrinter => 'Receipt Printer';
 
   @override
   String get printerUnreachable =>
@@ -2096,7 +2091,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get printCancelledNotAllowed =>
-      'Cancelled invoices cannot be printed. Turn on Allow Print for Cancelled in Print Settings.';
+      'Voided invoices cannot be printed. Turn on Allow Print for Voided in Print Settings.';
 
   @override
   String get pdfPageSize => 'PDF Page Size';
@@ -2105,7 +2100,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repeatHeaderFooter => 'Repeat Header and Footer in PDF';
 
   @override
-  String get withLetterhead => 'Print With Letterhead';
+  String get withLetterhead => 'Print with Letterhead';
 
   @override
   String get compactItemPrint => 'Compact Item Print';
@@ -2115,10 +2110,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addDraftHeading =>
-      'Always add \"Draft\" Heading for printing draft documents';
+      'Always Add \"Draft\" Heading to Printed Drafts';
 
   @override
-  String get allowPrintForCancelled => 'Allow Print for Cancelled';
+  String get allowPrintForCancelled => 'Allow Print for Voided';
 
   @override
   String get printTaxesWithZeroAmount => 'Print Taxes with Zero Amount';
@@ -2127,16 +2122,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enableRawPrinting => 'Enable Raw Printing';
 
   @override
-  String get paperWidth => 'Paper width';
+  String get paperWidth => 'Paper Width';
 
   @override
-  String get charsPerLine => 'Characters per line';
+  String get charsPerLine => 'Characters per Line';
 
   @override
-  String get cutPaper => 'Cut paper after printing';
+  String get cutPaper => 'Cut Paper After Printing';
 
   @override
-  String get openCashDrawer => 'Open cash drawer after printing';
+  String get openCashDrawer => 'Open Cash Drawer After Printing';
 
   @override
   String get bluetoothNoPermission =>
@@ -2151,19 +2146,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'No Bluetooth printer is paired. Pair the printer in Android\'s Bluetooth settings first.';
 
   @override
-  String get bluetoothSettings => 'Bluetooth settings';
+  String get bluetoothSettings => 'Bluetooth Settings';
 
   @override
-  String get appPermissions => 'App permissions';
+  String get appPermissions => 'App Permissions';
 
   @override
   String get refresh => 'Refresh';
 
   @override
-  String get testPrint => 'Test print';
+  String get testPrint => 'Test Print';
 
   @override
-  String get sampleItem => 'Sample item';
+  String get sampleItem => 'Sample Item';
 
   @override
   String get logo => 'Logo';
@@ -2192,17 +2187,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateStockOff => 'Nothing moves in stock: a price-only credit.';
 
   @override
-  String get receivingWarehouse => 'Receiving warehouse';
+  String get receivingWarehouse => 'Receiving Location';
 
   @override
   String get refundAmount => 'Refund';
 
   @override
-  String get refundPaidIn => 'Refund paid in';
+  String get refundPaidIn => 'Refund Paid In';
 
   @override
   String returnable(String qty) {
-    return 'Still returnable: $qty';
+    return 'Still refundable: $qty';
   }
 
   @override
@@ -2211,15 +2206,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get submitReturnTitle => 'Submit this return?';
+  String get submitReturnTitle => 'Post this refund?';
 
   @override
   String submitReturnBody(String amount) {
-    return 'Refund $amount now. The return is numbered and cannot be edited; it can be cancelled while this session is open.';
+    return 'Refund $amount now. The refund is numbered and cannot be edited; it can be voided while the register is open.';
   }
 
   @override
-  String get allReturned => 'Everything on this sale has been returned.';
+  String get allReturned => 'Everything on this sale has been refunded.';
 
   @override
   String get sectionAccessibility => 'Accessibility';
@@ -2248,4 +2243,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String changeDown(String percent) {
     return 'Down $percent from the previous period';
   }
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String emptyThing(String thing) {
+    return 'No $thing has been added yet.';
+  }
+
+  @override
+  String get importOldHeaders =>
+      'This file uses the old column names. Download the new template.';
+
+  @override
+  String get chargeActual => 'Fixed Amount';
+
+  @override
+  String get chargeOnNetTotal => 'On Subtotal';
+
+  @override
+  String get chargeOnPreviousRowAmount => 'On Previous Row Amount';
+
+  @override
+  String get chargeOnPreviousRowTotal => 'On Previous Row Total';
+
+  @override
+  String get chargeOnItemQuantity => 'On Item Quantity';
+
+  @override
+  String get paymentTypeCash => 'Cash';
+
+  @override
+  String get paymentTypeBank => 'Bank';
+
+  @override
+  String get paymentTypeGeneral => 'General';
+
+  @override
+  String get paymentTypePhone => 'Phone';
+
+  @override
+  String get costingFifo => 'FIFO (Oldest First)';
+
+  @override
+  String get costingMovingAverage => 'Moving Average';
+
+  @override
+  String get pickFifo => 'Oldest First';
+
+  @override
+  String get pickLifo => 'Newest First';
+
+  @override
+  String get pickExpiry => 'Earliest Expiry';
+
+  @override
+  String get roundingBankers => 'Round Half to Even';
+
+  @override
+  String get roundingCommercial => 'Round Half Up';
 }

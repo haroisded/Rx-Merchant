@@ -41,8 +41,9 @@ Future<bool> saveCsv(String fileName, List<List<String>> rows) =>
     saveOutside(fileName, _csvBytes(rows), 'text/csv');
 
 /// Lets the owner pick a CSV file and returns its name and rows as text;
-/// null when none was picked.
-Future<(String, List<List<String>>)?> pickCsv() async {
+/// null when none was picked, or when its header uses an old ERPNext column
+/// name: that file is refused whole, with a message (Q20).
+Future<(String, List<List<String>>)?> pickCsv(BuildContext context) async {
   final picked = await FilePicker.pickFiles(
     type: FileType.custom,
     allowedExtensions: ['csv'],
@@ -52,13 +53,19 @@ Future<(String, List<List<String>>)?> pickCsv() async {
     await picked.single.readAsBytes(),
     allowMalformed: true,
   );
-  return (
-    picked.single.name,
-    [
-      for (final row in Csv().decode(text.replaceFirst('﻿', '')))
-        [for (final cell in row) '${cell ?? ''}'],
-    ],
-  );
+  final rows = [
+    for (final row in Csv().decode(text.replaceFirst('﻿', '')))
+      [for (final cell in row) '${cell ?? ''}'],
+  ];
+  if (rows.isNotEmpty && usesOldHeaders(rows.first)) {
+    if (context.mounted) {
+      await showProblems(context, [
+        AppLocalizations.of(context).importOldHeaders,
+      ]);
+    }
+    return null;
+  }
+  return (picked.single.name, rows);
 }
 
 String importProblemText(AppLocalizations l, ImportProblemKind kind) =>
@@ -123,8 +130,8 @@ class _DataImportPageState extends ConsumerState<DataImportPage> {
   }
 
   Future<void> _chooseFile() async {
-    final picked = await pickCsv();
-    if (picked == null) return;
+    final picked = await pickCsv(context);
+    if (picked == null || !mounted) return;
     final (name, table) = picked;
     setState(() {
       _reset();

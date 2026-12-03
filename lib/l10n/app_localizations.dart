@@ -151,7 +151,7 @@ abstract class AppLocalizations {
   /// Last entry of a link field's list: create a new master record
   ///
   /// In en, this message translates to:
-  /// **'Create new'**
+  /// **'Create New'**
   String get createNew;
 
   /// Button under a child table
@@ -175,7 +175,7 @@ abstract class AppLocalizations {
   /// Document status: docstatus 1
   ///
   /// In en, this message translates to:
-  /// **'Submitted'**
+  /// **'Posted'**
   String get statusSubmitted;
 
   /// Sales Invoice status
@@ -187,19 +187,19 @@ abstract class AppLocalizations {
   /// Sales Invoice status: the invoice is a return
   ///
   /// In en, this message translates to:
-  /// **'Return'**
+  /// **'Refund'**
   String get statusReturn;
 
   /// Sales Invoice status: a return exists against it
   ///
   /// In en, this message translates to:
-  /// **'Credit Note Issued'**
+  /// **'Refunded'**
   String get statusCreditNoteIssued;
 
   /// Document status: docstatus 2
   ///
   /// In en, this message translates to:
-  /// **'Cancelled'**
+  /// **'Voided'**
   String get statusCancelled;
 
   /// The name of this file's language, in that language. Shown in the language lists
@@ -271,7 +271,7 @@ abstract class AppLocalizations {
   /// No description provided for @emptyList.
   ///
   /// In en, this message translates to:
-  /// **'Nothing here yet.'**
+  /// **'No orders match.'**
   String get emptyList;
 
   /// No description provided for @disabled.
@@ -325,7 +325,7 @@ abstract class AppLocalizations {
   /// No description provided for @problemsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Cannot save'**
+  /// **'Cannot Save'**
   String get problemsTitle;
 
   /// No description provided for @fixFieldsToSave.
@@ -409,7 +409,7 @@ abstract class AppLocalizations {
   /// No description provided for @lockedAfterSubmit.
   ///
   /// In en, this message translates to:
-  /// **'Locked: documents have been submitted in this currency.'**
+  /// **'Locked: documents have been posted in this currency.'**
   String get lockedAfterSubmit;
 
   /// No description provided for @setOnStoreProfile.
@@ -439,7 +439,7 @@ abstract class AppLocalizations {
   /// No description provided for @refusedDefaultPriceList.
   ///
   /// In en, this message translates to:
-  /// **'This is the Default Price List in Selling Settings, which the Cash Register sells from. It must stay enabled. Choose another Default Price List first.'**
+  /// **'This is the Default Price List in Sales Settings, which the Cash Register sells from. It must stay enabled. Choose another Default Price List first.'**
   String get refusedDefaultPriceList;
 
   /// No description provided for @refusedSeriesBelowUsed.
@@ -463,7 +463,7 @@ abstract class AppLocalizations {
   /// No description provided for @refusedSessionOpen.
   ///
   /// In en, this message translates to:
-  /// **'Close the open POS session before restoring.'**
+  /// **'Close the register before restoring.'**
   String get refusedSessionOpen;
 
   /// No description provided for @wizardLanguage.
@@ -481,19 +481,19 @@ abstract class AppLocalizations {
   /// No description provided for @wizardStore.
   ///
   /// In en, this message translates to:
-  /// **'Your store'**
+  /// **'Your Store'**
   String get wizardStore;
 
   /// No description provided for @wizardDone.
   ///
   /// In en, this message translates to:
-  /// **'All set'**
+  /// **'All Set'**
   String get wizardDone;
 
   /// No description provided for @wizardDoneBody.
   ///
   /// In en, this message translates to:
-  /// **'{store} is ready to sell. Sales are tax-free until a Sales Taxes and Charges Template is made the Default.'**
+  /// **'{store} is ready to sell. Sales are tax-free until a Tax Profile is made the Default.'**
   String wizardDoneBody(String store);
 
   /// No description provided for @stepOf.
@@ -511,7 +511,7 @@ abstract class AppLocalizations {
   /// No description provided for @addFirstItem.
   ///
   /// In en, this message translates to:
-  /// **'Add your first item'**
+  /// **'Add Your First Item'**
   String get addFirstItem;
 
   /// No description provided for @groupStore.
@@ -565,7 +565,7 @@ abstract class AppLocalizations {
   /// No description provided for @globalDefaults.
   ///
   /// In en, this message translates to:
-  /// **'Global Defaults'**
+  /// **'Store Defaults'**
   String get globalDefaults;
 
   /// No description provided for @currency.
@@ -577,13 +577,13 @@ abstract class AppLocalizations {
   /// No description provided for @posSettings.
   ///
   /// In en, this message translates to:
-  /// **'POS Settings'**
+  /// **'Register Settings'**
   String get posSettings;
 
   /// No description provided for @modeOfPayment.
   ///
   /// In en, this message translates to:
-  /// **'Mode of Payment'**
+  /// **'Payment Method'**
   String get modeOfPayment;
 
   /// No description provided for @priceList.
@@ -595,7 +595,7 @@ abstract class AppLocalizations {
   /// No description provided for @sellingSettings.
   ///
   /// In en, this message translates to:
-  /// **'Selling Settings'**
+  /// **'Sales Settings'**
   String get sellingSettings;
 
   /// No description provided for @tax.
@@ -607,13 +607,13 @@ abstract class AppLocalizations {
   /// No description provided for @salesTaxesTemplate.
   ///
   /// In en, this message translates to:
-  /// **'Sales Taxes and Charges Template'**
+  /// **'Tax Profile'**
   String get salesTaxesTemplate;
 
   /// No description provided for @itemTaxTemplate.
   ///
   /// In en, this message translates to:
-  /// **'Item Tax Template'**
+  /// **'Item Tax Rate'**
   String get itemTaxTemplate;
 
   /// No description provided for @stockSettings.
@@ -631,13 +631,13 @@ abstract class AppLocalizations {
   /// No description provided for @letterHead.
   ///
   /// In en, this message translates to:
-  /// **'Letter Head'**
+  /// **'Receipt Header'**
   String get letterHead;
 
   /// No description provided for @printHeading.
   ///
   /// In en, this message translates to:
-  /// **'Print Heading'**
+  /// **'Receipt Title'**
   String get printHeading;
 
   /// No description provided for @termsAndConditions.
@@ -649,7 +649,7 @@ abstract class AppLocalizations {
   /// No description provided for @namingSeries.
   ///
   /// In en, this message translates to:
-  /// **'Naming Series'**
+  /// **'Document Numbering'**
   String get namingSeries;
 
   /// No description provided for @dataImport.
@@ -775,13 +775,13 @@ abstract class AppLocalizations {
   /// No description provided for @floatPrecision.
   ///
   /// In en, this message translates to:
-  /// **'Float Precision'**
+  /// **'Quantity Decimals'**
   String get floatPrecision;
 
   /// No description provided for @currencyPrecision.
   ///
   /// In en, this message translates to:
-  /// **'Currency Precision'**
+  /// **'Money Decimals'**
   String get currencyPrecision;
 
   /// No description provided for @roundingMethod.
@@ -823,19 +823,19 @@ abstract class AppLocalizations {
   /// No description provided for @fallbackToDefaultPriceList.
   ///
   /// In en, this message translates to:
-  /// **'Use prices from Default Price List as fallback'**
+  /// **'Use Default Price List as Fallback'**
   String get fallbackToDefaultPriceList;
 
   /// No description provided for @editablePriceListRate.
   ///
   /// In en, this message translates to:
-  /// **'Allow editing Price List rate in transactions'**
+  /// **'Allow Editing Price List Rate in Sales'**
   String get editablePriceListRate;
 
   /// No description provided for @validateSellingPrice.
   ///
   /// In en, this message translates to:
-  /// **'Validate selling price against purchase or valuation rate'**
+  /// **'Check Selling Price Against Unit Cost'**
   String get validateSellingPrice;
 
   /// No description provided for @currencyCode.
@@ -877,13 +877,13 @@ abstract class AppLocalizations {
   /// No description provided for @priceNotUomDependent.
   ///
   /// In en, this message translates to:
-  /// **'Price Not UOM Dependent'**
+  /// **'Same Price for Every Unit'**
   String get priceNotUomDependent;
 
   /// No description provided for @salesTaxesAndCharges.
   ///
   /// In en, this message translates to:
-  /// **'Sales Taxes and Charges'**
+  /// **'Taxes and Charges'**
   String get salesTaxesAndCharges;
 
   /// No description provided for @taxRate.
@@ -901,7 +901,7 @@ abstract class AppLocalizations {
   /// No description provided for @amountPerUnit.
   ///
   /// In en, this message translates to:
-  /// **'Amount per unit'**
+  /// **'Amount per Unit'**
   String get amountPerUnit;
 
   /// No description provided for @referenceRow.
@@ -913,13 +913,13 @@ abstract class AppLocalizations {
   /// No description provided for @includedInBasicRate.
   ///
   /// In en, this message translates to:
-  /// **'Is this Tax included in Basic Rate?'**
+  /// **'Included in Price'**
   String get includedInBasicRate;
 
   /// No description provided for @tryIt.
   ///
   /// In en, this message translates to:
-  /// **'Try it'**
+  /// **'Try It'**
   String get tryIt;
 
   /// No description provided for @tryItFixRows.
@@ -931,7 +931,7 @@ abstract class AppLocalizations {
   /// No description provided for @netTotal.
   ///
   /// In en, this message translates to:
-  /// **'Net Total'**
+  /// **'Subtotal'**
   String get netTotal;
 
   /// No description provided for @totalQuantity.
@@ -979,13 +979,13 @@ abstract class AppLocalizations {
   /// No description provided for @taxRowActualIncluded.
   ///
   /// In en, this message translates to:
-  /// **'An Actual row cannot be included in the Basic Rate.'**
+  /// **'A Fixed Amount row cannot be included in the price.'**
   String get taxRowActualIncluded;
 
   /// No description provided for @taxRowIncludedReferenceNotIncluded.
   ///
   /// In en, this message translates to:
-  /// **'The referenced row must also be included in the Basic Rate.'**
+  /// **'The referenced row must also be included in the price.'**
   String get taxRowIncludedReferenceNotIncluded;
 
   /// No description provided for @taxRowDuplicateTax.
@@ -1009,7 +1009,7 @@ abstract class AppLocalizations {
   /// No description provided for @itemTaxTemplateHelp.
   ///
   /// In en, this message translates to:
-  /// **'A rate here replaces the rate of the same tax for the items using this template. Not Applicable removes the tax; a rate of 0 keeps the item taxable at zero.'**
+  /// **'A rate here replaces the rate of the same tax for the items given this Item Tax Rate. Not Applicable removes the tax; a rate of 0 keeps the item taxable at zero.'**
   String get itemTaxTemplateHelp;
 
   /// No description provided for @paymentMethods.
@@ -1021,7 +1021,7 @@ abstract class AppLocalizations {
   /// No description provided for @defaultModeOfPayment.
   ///
   /// In en, this message translates to:
-  /// **'Default Mode of Payment'**
+  /// **'Default Payment Method'**
   String get defaultModeOfPayment;
 
   /// No description provided for @configurations.
@@ -1033,13 +1033,13 @@ abstract class AppLocalizations {
   /// No description provided for @hideImages.
   ///
   /// In en, this message translates to:
-  /// **'Hide images'**
+  /// **'Hide Images'**
   String get hideImages;
 
   /// No description provided for @hideUnavailableItems.
   ///
   /// In en, this message translates to:
-  /// **'Hide unavailable Items'**
+  /// **'Hide Unavailable Items'**
   String get hideUnavailableItems;
 
   /// No description provided for @allowRateChange.
@@ -1051,7 +1051,7 @@ abstract class AppLocalizations {
   /// No description provided for @autoAddItemToCart.
   ///
   /// In en, this message translates to:
-  /// **'Automatically Add Filtered Item To Cart'**
+  /// **'Automatically Add Filtered Item to Cart'**
   String get autoAddItemToCart;
 
   /// No description provided for @allowDiscountChange.
@@ -1069,7 +1069,7 @@ abstract class AppLocalizations {
   /// No description provided for @setGrandTotalToDefaultMop.
   ///
   /// In en, this message translates to:
-  /// **'Set Grand Total to Default Payment Method'**
+  /// **'Set Total to Default Payment Method'**
   String get setGrandTotalToDefaultMop;
 
   /// No description provided for @printReceiptOnOrderComplete.
@@ -1111,7 +1111,7 @@ abstract class AppLocalizations {
   /// No description provided for @newPattern.
   ///
   /// In en, this message translates to:
-  /// **'New series'**
+  /// **'New Series'**
   String get newPattern;
 
   /// No description provided for @namingSeriesHelp.
@@ -1183,7 +1183,7 @@ abstract class AppLocalizations {
   /// No description provided for @importNotes.
   ///
   /// In en, this message translates to:
-  /// **'In the file, numbers use a dot for decimals and dates are YYYY‑MM‑DD; Maintain Stock and Is Sales Item are 1 or 0. Opening stock is entered through Stock Reconciliation.'**
+  /// **'In the file, numbers use a dot for decimals and dates are YYYY‑MM‑DD; Maintain Stock and Is Sales Item are 1 or 0. Opening stock is entered through a Stock Count.'**
   String get importNotes;
 
   /// No description provided for @downloadTemplate.
@@ -1219,7 +1219,7 @@ abstract class AppLocalizations {
   /// No description provided for @doNotImport.
   ///
   /// In en, this message translates to:
-  /// **'Do not import'**
+  /// **'Do Not Import'**
   String get doNotImport;
 
   /// No description provided for @importWarnings.
@@ -1231,7 +1231,7 @@ abstract class AppLocalizations {
   /// No description provided for @importLog.
   ///
   /// In en, this message translates to:
-  /// **'Import log ({count})'**
+  /// **'Import Log ({count})'**
   String importLog(int count);
 
   /// No description provided for @row.
@@ -1273,49 +1273,49 @@ abstract class AppLocalizations {
   /// No description provided for @importMissing.
   ///
   /// In en, this message translates to:
-  /// **'Missing mandatory value'**
+  /// **'Missing mandatory value.'**
   String get importMissing;
 
   /// No description provided for @importDuplicate.
   ///
   /// In en, this message translates to:
-  /// **'Duplicate Name'**
+  /// **'Duplicate name.'**
   String get importDuplicate;
 
   /// No description provided for @importNotFound.
   ///
   /// In en, this message translates to:
-  /// **'Record not found'**
+  /// **'Record not found.'**
   String get importNotFound;
 
   /// No description provided for @importUnknownLink.
   ///
   /// In en, this message translates to:
-  /// **'Does not exist'**
+  /// **'Does not exist.'**
   String get importUnknownLink;
 
   /// No description provided for @importBadValue.
   ///
   /// In en, this message translates to:
-  /// **'Not an allowed value'**
+  /// **'Not an allowed value.'**
   String get importBadValue;
 
   /// No description provided for @importBadDate.
   ///
   /// In en, this message translates to:
-  /// **'Not a valid date, or Valid Upto is before Valid From'**
+  /// **'Not a valid date, or Valid Upto is before Valid From.'**
   String get importBadDate;
 
   /// No description provided for @importBadBarcode.
   ///
   /// In en, this message translates to:
-  /// **'Not a valid barcode for this Barcode Type'**
+  /// **'Not a valid barcode for this Barcode Type.'**
   String get importBadBarcode;
 
   /// No description provided for @importOverlappingPrice.
   ///
   /// In en, this message translates to:
-  /// **'Overlaps another price for the same item, price list and unit'**
+  /// **'Overlaps another price for the same item, price list and unit.'**
   String get importOverlappingPrice;
 
   /// No description provided for @exportedRows.
@@ -1333,13 +1333,13 @@ abstract class AppLocalizations {
   /// No description provided for @backUpNow.
   ///
   /// In en, this message translates to:
-  /// **'Back up now'**
+  /// **'Back Up Now'**
   String get backUpNow;
 
   /// No description provided for @restoreFromFile.
   ///
   /// In en, this message translates to:
-  /// **'Restore from file'**
+  /// **'Restore from File'**
   String get restoreFromFile;
 
   /// No description provided for @backedUp.
@@ -1393,8 +1393,8 @@ abstract class AppLocalizations {
   /// No description provided for @unexpectedError.
   ///
   /// In en, this message translates to:
-  /// **'Something went wrong: {detail}'**
-  String unexpectedError(String detail);
+  /// **'This couldn\'t be completed. Try again; if it keeps failing, back up your data and restart the app.'**
+  String get unexpectedError;
 
   /// No description provided for @wizardRestoreHint.
   ///
@@ -1405,7 +1405,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreFromBackup.
   ///
   /// In en, this message translates to:
-  /// **'Restore from backup'**
+  /// **'Restore from Backup'**
   String get restoreFromBackup;
 
   /// No description provided for @groupItemsAndPricing.
@@ -1423,7 +1423,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupSerialAndBatch.
   ///
   /// In en, this message translates to:
-  /// **'Serial No and Batch'**
+  /// **'Serial Numbers and Batches'**
   String get groupSerialAndBatch;
 
   /// No description provided for @groupSettings.
@@ -1447,7 +1447,7 @@ abstract class AppLocalizations {
   /// No description provided for @itemGroup.
   ///
   /// In en, this message translates to:
-  /// **'Item Group'**
+  /// **'Category'**
   String get itemGroup;
 
   /// No description provided for @itemPrice.
@@ -1465,25 +1465,25 @@ abstract class AppLocalizations {
   /// No description provided for @itemAttribute.
   ///
   /// In en, this message translates to:
-  /// **'Item Attribute'**
+  /// **'Option'**
   String get itemAttribute;
 
   /// No description provided for @stockEntry.
   ///
   /// In en, this message translates to:
-  /// **'Stock Entry'**
+  /// **'Stock Movement'**
   String get stockEntry;
 
   /// No description provided for @stockReconciliation.
   ///
   /// In en, this message translates to:
-  /// **'Stock Reconciliation'**
+  /// **'Stock Count'**
   String get stockReconciliation;
 
   /// No description provided for @serialNo.
   ///
   /// In en, this message translates to:
-  /// **'Serial No'**
+  /// **'Serial Number'**
   String get serialNo;
 
   /// No description provided for @batch.
@@ -1495,19 +1495,19 @@ abstract class AppLocalizations {
   /// No description provided for @warehouse.
   ///
   /// In en, this message translates to:
-  /// **'Warehouse'**
+  /// **'Location'**
   String get warehouse;
 
   /// No description provided for @uom.
   ///
   /// In en, this message translates to:
-  /// **'UOM'**
+  /// **'Unit'**
   String get uom;
 
   /// No description provided for @reportStockLedger.
   ///
   /// In en, this message translates to:
-  /// **'Stock Ledger'**
+  /// **'Stock History'**
   String get reportStockLedger;
 
   /// No description provided for @reportStockBalance.
@@ -1525,13 +1525,13 @@ abstract class AppLocalizations {
   /// No description provided for @reportBatchBalance.
   ///
   /// In en, this message translates to:
-  /// **'Batch-wise Balance History'**
+  /// **'Batch Balance History'**
   String get reportBatchBalance;
 
   /// No description provided for @reportSerialNoLedger.
   ///
   /// In en, this message translates to:
-  /// **'Serial No Ledger'**
+  /// **'Serial Number History'**
   String get reportSerialNoLedger;
 
   /// No description provided for @reportItemPriceStock.
@@ -1675,37 +1675,37 @@ abstract class AppLocalizations {
   /// No description provided for @submit.
   ///
   /// In en, this message translates to:
-  /// **'Submit'**
+  /// **'Post'**
   String get submit;
 
   /// No description provided for @submitTitle.
   ///
   /// In en, this message translates to:
-  /// **'Submit this document?'**
+  /// **'Post this document?'**
   String get submitTitle;
 
   /// No description provided for @submitBody.
   ///
   /// In en, this message translates to:
-  /// **'A submitted document changes stock and cannot be edited. To change it later, cancel and amend it.'**
+  /// **'A posted document changes stock and cannot be edited. To change it later, void it and amend it.'**
   String get submitBody;
 
   /// No description provided for @cancelDocument.
   ///
   /// In en, this message translates to:
-  /// **'Cancel'**
+  /// **'Void'**
   String get cancelDocument;
 
   /// No description provided for @cancelTitle.
   ///
   /// In en, this message translates to:
-  /// **'Cancel this document?'**
+  /// **'Void this document?'**
   String get cancelTitle;
 
   /// No description provided for @cancelBody.
   ///
   /// In en, this message translates to:
-  /// **'Its stock movements are reversed. The document stays, marked Cancelled.'**
+  /// **'Its stock movements are reversed. The document stays, marked Voided.'**
   String get cancelBody;
 
   /// No description provided for @amend.
@@ -1723,19 +1723,19 @@ abstract class AppLocalizations {
   /// No description provided for @noEntries.
   ///
   /// In en, this message translates to:
-  /// **'No entries for these filters'**
+  /// **'No entries for these filters.'**
   String get noEntries;
 
   /// No description provided for @treeView.
   ///
   /// In en, this message translates to:
-  /// **'Tree view'**
+  /// **'Tree View'**
   String get treeView;
 
   /// No description provided for @listView.
   ///
   /// In en, this message translates to:
-  /// **'List view'**
+  /// **'List View'**
   String get listView;
 
   /// No description provided for @addChild.
@@ -1759,25 +1759,25 @@ abstract class AppLocalizations {
   /// No description provided for @takePhoto.
   ///
   /// In en, this message translates to:
-  /// **'Take photo'**
+  /// **'Take Photo'**
   String get takePhoto;
 
   /// No description provided for @choosePhoto.
   ///
   /// In en, this message translates to:
-  /// **'Choose photo'**
+  /// **'Choose Photo'**
   String get choosePhoto;
 
   /// No description provided for @chooseWarehouseFirst.
   ///
   /// In en, this message translates to:
-  /// **'Choose the Default Warehouse first.'**
+  /// **'Choose the Default Location first.'**
   String get chooseWarehouseFirst;
 
   /// No description provided for @csvRowInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Item Code, Warehouse or Quantity is missing or not found.'**
+  /// **'Item Code, Location or Quantity is missing or not found.'**
   String get csvRowInvalid;
 
   /// No description provided for @validFrom.
@@ -1849,7 +1849,7 @@ abstract class AppLocalizations {
   /// No description provided for @itemCodeBySeries.
   ///
   /// In en, this message translates to:
-  /// **'Item Code (set on save from the naming series)'**
+  /// **'Item Code (set on save from Document Numbering)'**
   String get itemCodeBySeries;
 
   /// No description provided for @itemName.
@@ -1861,7 +1861,7 @@ abstract class AppLocalizations {
   /// No description provided for @defaultUom.
   ///
   /// In en, this message translates to:
-  /// **'Default Unit of Measure'**
+  /// **'Default Unit'**
   String get defaultUom;
 
   /// No description provided for @maintainStock.
@@ -1885,7 +1885,7 @@ abstract class AppLocalizations {
   /// No description provided for @valuationRate.
   ///
   /// In en, this message translates to:
-  /// **'Valuation Rate'**
+  /// **'Unit Cost'**
   String get valuationRate;
 
   /// No description provided for @standardSellingRate.
@@ -1921,7 +1921,7 @@ abstract class AppLocalizations {
   /// No description provided for @shelfLifeInDays.
   ///
   /// In en, this message translates to:
-  /// **'Shelf Life In Days'**
+  /// **'Shelf Life in Days'**
   String get shelfLifeInDays;
 
   /// No description provided for @endOfLife.
@@ -1933,13 +1933,13 @@ abstract class AppLocalizations {
   /// No description provided for @warrantyPeriodDays.
   ///
   /// In en, this message translates to:
-  /// **'Warranty Period (in days)'**
+  /// **'Warranty Period (in Days)'**
   String get warrantyPeriodDays;
 
   /// No description provided for @valuationMethod.
   ///
   /// In en, this message translates to:
-  /// **'Valuation Method'**
+  /// **'Costing Method'**
   String get valuationMethod;
 
   /// No description provided for @asInStockSettings.
@@ -1951,25 +1951,25 @@ abstract class AppLocalizations {
   /// No description provided for @allowNegativeStock.
   ///
   /// In en, this message translates to:
-  /// **'Allow Negative Stock'**
+  /// **'Allow Selling Below Zero'**
   String get allowNegativeStock;
 
   /// No description provided for @defaultWarehouse.
   ///
   /// In en, this message translates to:
-  /// **'Default Warehouse'**
+  /// **'Default Location'**
   String get defaultWarehouse;
 
   /// No description provided for @unitsOfMeasure.
   ///
   /// In en, this message translates to:
-  /// **'Units of Measure'**
+  /// **'Units'**
   String get unitsOfMeasure;
 
   /// No description provided for @conversionFactor.
   ///
   /// In en, this message translates to:
-  /// **'Conversion Factor'**
+  /// **'Units per Pack'**
   String get conversionFactor;
 
   /// No description provided for @autoReorder.
@@ -1993,7 +1993,7 @@ abstract class AppLocalizations {
   /// No description provided for @hasBatchNo.
   ///
   /// In en, this message translates to:
-  /// **'Has Batch No'**
+  /// **'Track Batches'**
   String get hasBatchNo;
 
   /// No description provided for @createNewBatch.
@@ -2017,7 +2017,7 @@ abstract class AppLocalizations {
   /// No description provided for @hasSerialNo.
   ///
   /// In en, this message translates to:
-  /// **'Has Serial No'**
+  /// **'Track Serial Numbers'**
   String get hasSerialNo;
 
   /// No description provided for @serialNoSeries.
@@ -2029,7 +2029,7 @@ abstract class AppLocalizations {
   /// No description provided for @defaultSalesUom.
   ///
   /// In en, this message translates to:
-  /// **'Default Sales Unit of Measure'**
+  /// **'Default Sales Unit'**
   String get defaultSalesUom;
 
   /// No description provided for @maxDiscount.
@@ -2077,7 +2077,7 @@ abstract class AppLocalizations {
   /// No description provided for @lockedAfterStock.
   ///
   /// In en, this message translates to:
-  /// **'Read-only: this item already has stock ledger entries.'**
+  /// **'Read-only: this item already has stock history.'**
   String get lockedAfterStock;
 
   /// No description provided for @addItem.
@@ -2089,7 +2089,7 @@ abstract class AppLocalizations {
   /// No description provided for @importItems.
   ///
   /// In en, this message translates to:
-  /// **'Import items'**
+  /// **'Import Items'**
   String get importItems;
 
   /// No description provided for @searchItems.
@@ -2101,7 +2101,7 @@ abstract class AppLocalizations {
   /// No description provided for @addPrice.
   ///
   /// In en, this message translates to:
-  /// **'Add price'**
+  /// **'Add Price'**
   String get addPrice;
 
   /// No description provided for @stockLevels.
@@ -2113,7 +2113,7 @@ abstract class AppLocalizations {
   /// No description provided for @itemTaxHelp.
   ///
   /// In en, this message translates to:
-  /// **'The template whose Valid From is the latest on or before the sale applies; without one, the Item Group\'s template applies.'**
+  /// **'The rate whose Valid From is the latest on or before the sale applies; without one, the Category\'s rate applies.'**
   String get itemTaxHelp;
 
   /// No description provided for @itemCodificationTitle.
@@ -2143,7 +2143,7 @@ abstract class AppLocalizations {
   /// No description provided for @attributes.
   ///
   /// In en, this message translates to:
-  /// **'Attributes'**
+  /// **'Options'**
   String get attributes;
 
   /// No description provided for @singleVariant.
@@ -2161,7 +2161,7 @@ abstract class AppLocalizations {
   /// No description provided for @variantsHelp.
   ///
   /// In en, this message translates to:
-  /// **'Turn on Has Variants to make this item a template, then add its attributes.'**
+  /// **'Turn on Has Variants to make this item a template, then add its options.'**
   String get variantsHelp;
 
   /// No description provided for @variantsCreated.
@@ -2173,13 +2173,13 @@ abstract class AppLocalizations {
   /// No description provided for @variantsToCreate.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{Tick at least one value per attribute} =1{1 variant} other{{count} variants}}'**
+  /// **'{count, plural, =0{Tick at least one value per option} =1{1 variant} other{{count} variants}}'**
   String variantsToCreate(int count);
 
   /// No description provided for @attributeName.
   ///
   /// In en, this message translates to:
-  /// **'Attribute Name'**
+  /// **'Option Name'**
   String get attributeName;
 
   /// No description provided for @numericValues.
@@ -2209,13 +2209,13 @@ abstract class AppLocalizations {
   /// No description provided for @attributeValues.
   ///
   /// In en, this message translates to:
-  /// **'Item Attribute Values'**
+  /// **'Option Values'**
   String get attributeValues;
 
   /// No description provided for @attributeValue.
   ///
   /// In en, this message translates to:
-  /// **'Attribute Value'**
+  /// **'Option Value'**
   String get attributeValue;
 
   /// No description provided for @badNumericRange.
@@ -2233,37 +2233,37 @@ abstract class AppLocalizations {
   /// No description provided for @mustBeWholeNumber.
   ///
   /// In en, this message translates to:
-  /// **'Must be Whole Number'**
+  /// **'Must be a whole number.'**
   String get mustBeWholeNumber;
 
   /// No description provided for @warehouseName.
   ///
   /// In en, this message translates to:
-  /// **'Warehouse Name'**
+  /// **'Location Name'**
   String get warehouseName;
 
   /// No description provided for @parentWarehouse.
   ///
   /// In en, this message translates to:
-  /// **'Parent Warehouse'**
+  /// **'Parent Location'**
   String get parentWarehouse;
 
   /// No description provided for @warehouseType.
   ///
   /// In en, this message translates to:
-  /// **'Warehouse Type'**
+  /// **'Location Type'**
   String get warehouseType;
 
   /// No description provided for @itemGroupName.
   ///
   /// In en, this message translates to:
-  /// **'Item Group Name'**
+  /// **'Category Name'**
   String get itemGroupName;
 
   /// No description provided for @parentItemGroup.
   ///
   /// In en, this message translates to:
-  /// **'Parent Item Group'**
+  /// **'Parent Category'**
   String get parentItemGroup;
 
   /// No description provided for @itemNamingBy.
@@ -2275,19 +2275,19 @@ abstract class AppLocalizations {
   /// No description provided for @defaultItemGroup.
   ///
   /// In en, this message translates to:
-  /// **'Default Item Group'**
+  /// **'Default Category'**
   String get defaultItemGroup;
 
   /// No description provided for @defaultStockUom.
   ///
   /// In en, this message translates to:
-  /// **'Default Stock UOM'**
+  /// **'Default Stock Unit'**
   String get defaultStockUom;
 
   /// No description provided for @defaultValuationMethod.
   ///
   /// In en, this message translates to:
-  /// **'Default Valuation Method'**
+  /// **'Default Costing Method'**
   String get defaultValuationMethod;
 
   /// No description provided for @lockedValuationMethod.
@@ -2311,37 +2311,37 @@ abstract class AppLocalizations {
   /// No description provided for @autoInsertPriceListRate.
   ///
   /// In en, this message translates to:
-  /// **'Auto insert Price List rate if missing'**
+  /// **'Auto Insert Price List Rate if Missing'**
   String get autoInsertPriceListRate;
 
   /// No description provided for @showLowStockAlerts.
   ///
   /// In en, this message translates to:
-  /// **'Show low-stock alerts'**
+  /// **'Show Low-Stock Alerts'**
   String get showLowStockAlerts;
 
   /// No description provided for @stockFrozenUpto.
   ///
   /// In en, this message translates to:
-  /// **'Stock Frozen Upto'**
+  /// **'Lock Stock Before'**
   String get stockFrozenUpto;
 
   /// No description provided for @enableSerialAndBatch.
   ///
   /// In en, this message translates to:
-  /// **'Enable Serial and Batch No for Item'**
+  /// **'Enable Serial Numbers and Batches for Items'**
   String get enableSerialAndBatch;
 
   /// No description provided for @pickSerialBatchBasedOn.
   ///
   /// In en, this message translates to:
-  /// **'Pick Serial / Batch Based On'**
+  /// **'Pick Serial Numbers and Batches By'**
   String get pickSerialBatchBasedOn;
 
   /// No description provided for @autoCreateBundleForOutward.
   ///
   /// In en, this message translates to:
-  /// **'Auto Create Serial and Batch Bundle For Outward'**
+  /// **'Pick Serial Numbers and Batches Automatically on Stock Out'**
   String get autoCreateBundleForOutward;
 
   /// No description provided for @batchId.
@@ -2389,7 +2389,7 @@ abstract class AppLocalizations {
   /// No description provided for @serialBatchEntries.
   ///
   /// In en, this message translates to:
-  /// **'Serial / Batch Entries'**
+  /// **'Serial Numbers / Batches'**
   String get serialBatchEntries;
 
   /// No description provided for @autoFetch.
@@ -2401,7 +2401,7 @@ abstract class AppLocalizations {
   /// No description provided for @createSerialsFromRange.
   ///
   /// In en, this message translates to:
-  /// **'Create Serial Nos from Range'**
+  /// **'Create Serial Numbers from Range'**
   String get createSerialsFromRange;
 
   /// No description provided for @serialRange.
@@ -2431,19 +2431,19 @@ abstract class AppLocalizations {
   /// No description provided for @materialReceipt.
   ///
   /// In en, this message translates to:
-  /// **'Material Receipt'**
+  /// **'Stock In'**
   String get materialReceipt;
 
   /// No description provided for @materialIssue.
   ///
   /// In en, this message translates to:
-  /// **'Material Issue'**
+  /// **'Stock Out'**
   String get materialIssue;
 
   /// No description provided for @materialTransfer.
   ///
   /// In en, this message translates to:
-  /// **'Material Transfer'**
+  /// **'Move Stock'**
   String get materialTransfer;
 
   /// No description provided for @editPostingDateTime.
@@ -2461,43 +2461,43 @@ abstract class AppLocalizations {
   /// No description provided for @defaultSourceWarehouse.
   ///
   /// In en, this message translates to:
-  /// **'Default Source Warehouse'**
+  /// **'Default From Location'**
   String get defaultSourceWarehouse;
 
   /// No description provided for @defaultTargetWarehouse.
   ///
   /// In en, this message translates to:
-  /// **'Default Target Warehouse'**
+  /// **'Default To Location'**
   String get defaultTargetWarehouse;
 
   /// No description provided for @sourceWarehouse.
   ///
   /// In en, this message translates to:
-  /// **'Source Warehouse'**
+  /// **'From Location'**
   String get sourceWarehouse;
 
   /// No description provided for @targetWarehouse.
   ///
   /// In en, this message translates to:
-  /// **'Target Warehouse'**
+  /// **'To Location'**
   String get targetWarehouse;
 
   /// No description provided for @stockQty.
   ///
   /// In en, this message translates to:
-  /// **'Qty as per Stock UOM'**
+  /// **'Qty in Stock Unit'**
   String get stockQty;
 
   /// No description provided for @basicRatePerStockUom.
   ///
   /// In en, this message translates to:
-  /// **'Basic Rate (as per Stock UOM)'**
+  /// **'Rate per Stock Unit'**
   String get basicRatePerStockUom;
 
   /// No description provided for @allowZeroValuationRate.
   ///
   /// In en, this message translates to:
-  /// **'Allow Zero Valuation Rate'**
+  /// **'Allow Zero Unit Cost'**
   String get allowZeroValuationRate;
 
   /// No description provided for @additionalCosts.
@@ -2545,7 +2545,7 @@ abstract class AppLocalizations {
   /// No description provided for @fetchItems.
   ///
   /// In en, this message translates to:
-  /// **'Fetch Items from Warehouse'**
+  /// **'Fetch Items from Location'**
   String get fetchItems;
 
   /// No description provided for @currentQty.
@@ -2557,7 +2557,7 @@ abstract class AppLocalizations {
   /// No description provided for @currentValuationRate.
   ///
   /// In en, this message translates to:
-  /// **'Current Valuation Rate'**
+  /// **'Current Unit Cost'**
   String get currentValuationRate;
 
   /// No description provided for @quantityDifference.
@@ -2581,7 +2581,7 @@ abstract class AppLocalizations {
   /// No description provided for @stockUom.
   ///
   /// In en, this message translates to:
-  /// **'Stock UOM'**
+  /// **'Stock Unit'**
   String get stockUom;
 
   /// No description provided for @inQty.
@@ -2623,13 +2623,13 @@ abstract class AppLocalizations {
   /// No description provided for @voucherType.
   ///
   /// In en, this message translates to:
-  /// **'Voucher Type'**
+  /// **'Document Type'**
   String get voucherType;
 
   /// No description provided for @voucherNo.
   ///
   /// In en, this message translates to:
-  /// **'Voucher #'**
+  /// **'Document #'**
   String get voucherNo;
 
   /// No description provided for @openingQty.
@@ -2695,31 +2695,31 @@ abstract class AppLocalizations {
   /// No description provided for @conversionFactorNotPositive.
   ///
   /// In en, this message translates to:
-  /// **'Conversion Factor must be above zero.'**
+  /// **'Units per Pack must be above zero.'**
   String get conversionFactorNotPositive;
 
   /// No description provided for @lineSourceRequired.
   ///
   /// In en, this message translates to:
-  /// **'Source Warehouse is mandatory.'**
+  /// **'From Location is mandatory.'**
   String get lineSourceRequired;
 
   /// No description provided for @lineTargetRequired.
   ///
   /// In en, this message translates to:
-  /// **'Target Warehouse is mandatory.'**
+  /// **'To Location is mandatory.'**
   String get lineTargetRequired;
 
   /// No description provided for @lineSameWarehouse.
   ///
   /// In en, this message translates to:
-  /// **'Source and Target Warehouse cannot be the same.'**
+  /// **'From Location and To Location cannot be the same.'**
   String get lineSameWarehouse;
 
   /// No description provided for @lineGroupWarehouse.
   ///
   /// In en, this message translates to:
-  /// **'A group or disabled warehouse cannot be used in a transaction.'**
+  /// **'A group or disabled location cannot be used in a transaction.'**
   String get lineGroupWarehouse;
 
   /// No description provided for @lineFraction.
@@ -2767,19 +2767,19 @@ abstract class AppLocalizations {
   /// No description provided for @openingNeedsValuationRate.
   ///
   /// In en, this message translates to:
-  /// **'Opening Stock needs a Valuation Rate above zero.'**
+  /// **'Opening Stock needs a Unit Cost above zero.'**
   String get openingNeedsValuationRate;
 
   /// No description provided for @refusedNegativeOpeningAmount.
   ///
   /// In en, this message translates to:
-  /// **'An Opening Amount cannot be negative.'**
+  /// **'Starting Cash cannot be negative.'**
   String get refusedNegativeOpeningAmount;
 
   /// No description provided for @lineZeroRate.
   ///
   /// In en, this message translates to:
-  /// **'Valuation Rate is mandatory. Tick Allow Zero Valuation Rate to receive at zero.'**
+  /// **'Unit Cost is mandatory. Tick Allow Zero Unit Cost to receive at zero.'**
   String get lineZeroRate;
 
   /// No description provided for @lineSerialCount.
@@ -2791,19 +2791,19 @@ abstract class AppLocalizations {
   /// No description provided for @lineEntriesQty.
   ///
   /// In en, this message translates to:
-  /// **'The Serial / Batch Entries must add up to the quantity.'**
+  /// **'The Serial Numbers / Batches must add up to the quantity.'**
   String get lineEntriesQty;
 
   /// No description provided for @lineBatchOrSerialItem.
   ///
   /// In en, this message translates to:
-  /// **'Batch and serial items are counted with a Stock Entry (Material Receipt or Issue), not here.'**
+  /// **'Batch and serial number items are counted with a Stock Movement (Stock In or Stock Out), not here.'**
   String get lineBatchOrSerialItem;
 
   /// No description provided for @lineDuplicateRow.
   ///
   /// In en, this message translates to:
-  /// **'This item and warehouse are already on another row.'**
+  /// **'This item and location are already on another row.'**
   String get lineDuplicateRow;
 
   /// No description provided for @lineFractionAt.
@@ -2815,7 +2815,7 @@ abstract class AppLocalizations {
   /// No description provided for @refusedNegativeStock.
   ///
   /// In en, this message translates to:
-  /// **'{needed} units of {item} needed in {warehouse} on {date} for {voucher} to complete this transaction. Available then: {available}.'**
+  /// **'{needed} units of {item} needed in Location {warehouse} on {date} for {voucher} to complete this transaction. Available then: {available}.'**
   String refusedNegativeStock(
     String item,
     String warehouse,
@@ -2828,7 +2828,7 @@ abstract class AppLocalizations {
   /// No description provided for @refusedNegativeBatch.
   ///
   /// In en, this message translates to:
-  /// **'Batch {batch} of {item} would go below zero in {warehouse} on {date} for {voucher}.'**
+  /// **'Batch {batch} of {item} would go below zero in Location {warehouse} on {date} for {voucher}.'**
   String refusedNegativeBatch(
     String batch,
     String item,
@@ -2840,7 +2840,7 @@ abstract class AppLocalizations {
   /// No description provided for @refusedStockFrozen.
   ///
   /// In en, this message translates to:
-  /// **'Stock is frozen up to {date}: nothing on or before it can be submitted or cancelled.'**
+  /// **'Stock is locked up to {date}: nothing on or before it can be posted or voided.'**
   String refusedStockFrozen(String date);
 
   /// No description provided for @refusedHasVariantsLocked.
@@ -2858,7 +2858,7 @@ abstract class AppLocalizations {
   /// No description provided for @refusedUnitInUse.
   ///
   /// In en, this message translates to:
-  /// **'{uom} is used on a document: it cannot be removed or have its Conversion Factor changed.'**
+  /// **'{uom} is used on a document: it cannot be removed or have its Units per Pack changed.'**
   String refusedUnitInUse(String uom);
 
   /// No description provided for @refusedBarcodeTaken.
@@ -2876,13 +2876,13 @@ abstract class AppLocalizations {
   /// No description provided for @refusedDefaultWarehouse.
   ///
   /// In en, this message translates to:
-  /// **'This is the Default Warehouse in Stock Settings, which the Cash Register sells from. It must stay enabled and cannot be a group. Choose another Default Warehouse first.'**
+  /// **'This is the Default Location in Stock Settings, which the Cash Register sells from. It must stay enabled and cannot be a group. Choose another Default Location first.'**
   String get refusedDefaultWarehouse;
 
   /// No description provided for @refusedWarehouseHasLedger.
   ///
   /// In en, this message translates to:
-  /// **'A warehouse with stock ledger entries cannot become a group.'**
+  /// **'A location with stock history cannot become a group.'**
   String get refusedWarehouseHasLedger;
 
   /// No description provided for @refusedBatchRequired.
@@ -2900,13 +2900,13 @@ abstract class AppLocalizations {
   /// No description provided for @refusedNotEnoughEntries.
   ///
   /// In en, this message translates to:
-  /// **'Not enough serial numbers or batches of {item} in the source warehouse. Choose them in Serial / Batch Entries.'**
+  /// **'Not enough serial numbers or batches of {item} in the From Location. Choose them in Serial Numbers / Batches.'**
   String refusedNotEnoughEntries(String item);
 
   /// No description provided for @refusedExpiredBatch.
   ///
   /// In en, this message translates to:
-  /// **'Batch {batch} has expired: it can leave stock only through a Material Issue.'**
+  /// **'Batch {batch} has expired: it can leave stock only through Stock Out.'**
   String refusedExpiredBatch(String batch);
 
   /// No description provided for @refusedBatchNotFound.
@@ -2918,19 +2918,19 @@ abstract class AppLocalizations {
   /// No description provided for @refusedSerialNotAvailable.
   ///
   /// In en, this message translates to:
-  /// **'Serial No {serial} is not Available in the source warehouse.'**
+  /// **'Serial Number {serial} is not Available in the From Location.'**
   String refusedSerialNotAvailable(String serial);
 
   /// No description provided for @refusedSerialExists.
   ///
   /// In en, this message translates to:
-  /// **'Serial No {serial} already exists in stock.'**
+  /// **'Serial Number {serial} already exists in stock.'**
   String refusedSerialExists(String serial);
 
   /// No description provided for @refusedSerialMovedSince.
   ///
   /// In en, this message translates to:
-  /// **'Serial No {serial} has moved since this entry. Cancel the later documents first.'**
+  /// **'Serial Number {serial} has moved since this entry. Void the later documents first.'**
   String refusedSerialMovedSince(String serial);
 
   /// No description provided for @refusedDocstatus.
@@ -2948,31 +2948,31 @@ abstract class AppLocalizations {
   /// No description provided for @refusedExpiryRequired.
   ///
   /// In en, this message translates to:
-  /// **'Batch {batch} needs an Expiry Date: its item has Has Expiry Date and no Shelf Life In Days to work it out from.'**
+  /// **'Batch {batch} needs an Expiry Date: its item has Has Expiry Date and no Shelf Life in Days to work it out from.'**
   String refusedExpiryRequired(String batch);
 
   /// No description provided for @posOpeningEntry.
   ///
   /// In en, this message translates to:
-  /// **'POS Opening Entry'**
+  /// **'Open Register'**
   String get posOpeningEntry;
 
   /// No description provided for @posClosingEntry.
   ///
   /// In en, this message translates to:
-  /// **'POS Closing Entry'**
+  /// **'Close Register'**
   String get posClosingEntry;
 
   /// No description provided for @openingAmount.
   ///
   /// In en, this message translates to:
-  /// **'Opening Amount'**
+  /// **'Starting Cash'**
   String get openingAmount;
 
   /// No description provided for @openingHelp.
   ///
   /// In en, this message translates to:
-  /// **'Count what is in the drawer for each payment mode, then open the session to start selling. Leave 0 if the drawer starts empty.'**
+  /// **'Count what is in the drawer for each payment method, then open the register to start selling. Leave 0 if the drawer starts empty.'**
   String get openingHelp;
 
   /// No description provided for @openSession.
@@ -2984,13 +2984,13 @@ abstract class AppLocalizations {
   /// No description provided for @cancelLastClosing.
   ///
   /// In en, this message translates to:
-  /// **'Cancel {name}'**
+  /// **'Void {name}'**
   String cancelLastClosing(String name);
 
   /// No description provided for @cancelClosingBody.
   ///
   /// In en, this message translates to:
-  /// **'The session it closed opens again.'**
+  /// **'The register it closed opens again.'**
   String get cancelClosingBody;
 
   /// No description provided for @searchItemHint.
@@ -3002,7 +3002,7 @@ abstract class AppLocalizations {
   /// No description provided for @noItemsFound.
   ///
   /// In en, this message translates to:
-  /// **'No items found'**
+  /// **'No items found.'**
   String get noItemsFound;
 
   /// No description provided for @cartEmpty.
@@ -3026,7 +3026,7 @@ abstract class AppLocalizations {
   /// No description provided for @grandTotal.
   ///
   /// In en, this message translates to:
-  /// **'Grand Total'**
+  /// **'Total'**
   String get grandTotal;
 
   /// No description provided for @roundedTotal.
@@ -3086,7 +3086,7 @@ abstract class AppLocalizations {
   /// No description provided for @changeAmount.
   ///
   /// In en, this message translates to:
-  /// **'Change Amount'**
+  /// **'Change Due'**
   String get changeAmount;
 
   /// No description provided for @completeOrder.
@@ -3140,7 +3140,7 @@ abstract class AppLocalizations {
   /// No description provided for @unsavedChangesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Unsaved changes'**
+  /// **'Unsaved Changes'**
   String get unsavedChangesTitle;
 
   /// No description provided for @unsavedChangesBody.
@@ -3194,7 +3194,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentReconciliation.
   ///
   /// In en, this message translates to:
-  /// **'Payment Reconciliation'**
+  /// **'Payments by Method'**
   String get paymentReconciliation;
 
   /// No description provided for @expectedAmount.
@@ -3206,7 +3206,7 @@ abstract class AppLocalizations {
   /// No description provided for @closingAmount.
   ///
   /// In en, this message translates to:
-  /// **'Closing Amount'**
+  /// **'Counted Cash'**
   String get closingAmount;
 
   /// No description provided for @difference.
@@ -3224,13 +3224,13 @@ abstract class AppLocalizations {
   /// No description provided for @closedWithBackup.
   ///
   /// In en, this message translates to:
-  /// **'Session closed. Backup saved.'**
+  /// **'Register closed. Backup saved.'**
   String get closedWithBackup;
 
   /// No description provided for @closedBackupFailed.
   ///
   /// In en, this message translates to:
-  /// **'Session closed, but the backup failed: {error}'**
+  /// **'Register closed, but the backup failed: {error}'**
   String closedBackupFailed(String error);
 
   /// No description provided for @draftSaved.
@@ -3248,19 +3248,19 @@ abstract class AppLocalizations {
   /// No description provided for @lineNeedsEntries.
   ///
   /// In en, this message translates to:
-  /// **'Serial / batch entries are picked at Submit.'**
+  /// **'Serial numbers and batches are picked when you post.'**
   String get lineNeedsEntries;
 
   /// No description provided for @refusedNoOpenSession.
   ///
   /// In en, this message translates to:
-  /// **'Open a POS session (POS Opening Entry) first.'**
+  /// **'Open the register first.'**
   String get refusedNoOpenSession;
 
   /// No description provided for @refusedAnotherSessionOpen.
   ///
   /// In en, this message translates to:
-  /// **'A POS session is already open. Close it before opening another.'**
+  /// **'The register is already open. Close it before opening it again.'**
   String get refusedAnotherSessionOpen;
 
   /// No description provided for @refusedEmptyCart.
@@ -3272,7 +3272,7 @@ abstract class AppLocalizations {
   /// No description provided for @refusedItemUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Item is unavailable: {needed} of {item} needed in {warehouse}; available: {available}.'**
+  /// **'Item is unavailable: {needed} of {item} needed in Location {warehouse}; available: {available}.'**
   String refusedItemUnavailable(
     String item,
     String warehouse,
@@ -3295,7 +3295,7 @@ abstract class AppLocalizations {
   /// No description provided for @refusedNotLatestClosing.
   ///
   /// In en, this message translates to:
-  /// **'Only the latest POS Closing Entry can be cancelled, and only while no newer session exists.'**
+  /// **'Only the latest register closing can be voided, and only while the register has not been opened since.'**
   String get refusedNotLatestClosing;
 
   /// No description provided for @lineNotSalesItem.
@@ -3319,7 +3319,7 @@ abstract class AppLocalizations {
   /// No description provided for @lineBelowValuationRate.
   ///
   /// In en, this message translates to:
-  /// **'Selling rate is below the item\'s valuation rate.'**
+  /// **'Selling rate is below the item\'s unit cost.'**
   String get lineBelowValuationRate;
 
   /// No description provided for @periodToday.
@@ -3397,7 +3397,7 @@ abstract class AppLocalizations {
   /// No description provided for @returns.
   ///
   /// In en, this message translates to:
-  /// **'Returns'**
+  /// **'Refunds'**
   String get returns;
 
   /// No description provided for @stockValue.
@@ -3421,7 +3421,7 @@ abstract class AppLocalizations {
   /// No description provided for @setSalesTarget.
   ///
   /// In en, this message translates to:
-  /// **'Set a monthly sales target'**
+  /// **'Set a Monthly Sales Target'**
   String get setSalesTarget;
 
   /// No description provided for @salesTrend.
@@ -3433,7 +3433,7 @@ abstract class AppLocalizations {
   /// No description provided for @salesByItemGroup.
   ///
   /// In en, this message translates to:
-  /// **'Sales by Item Group'**
+  /// **'Sales by Category'**
   String get salesByItemGroup;
 
   /// No description provided for @topItems.
@@ -3445,7 +3445,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentModes.
   ///
   /// In en, this message translates to:
-  /// **'Payment Modes'**
+  /// **'Payment Methods'**
   String get paymentModes;
 
   /// No description provided for @other.
@@ -3457,7 +3457,7 @@ abstract class AppLocalizations {
   /// No description provided for @noSalesInPeriod.
   ///
   /// In en, this message translates to:
-  /// **'No sales in this period'**
+  /// **'No sales in this period.'**
   String get noSalesInPeriod;
 
   /// No description provided for @firstSaleHint.
@@ -3475,7 +3475,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportItemWiseSales.
   ///
   /// In en, this message translates to:
-  /// **'Item-wise Sales'**
+  /// **'Sales by Item'**
   String get reportItemWiseSales;
 
   /// No description provided for @treeType.
@@ -3565,7 +3565,7 @@ abstract class AppLocalizations {
   /// No description provided for @costMissing.
   ///
   /// In en, this message translates to:
-  /// **'No buying or valuation rate'**
+  /// **'No buying rate or unit cost.'**
   String get costMissing;
 
   /// No description provided for @netAmount.
@@ -3595,7 +3595,7 @@ abstract class AppLocalizations {
   /// No description provided for @refusedReturnOriginal.
   ///
   /// In en, this message translates to:
-  /// **'Only a submitted sale can be returned, and a return cannot be returned again.'**
+  /// **'Only a posted sale can be refunded, and a refund cannot be refunded again.'**
   String get refusedReturnOriginal;
 
   /// No description provided for @refusedNothingToReturn.
@@ -3607,19 +3607,19 @@ abstract class AppLocalizations {
   /// No description provided for @refusedReturnTooMuch.
   ///
   /// In en, this message translates to:
-  /// **'Row {row}: at most {left} can still be returned.'**
+  /// **'Row {row}: at most {left} can still be refunded.'**
   String refusedReturnTooMuch(int row, String left);
 
   /// No description provided for @refusedReturnRate.
   ///
   /// In en, this message translates to:
-  /// **'Row {row}: a return keeps the original rate. To credit part of the price, turn Update Stock off and lower the rate.'**
+  /// **'Row {row}: a refund keeps the original rate. To credit part of the price, turn Update Stock off and lower the rate.'**
   String refusedReturnRate(int row);
 
   /// No description provided for @refusedReturnEntries.
   ///
   /// In en, this message translates to:
-  /// **'Row {row}: choose one serial number or batch quantity per unit, from those sold on this line and not yet returned.'**
+  /// **'Row {row}: choose one serial number or batch quantity per unit, from those sold on this line and not yet refunded.'**
   String refusedReturnEntries(int row);
 
   /// No description provided for @refusedRefundNotEqual.
@@ -3637,13 +3637,13 @@ abstract class AppLocalizations {
   /// No description provided for @refusedCancelSessionClosed.
   ///
   /// In en, this message translates to:
-  /// **'Its POS session is closed, so the drawer has been counted. Make a return instead.'**
+  /// **'The register has closed since this sale, so the drawer has been counted. Make a refund instead.'**
   String get refusedCancelSessionClosed;
 
   /// No description provided for @refusedCancelHasReturns.
   ///
   /// In en, this message translates to:
-  /// **'A return has been made against this sale. Cancel the return first, or make another return.'**
+  /// **'A refund has been made against this sale. Void the refund first, or make another refund.'**
   String get refusedCancelHasReturns;
 
   /// No description provided for @invoicesEmpty.
@@ -3655,7 +3655,7 @@ abstract class AppLocalizations {
   /// No description provided for @dateRange.
   ///
   /// In en, this message translates to:
-  /// **'Date range'**
+  /// **'Date Range'**
   String get dateRange;
 
   /// No description provided for @noInvoiceNamed.
@@ -3667,13 +3667,13 @@ abstract class AppLocalizations {
   /// No description provided for @returnAgainst.
   ///
   /// In en, this message translates to:
-  /// **'Return Against'**
+  /// **'Refund Against'**
   String get returnAgainst;
 
   /// No description provided for @returnCreditNote.
   ///
   /// In en, this message translates to:
-  /// **'Return / Credit Note'**
+  /// **'Refund'**
   String get returnCreditNote;
 
   /// No description provided for @print.
@@ -3709,7 +3709,7 @@ abstract class AppLocalizations {
   /// No description provided for @cancelInvoiceBody.
   ///
   /// In en, this message translates to:
-  /// **'Its stock movements are reversed and its payments leave the session\'s expected amounts. The invoice keeps its name, marked Cancelled.'**
+  /// **'Its stock movements are reversed and its payments leave the register\'s expected amounts. The invoice keeps its number, marked Voided.'**
   String get cancelInvoiceBody;
 
   /// No description provided for @included.
@@ -3727,7 +3727,7 @@ abstract class AppLocalizations {
   /// No description provided for @creditNote.
   ///
   /// In en, this message translates to:
-  /// **'Credit Note'**
+  /// **'Refund'**
   String get creditNote;
 
   /// No description provided for @draftMark.
@@ -3739,7 +3739,7 @@ abstract class AppLocalizations {
   /// No description provided for @cancelledMark.
   ///
   /// In en, this message translates to:
-  /// **'CANCELLED'**
+  /// **'VOIDED'**
   String get cancelledMark;
 
   /// No description provided for @invoiceNo.
@@ -3769,13 +3769,13 @@ abstract class AppLocalizations {
   /// No description provided for @formatPosReceipt.
   ///
   /// In en, this message translates to:
-  /// **'POS Receipt'**
+  /// **'Receipt'**
   String get formatPosReceipt;
 
   /// No description provided for @receiptPrinter.
   ///
   /// In en, this message translates to:
-  /// **'Receipt printer'**
+  /// **'Receipt Printer'**
   String get receiptPrinter;
 
   /// No description provided for @printerUnreachable.
@@ -3799,7 +3799,7 @@ abstract class AppLocalizations {
   /// No description provided for @printCancelledNotAllowed.
   ///
   /// In en, this message translates to:
-  /// **'Cancelled invoices cannot be printed. Turn on Allow Print for Cancelled in Print Settings.'**
+  /// **'Voided invoices cannot be printed. Turn on Allow Print for Voided in Print Settings.'**
   String get printCancelledNotAllowed;
 
   /// No description provided for @pdfPageSize.
@@ -3817,7 +3817,7 @@ abstract class AppLocalizations {
   /// No description provided for @withLetterhead.
   ///
   /// In en, this message translates to:
-  /// **'Print With Letterhead'**
+  /// **'Print with Letterhead'**
   String get withLetterhead;
 
   /// No description provided for @compactItemPrint.
@@ -3835,13 +3835,13 @@ abstract class AppLocalizations {
   /// No description provided for @addDraftHeading.
   ///
   /// In en, this message translates to:
-  /// **'Always add \"Draft\" Heading for printing draft documents'**
+  /// **'Always Add \"Draft\" Heading to Printed Drafts'**
   String get addDraftHeading;
 
   /// No description provided for @allowPrintForCancelled.
   ///
   /// In en, this message translates to:
-  /// **'Allow Print for Cancelled'**
+  /// **'Allow Print for Voided'**
   String get allowPrintForCancelled;
 
   /// No description provided for @printTaxesWithZeroAmount.
@@ -3859,25 +3859,25 @@ abstract class AppLocalizations {
   /// No description provided for @paperWidth.
   ///
   /// In en, this message translates to:
-  /// **'Paper width'**
+  /// **'Paper Width'**
   String get paperWidth;
 
   /// No description provided for @charsPerLine.
   ///
   /// In en, this message translates to:
-  /// **'Characters per line'**
+  /// **'Characters per Line'**
   String get charsPerLine;
 
   /// No description provided for @cutPaper.
   ///
   /// In en, this message translates to:
-  /// **'Cut paper after printing'**
+  /// **'Cut Paper After Printing'**
   String get cutPaper;
 
   /// No description provided for @openCashDrawer.
   ///
   /// In en, this message translates to:
-  /// **'Open cash drawer after printing'**
+  /// **'Open Cash Drawer After Printing'**
   String get openCashDrawer;
 
   /// No description provided for @bluetoothNoPermission.
@@ -3901,13 +3901,13 @@ abstract class AppLocalizations {
   /// No description provided for @bluetoothSettings.
   ///
   /// In en, this message translates to:
-  /// **'Bluetooth settings'**
+  /// **'Bluetooth Settings'**
   String get bluetoothSettings;
 
   /// No description provided for @appPermissions.
   ///
   /// In en, this message translates to:
-  /// **'App permissions'**
+  /// **'App Permissions'**
   String get appPermissions;
 
   /// No description provided for @refresh.
@@ -3919,13 +3919,13 @@ abstract class AppLocalizations {
   /// No description provided for @testPrint.
   ///
   /// In en, this message translates to:
-  /// **'Test print'**
+  /// **'Test Print'**
   String get testPrint;
 
   /// No description provided for @sampleItem.
   ///
   /// In en, this message translates to:
-  /// **'Sample item'**
+  /// **'Sample Item'**
   String get sampleItem;
 
   /// No description provided for @logo.
@@ -3979,7 +3979,7 @@ abstract class AppLocalizations {
   /// No description provided for @receivingWarehouse.
   ///
   /// In en, this message translates to:
-  /// **'Receiving warehouse'**
+  /// **'Receiving Location'**
   String get receivingWarehouse;
 
   /// No description provided for @refundAmount.
@@ -3991,13 +3991,13 @@ abstract class AppLocalizations {
   /// No description provided for @refundPaidIn.
   ///
   /// In en, this message translates to:
-  /// **'Refund paid in'**
+  /// **'Refund Paid In'**
   String get refundPaidIn;
 
   /// No description provided for @returnable.
   ///
   /// In en, this message translates to:
-  /// **'Still returnable: {qty}'**
+  /// **'Still refundable: {qty}'**
   String returnable(String qty);
 
   /// No description provided for @rateAtMost.
@@ -4009,19 +4009,19 @@ abstract class AppLocalizations {
   /// No description provided for @submitReturnTitle.
   ///
   /// In en, this message translates to:
-  /// **'Submit this return?'**
+  /// **'Post this refund?'**
   String get submitReturnTitle;
 
   /// No description provided for @submitReturnBody.
   ///
   /// In en, this message translates to:
-  /// **'Refund {amount} now. The return is numbered and cannot be edited; it can be cancelled while this session is open.'**
+  /// **'Refund {amount} now. The refund is numbered and cannot be edited; it can be voided while the register is open.'**
   String submitReturnBody(String amount);
 
   /// No description provided for @allReturned.
   ///
   /// In en, this message translates to:
-  /// **'Everything on this sale has been returned.'**
+  /// **'Everything on this sale has been refunded.'**
   String get allReturned;
 
   /// No description provided for @sectionAccessibility.
@@ -4065,6 +4065,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Down {percent} from the previous period'**
   String changeDown(String percent);
+
+  /// No description provided for @details.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get details;
+
+  /// No description provided for @emptyThing.
+  ///
+  /// In en, this message translates to:
+  /// **'No {thing} has been added yet.'**
+  String emptyThing(String thing);
+
+  /// No description provided for @importOldHeaders.
+  ///
+  /// In en, this message translates to:
+  /// **'This file uses the old column names. Download the new template.'**
+  String get importOldHeaders;
+
+  /// No description provided for @chargeActual.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed Amount'**
+  String get chargeActual;
+
+  /// No description provided for @chargeOnNetTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'On Subtotal'**
+  String get chargeOnNetTotal;
+
+  /// No description provided for @chargeOnPreviousRowAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'On Previous Row Amount'**
+  String get chargeOnPreviousRowAmount;
+
+  /// No description provided for @chargeOnPreviousRowTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'On Previous Row Total'**
+  String get chargeOnPreviousRowTotal;
+
+  /// No description provided for @chargeOnItemQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'On Item Quantity'**
+  String get chargeOnItemQuantity;
+
+  /// No description provided for @paymentTypeCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get paymentTypeCash;
+
+  /// No description provided for @paymentTypeBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank'**
+  String get paymentTypeBank;
+
+  /// No description provided for @paymentTypeGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get paymentTypeGeneral;
+
+  /// No description provided for @paymentTypePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get paymentTypePhone;
+
+  /// No description provided for @costingFifo.
+  ///
+  /// In en, this message translates to:
+  /// **'FIFO (Oldest First)'**
+  String get costingFifo;
+
+  /// No description provided for @costingMovingAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving Average'**
+  String get costingMovingAverage;
+
+  /// No description provided for @pickFifo.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest First'**
+  String get pickFifo;
+
+  /// No description provided for @pickLifo.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest First'**
+  String get pickLifo;
+
+  /// No description provided for @pickExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Earliest Expiry'**
+  String get pickExpiry;
+
+  /// No description provided for @roundingBankers.
+  ///
+  /// In en, this message translates to:
+  /// **'Round Half to Even'**
+  String get roundingBankers;
+
+  /// No description provided for @roundingCommercial.
+  ///
+  /// In en, this message translates to:
+  /// **'Round Half Up'**
+  String get roundingCommercial;
 }
 
 class _AppLocalizationsDelegate

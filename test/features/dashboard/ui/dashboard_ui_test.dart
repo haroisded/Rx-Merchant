@@ -114,7 +114,7 @@ void main() {
     expect(invoices.dy, net.dy);
     expect(average.dy, greaterThan(net.dy));
     // DSH-A13: target 0, no goal card.
-    expect(find.text('Set a monthly sales target'), findsOneWidget);
+    expect(find.text('Set a Monthly Sales Target'), findsOneWidget);
     expect(find.text('Achievement'), findsNothing);
     expect(find.text('Sales Trend'), findsOneWidget);
   });
@@ -258,7 +258,7 @@ void main() {
     expect(
       tester.getTopLeft(find.text('Sales Trend')).dy,
       greaterThan(
-        tester.getBottomLeft(find.text('Set a monthly sales target')).dy,
+        tester.getBottomLeft(find.text('Set a Monthly Sales Target')).dy,
       ),
     );
   });

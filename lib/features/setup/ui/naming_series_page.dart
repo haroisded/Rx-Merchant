@@ -6,6 +6,7 @@ import '../../../core/db/app_database.dart';
 import '../../../core/db/providers.dart';
 import '../../../core/naming/naming_series.dart';
 import '../../../core/widgets/spacing.dart';
+import '../../../core/widgets/stored_labels.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/seed.dart';
 import '../data/setup_queries.dart';
@@ -119,7 +120,8 @@ class _NamingSeriesPageState extends ConsumerState<NamingSeriesPage> {
             _patterns = null;
           }),
           dropdownMenuEntries: [
-            for (final d in doctypes) DropdownMenuEntry(value: d, label: d),
+            for (final d in doctypes)
+              DropdownMenuEntry(value: d, label: docTypeLabel(l, d)),
           ],
         ),
         SectionHeading(l.seriesList),

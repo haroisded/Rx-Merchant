@@ -89,8 +89,8 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
             AsyncSnapshot(error: RefusedException e) => Center(
               child: Text(refusalText(l, e, formats)),
             ),
-            AsyncSnapshot(:final error?) => Center(
-              child: Text(l.unexpectedError('$error')),
+            AsyncSnapshot(hasError: true) => Center(
+              child: Text(l.unexpectedError),
             ),
             _ when d == null => const Center(
               child: CircularProgressIndicator(),

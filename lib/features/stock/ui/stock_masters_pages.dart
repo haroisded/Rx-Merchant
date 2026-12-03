@@ -11,6 +11,7 @@ import '../../../core/widgets/child_table.dart';
 import '../../../core/widgets/date_field.dart';
 import '../../../core/widgets/link_field.dart';
 import '../../../core/widgets/spacing.dart';
+import '../../../core/widgets/stored_labels.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../setup/data/setup_queries.dart';
 import '../../setup/ui/form_kit.dart';
@@ -728,6 +729,7 @@ class StockSettingsPage extends ConsumerWidget {
               l.defaultValuationMethod,
               kind: FieldKind.choice,
               options: const ['FIFO', 'Moving Average'],
+              optionLabel: (o) => costingMethodLabel(l, o),
               lockReason: locked ? l.lockedValuationMethod : null,
               read: (v) => StockSettings(v).valuationMethod,
             ),
@@ -773,6 +775,7 @@ class StockSettingsPage extends ConsumerWidget {
               l.pickSerialBatchBasedOn,
               kind: FieldKind.choice,
               options: const ['FIFO', 'LIFO', 'Expiry'],
+              optionLabel: (o) => pickBasisLabel(l, o),
               read: (v) => StockSettings(v).pickSerialAndBatchBasedOn,
             ),
             check(

@@ -51,7 +51,7 @@ void main() {
 
       expect(find.text('Step 1 of 4'), findsOneWidget);
       // A new device can restore instead of setting up (SET-R18).
-      expect(find.text('Restore from backup'), findsOneWidget);
+      expect(find.text('Restore from Backup'), findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing);
       expect(find.byType(NavigationRail), findsNothing);
     });
@@ -111,11 +111,11 @@ void main() {
         );
       }
 
-      await tester.scrollUntilVisible(find.text('Mode of Payment'), -200);
-      await tester.tap(find.text('Mode of Payment'));
+      await tester.scrollUntilVisible(find.text('Payment Method'), -200);
+      await tester.tap(find.text('Payment Method'));
       await tester.pumpAndSettle();
       // A large title: the bar holds its expanded and collapsed copies.
-      expect(find.widgetWithText(AppBar, 'Mode of Payment'), findsWidgets);
+      expect(find.widgetWithText(AppBar, 'Payment Method'), findsWidgets);
       expect(find.text('Store Profile'), findsNothing);
     });
 
@@ -134,7 +134,7 @@ void main() {
     testWidgets('a settings page saves to singles', (tester) async {
       await pumpApp(tester, width: 400);
       await openSetup(tester);
-      await tester.tap(find.text('Global Defaults'));
+      await tester.tap(find.text('Store Defaults'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Hide Currency Symbol'));
@@ -164,7 +164,7 @@ void main() {
       expect(find.text("From the device's settings."), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Global Defaults'));
+      await tester.tap(find.text('Store Defaults'));
       await tester.pumpAndSettle();
       expect(find.text('Set on Store Profile.'), findsOneWidget);
 
@@ -182,7 +182,7 @@ void main() {
       );
       await openSetup(tester);
       expect(
-        find.text('Locked: documents have been submitted in this currency.'),
+        find.text('Locked: documents have been posted in this currency.'),
         findsOneWidget,
       );
       expect(find.text('Set on Store Profile.'), findsNothing);
@@ -202,7 +202,7 @@ void main() {
         }),
       );
       await openSetup(tester);
-      await tester.tap(find.text('POS Settings'));
+      await tester.tap(find.text('Register Settings'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();

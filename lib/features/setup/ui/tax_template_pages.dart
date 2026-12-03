@@ -40,6 +40,15 @@ String taxRowProblemText(AppLocalizations l, (int, TaxRowProblem) p) =>
         l.taxRowIncludedReferenceNotIncluded,
     });
 
+/// A tax row's Type in the app's words; the stored value is unchanged (Q18).
+String chargeTypeText(AppLocalizations l, ChargeType t) => switch (t) {
+  ChargeType.actual => l.chargeActual,
+  ChargeType.onNetTotal => l.chargeOnNetTotal,
+  ChargeType.onPreviousRowAmount => l.chargeOnPreviousRowAmount,
+  ChargeType.onPreviousRowTotal => l.chargeOnPreviousRowTotal,
+  ChargeType.onItemQuantity => l.chargeOnItemQuantity,
+};
+
 /// A typed number field that shows and reads values in the Number Format.
 /// Left blank it reads as 0, unless it is [mandatory].
 class NumberField extends StatelessWidget {
@@ -252,7 +261,9 @@ class _SalesTaxesTemplateFormState
           rows: rows,
           rowBuilder: (context, r) => ListTile(
             leading: Text('${rows.indexOf(r) + 1}'),
-            title: Text('${r.chargeType.value} · ${taxName(r.taxId)}'),
+            title: Text(
+              '${chargeTypeText(l, r.chargeType)} · ${taxName(r.taxId)}',
+            ),
             subtitle: Text(
               [
                 r.chargeType == ChargeType.actual
@@ -350,7 +361,7 @@ class _TryItTable extends StatelessWidget {
             DataRow(
               cells: [
                 DataCell(Text('${i + 1}')),
-                DataCell(Text(rows[i].chargeType.value)),
+                DataCell(Text(chargeTypeText(l, rows[i].chargeType))),
                 DataCell(Text(money(r.amount))),
                 DataCell(Text(money(r.total))),
               ],
@@ -434,7 +445,7 @@ class _TaxRowEditorState extends State<_TaxRowEditor> {
           }),
           dropdownMenuEntries: [
             for (final t in ChargeType.values)
-              DropdownMenuEntry(value: t, label: t.value),
+              DropdownMenuEntry(value: t, label: chargeTypeText(l, t)),
           ],
         ),
         DropdownMenu<int>(

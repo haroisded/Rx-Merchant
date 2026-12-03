@@ -10,6 +10,7 @@ import '../../../core/widgets/date_field.dart';
 import '../../../core/widgets/link_field.dart';
 import '../../../core/widgets/report_table.dart';
 import '../../../core/widgets/spacing.dart';
+import '../../../core/widgets/stored_labels.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../setup/ui/simple_masters.dart' show priceListsProvider;
 import '../data/stock_ledger.dart';
@@ -32,7 +33,7 @@ enum _Filter {
 }
 
 /// How a column is shown.
-enum _Col { text, qty, money, rate, dateTime, date, inOut, status }
+enum _Col { text, qty, money, rate, dateTime, date, inOut, status, docType }
 
 enum StockReport {
   stockLedger('stock-ledger'),
@@ -83,7 +84,7 @@ enum StockReport {
       (l.inQty, _Col.qty), (l.outQty, _Col.qty), (l.balanceQty, _Col.qty),
       (l.warehouse, _Col.text), (l.incomingRate, _Col.rate),
       (l.valuationRate, _Col.rate), (l.balanceValue, _Col.money),
-      (l.valueChange, _Col.money), (l.voucherType, _Col.text),
+      (l.valueChange, _Col.money), (l.voucherType, _Col.docType),
       (l.voucherNo, _Col.text), (l.batch, _Col.text),
     ],
     stockBalance => [
@@ -105,7 +106,7 @@ enum StockReport {
     serialLedger => [
       (l.date, _Col.dateTime),
       (l.serialNo, _Col.text),
-      (l.voucherType, _Col.text), //
+      (l.voucherType, _Col.docType), //
       (l.voucherNo, _Col.text),
       (l.warehouse, _Col.text),
       (l.inOrOut, _Col.inOut),
@@ -275,6 +276,7 @@ String _format(AppLocalizations l, Formats f, _Col kind, Object? v) {
       '${f.date(DateTime.parse('$v'))} ${f.time(DateTime.parse('$v'))}',
     _Col.date => f.date(DateTime.parse('$v')),
     _Col.inOut => v == 1 ? l.inLabel : l.outLabel,
+    _Col.docType => docTypeLabel(l, '$v'),
     _Col.status => switch (v) {
       'Available' || 'Delivered' || 'Inactive' => l.serialStatus('$v'),
       _ => batchStatusText(l, '$v'),

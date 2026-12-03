@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rx_merchant/app.dart';
 import 'package:rx_merchant/core/widgets/status_chip.dart';
 import 'package:rx_merchant/core/widgets/status_colors.dart';
+import 'package:rx_merchant/l10n/app_localizations_en.dart';
 
 import 'pump.dart';
 
@@ -28,7 +29,10 @@ void main() {
       await pumpInApp(tester, Center(child: StatusChip(status)));
 
       expect(tester.widget<Chip>(find.byType(Chip)).backgroundColor, color);
-      expect(find.text(status), findsOneWidget);
+      expect(
+        find.text(statusLabel(AppLocalizationsEn(), status)),
+        findsOneWidget,
+      );
     });
   }
 

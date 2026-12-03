@@ -31,9 +31,9 @@ class InvoiceDetail extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     return switch (ref.watch(invoiceViewProvider(id))) {
       AsyncData(value: final inv) => _Detail(inv),
-      AsyncError(:final error) => Scaffold(
+      AsyncError() => Scaffold(
         appBar: AppBar(),
-        body: Center(child: Text(l.unexpectedError('$error'))),
+        body: Center(child: Text(l.unexpectedError)),
       ),
       _ => Scaffold(
         appBar: AppBar(),

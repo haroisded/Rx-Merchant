@@ -50,7 +50,7 @@ void main() {
 
   // Bug report 8 #1 (anna 24, ravi, mehmet): Done refused an invalid Qty
   // with nothing new on screen. It now answers as Save does: since S2 (Q9)
-  // with a banner over the fields instead of the "Cannot save" dialog.
+  // with a banner over the fields instead of the "Cannot Save" dialog.
   testWidgets('a refused Done shows the banner and keeps the row', (
     tester,
   ) async {
@@ -78,7 +78,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
-    expect(find.text('Cannot save'), findsNothing);
+    expect(find.text('Cannot Save'), findsNothing);
     expect(find.text('Fix 1 field to save.'), findsOneWidget);
     expect(done, isFalse);
     await tester.enterText(find.byType(TextFormField), '5');
