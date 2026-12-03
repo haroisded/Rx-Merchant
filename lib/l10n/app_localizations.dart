@@ -4011,6 +4011,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Everything on this sale has been returned.'**
   String get allReturned;
+
+  /// No description provided for @sectionAccessibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessibility'**
+  String get sectionAccessibility;
+
+  /// No description provided for @increaseContrast.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase Contrast'**
+  String get increaseContrast;
+
+  /// No description provided for @increaseContrastHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Makes text, borders and colors stand out more.'**
+  String get increaseContrastHelp;
+
+  /// No description provided for @outOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of Stock'**
+  String get outOfStock;
+
+  /// No description provided for @inStock.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} in Stock'**
+  String inStock(String qty);
+
+  /// No description provided for @changeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Up {percent} from the previous period'**
+  String changeUp(String percent);
+
+  /// No description provided for @changeDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Down {percent} from the previous period'**
+  String changeDown(String percent);
 }
 
 class _AppLocalizationsDelegate

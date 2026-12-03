@@ -2,17 +2,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rx_merchant/app.dart';
 import 'package:rx_merchant/core/widgets/status_chip.dart';
+import 'package:rx_merchant/core/widgets/status_colors.dart';
 
 import 'pump.dart';
 
 void main() {
   final scheme = AppTheme.light.colorScheme;
+  final status = AppTheme.light.extension<StatusColors>()!;
 
-  // 00-overview, section 7.1, "Status indicator".
+  // 00-overview, section 7.1, "Status indicator"; green, orange and red are
+  // for status only (Apple Design Overhaul 00, section 4).
   final expected = {
-    'Draft': scheme.secondaryContainer,
-    'Submitted': scheme.primaryContainer,
-    'Paid': scheme.primaryContainer,
+    'Draft': status.warningContainer,
+    'Submitted': status.successContainer,
+    'Paid': status.successContainer,
     'Return': scheme.surfaceContainerHighest,
     'Credit Note Issued': scheme.surfaceContainerHighest,
     'Cancelled': scheme.errorContainer,

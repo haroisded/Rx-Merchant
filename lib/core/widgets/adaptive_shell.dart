@@ -5,8 +5,8 @@ import '../../l10n/app_localizations.dart';
 import 'window_size.dart';
 
 /// The frame around the five destinations (00-overview, sections 7.2, 7.3):
-/// a bottom NavigationBar on compact windows, a NavigationRail on medium ones,
-/// and a NavigationRail with labels on expanded ones.
+/// a bottom NavigationBar on compact windows, a NavigationRail with labels
+/// on wider ones (tab-bars.md: "Include tab labels").
 class AdaptiveShell extends StatelessWidget {
   const AdaptiveShell({
     super.key,
@@ -49,21 +49,27 @@ class AdaptiveShell extends StatelessWidget {
     ];
     Widget icon(IconData data, int badge) =>
         badge > 0 ? Badge.count(count: badge, child: Icon(data)) : Icon(data);
-    final size = WindowSize.of(context);
 
-    if (size == WindowSize.compact) {
+    if (WindowSize.of(context) == WindowSize.compact) {
       return Scaffold(
         body: navigationShell,
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: navigationShell.currentIndex,
-          onDestinationSelected: _go,
-          destinations: [
-            for (final (outline, selected, label, badge) in destinations)
-              NavigationDestination(
-                icon: icon(outline, badge),
-                selectedIcon: icon(selected, badge),
-                label: label,
-              ),
+        // A hairline edge above the solid bar, like the rail's divider.
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Divider(height: 1),
+            NavigationBar(
+              selectedIndex: navigationShell.currentIndex,
+              onDestinationSelected: _go,
+              destinations: [
+                for (final (outline, selected, label, badge) in destinations)
+                  NavigationDestination(
+                    icon: icon(outline, badge),
+                    selectedIcon: icon(selected, badge),
+                    label: label,
+                  ),
+              ],
+            ),
           ],
         ),
       );
@@ -78,9 +84,7 @@ class AdaptiveShell extends StatelessWidget {
               onDestinationSelected: _go,
               // A short landscape window scrolls the rail instead of overflowing.
               scrollable: true,
-              labelType: size == WindowSize.expanded
-                  ? NavigationRailLabelType.all
-                  : NavigationRailLabelType.none,
+              labelType: NavigationRailLabelType.all,
               destinations: [
                 for (final (outline, selected, label, badge) in destinations)
                   NavigationRailDestination(

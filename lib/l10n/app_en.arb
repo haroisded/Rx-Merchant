@@ -1193,5 +1193,33 @@
       }
     }
   },
-  "allReturned": "Everything on this sale has been returned."
+  "allReturned": "Everything on this sale has been returned.",
+  "sectionAccessibility": "Accessibility",
+  "increaseContrast": "Increase Contrast",
+  "increaseContrastHelp": "Makes text, borders and colors stand out more.",
+  "outOfStock": "Out of Stock",
+  "inStock": "{qty} in Stock",
+  "@inStock": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "changeUp": "Up {percent} from the previous period",
+  "@changeUp": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "changeDown": "Down {percent} from the previous period",
+  "@changeDown": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  }
 }

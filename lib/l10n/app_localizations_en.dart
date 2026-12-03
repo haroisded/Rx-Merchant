@@ -2203,4 +2203,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allReturned => 'Everything on this sale has been returned.';
+
+  @override
+  String get sectionAccessibility => 'Accessibility';
+
+  @override
+  String get increaseContrast => 'Increase Contrast';
+
+  @override
+  String get increaseContrastHelp =>
+      'Makes text, borders and colors stand out more.';
+
+  @override
+  String get outOfStock => 'Out of Stock';
+
+  @override
+  String inStock(String qty) {
+    return '$qty in Stock';
+  }
+
+  @override
+  String changeUp(String percent) {
+    return 'Up $percent from the previous period';
+  }
+
+  @override
+  String changeDown(String percent) {
+    return 'Down $percent from the previous period';
+  }
 }

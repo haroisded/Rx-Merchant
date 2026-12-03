@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/providers.dart';
 import '../../../core/numbers/formats.dart';
 import '../../../core/widgets/spacing.dart';
+import '../../../core/widgets/window_size.dart';
 import '../../../l10n/app_localizations.dart';
 
 // Small pieces the Cash Register screens share.
@@ -104,12 +105,21 @@ class TotalRow extends StatelessWidget {
         : Theme.of(context).textTheme.bodyMedium;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs / 2),
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: style)),
-          Text(value, style: style),
-        ],
-      ),
+      // At large text the label goes above the amount, not beside it.
+      child: largeText(context)
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(label, style: style),
+                Text(value, style: style, textAlign: TextAlign.end),
+              ],
+            )
+          : Row(
+              children: [
+                Expanded(child: Text(label, style: style)),
+                Text(value, style: style),
+              ],
+            ),
     );
   }
 }

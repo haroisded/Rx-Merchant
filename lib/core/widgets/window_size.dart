@@ -6,7 +6,7 @@ enum WindowSize {
   /// Under 600dp: bottom NavigationBar, one pane.
   compact,
 
-  /// 600 to 839dp: NavigationRail, one wide pane.
+  /// 600 to 839dp: NavigationRail with labels, one wide pane.
   medium,
 
   /// 840dp and up: NavigationRail with labels, two panes.
@@ -20,3 +20,9 @@ enum WindowSize {
     return expanded;
   }
 }
+
+/// Text scale 1.5 or more (Apple Design Overhaul 00, section 4): layouts
+/// stack, wrap or use fewer grid columns. Measured on 14sp because Android
+/// scales text nonlinearly.
+bool largeText(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(14) >= 21;

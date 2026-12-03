@@ -6,6 +6,7 @@ import '../../../core/db/providers.dart';
 import '../../../core/db/singles.dart';
 import '../../../core/widgets/date_field.dart' show systemDates;
 import '../../../core/widgets/spacing.dart';
+import '../../../core/widgets/status_colors.dart';
 import '../../../core/widgets/window_size.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../invoices/data/invoice_db.dart' show InvoiceFilters;
@@ -300,7 +301,12 @@ class _BodyState extends ConsumerState<_Body> {
       children: [
         const _PeriodBar(),
         const SizedBox(height: AppSpacing.sm),
-        ..._grid(cards, size == WindowSize.compact ? 2 : 4),
+        // At large text a figure needs the width: fewer columns.
+        ..._grid(cards, switch (size) {
+          WindowSize.compact => largeText(context) ? 1 : 2,
+          WindowSize.medium => largeText(context) ? 2 : 4,
+          WindowSize.expanded => 4,
+        }),
         ...switch (size) {
           WindowSize.compact => [goal, trendChart, ...charts],
           WindowSize.medium => [
@@ -410,8 +416,9 @@ class _PeriodBar extends ConsumerWidget {
   }
 }
 
-/// A figure with its change against the previous period (DSH-R3): the
-/// primary colour when up, the error colour when down.
+/// A figure with its change against the previous period (DSH-R3). The
+/// direction is in the text ("+12.5%") and read out by TalkBack ("Up 12.5%
+/// from the previous period"); green or red is a second cue.
 class _NumberCard extends ConsumerWidget {
   const _NumberCard({
     required this.label,
@@ -436,16 +443,28 @@ class _NumberCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final formats = ref.watch(formatsProvider);
     final (now, before) = (this.now, this.before);
     final change = now == null || before == null || before == 0
         ? null
         : (now - before) / before.abs() * 100;
-    final color = switch (change) {
-      null || 0 => theme.colorScheme.onSurfaceVariant,
-      > 0 => theme.colorScheme.primary,
-      _ => theme.colorScheme.error,
+    final amount = change == null ? '' : percent(formats, change.abs());
+    final (sign, arrow, color, spoken) = switch (change) {
+      null || 0 => ('', null, theme.colorScheme.onSurfaceVariant, amount),
+      > 0 => (
+        '+',
+        Icons.arrow_upward,
+        StatusColors.of(context).success,
+        l.changeUp(amount),
+      ),
+      _ => (
+        '−',
+        Icons.arrow_downward,
+        theme.colorScheme.error,
+        l.changeDown(amount),
+      ),
     };
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -462,20 +481,22 @@ class _NumberCard extends ConsumerWidget {
               if (detail != null)
                 Text(detail!, style: theme.textTheme.bodyMedium),
               if (change != null)
-                Row(
-                  children: [
-                    Icon(
-                      change >= 0 ? Icons.arrow_upward : Icons.arrow_downward,
-                      size: 16,
-                      color: color,
-                    ),
-                    Text(
-                      percent(formats, change.abs()),
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: color,
+                Semantics(
+                  label: spoken,
+                  excludeSemantics: true,
+                  child: Row(
+                    children: [
+                      if (arrow != null) Icon(arrow, size: 16, color: color),
+                      Flexible(
+                        child: Text(
+                          '$sign$amount',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: color,
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ?extra,
             ],

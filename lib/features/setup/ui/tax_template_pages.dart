@@ -667,10 +667,7 @@ class _ItemTaxTemplateFormState extends ConsumerState<_ItemTaxTemplateForm> {
         SectionHeading(l.taxRates),
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-          child: Text(
-            l.itemTaxTemplateHelp,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+          child: Text(l.itemTaxTemplateHelp),
         ),
         ChildTable<ItemTaxRow>(
           rows: rows,

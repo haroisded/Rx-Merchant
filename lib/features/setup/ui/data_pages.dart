@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../../core/db/providers.dart';
 import '../../../core/widgets/spacing.dart';
+import '../../../core/widgets/status_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/backup.dart';
 import '../data/data_import_db.dart';
@@ -424,7 +425,7 @@ class _BackupsPageState extends ConsumerState<BackupsPage> {
       title: l.backups,
       children: [
         Card.filled(
-          color: Theme.of(context).colorScheme.tertiaryContainer,
+          color: StatusColors.of(context).warningContainer,
           child: ListTile(
             leading: const Icon(Icons.warning_amber_outlined),
             title: Text(l.backupWarning),

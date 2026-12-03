@@ -1,16 +1,16 @@
-# Graph Report - rx_merchant  (2026-12-02)
+# Graph Report - rx_merchant  (2026-12-03)
 
 ## Corpus Check
-- 138 files · ~110,091 words
+- 138 files · ~110,319 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 2687 nodes · 4392 edges · 123 communities (114 shown, 6 thin omitted)
+- 2687 nodes · 4392 edges · 125 communities (116 shown, 6 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e85eba00`
+- Built from commit: `2508d95b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -132,6 +132,8 @@
 - invoice_pdf_test.dart
 - package:drift/drift.dart
 - Batches
+- _ItemPriceFormState
+- build
 - String?
 - providers.dart
 - Tax Row Editor
@@ -163,7 +165,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (123 total, 6 thin omitted)
+## Communities (125 total, 6 thin omitted)
 
 ### Community 0 - "Singles Settings Fields"
 Cohesion: 0.03
@@ -287,8 +289,8 @@ Cohesion: 0.12
 Nodes (24): AutomaticKeepAliveClientMixin, ReportTable, _ReportTableState, DiscardGuard, FormPage, _FormPageState, FormTab, _FormTabState (+16 more)
 
 ### Community 34 - "ConsumerState"
-Cohesion: 0.07
-Nodes (35): ConsumerState, ConsumerStatefulWidget, storeCurrencyProvider, _LetterHeadForm, _LetterHeadFormState, _TermsForm, _TermsFormState, totalsRows (+27 more)
+Cohesion: 0.09
+Nodes (29): ConsumerState, ConsumerStatefulWidget, _LetterHeadForm, _LetterHeadFormState, _TermsForm, _TermsFormState, _ClosingPageState, BackupsPage (+21 more)
 
 ### Community 35 - "Sale Cart Model"
 Cohesion: 0.05
@@ -326,8 +328,8 @@ Cohesion: 0.05
 Nodes (39): ../data/stock_entry_db.dart, ../data/stock_reconciliation_db.dart, _act, _at, createState, _csvHeader, _currentQty, _currentRate (+31 more)
 
 ### Community 43 - "appDatabaseProvider"
-Cohesion: 0.15
-Nodes (32): appDatabaseProvider, dbTickProvider, PriceListPage, priceListsProvider, _inventory, _load, _save, build (+24 more)
+Cohesion: 0.19
+Nodes (25): AsyncNotifier, appDatabaseProvider, dbTickProvider, CartNotifier, _inventory, _load, _save, build (+17 more)
 
 ### Community 44 - "stock_logic_test.dart"
 Cohesion: 0.12
@@ -543,8 +545,8 @@ Cohesion: 0.07
 Nodes (28): package:rx_merchant/features/dashboard/ui/dashboard_charts.dart, package:rx_merchant/features/dashboard/ui/dashboard_screen.dart, package:rx_merchant/features/dashboard/ui/sales_report_pages.dart, package:rx_merchant/features/pos/data/pos_db.dart, package:rx_merchant/features/pos/ui/pos_widgets.dart, package:rx_merchant/router.dart, ../../pos/data/pos_db_test.dart, ../../stock/data/stock_db_test.dart (+20 more)
 
 ### Community 98 - "posSettingsProvider"
-Cohesion: 0.11
-Nodes (34): AsyncNotifier, build, _ReturnFormState, build, _LinePadState, build, ItemDetail, build (+26 more)
+Cohesion: 0.12
+Nodes (31): build, _ReturnFormState, build, _LinePadState, build, ItemDetail, _changed, _ItemSelectorState (+23 more)
 
 ### Community 99 - "ValueChanged"
 Cohesion: 0.18
@@ -600,7 +602,7 @@ Nodes (12): Exception, RefusedAll, RefusedException, package:rx_merchant/feature
 
 ### Community 115 - "formatsProvider"
 Cohesion: 0.08
-Nodes (40): ConsumerWidget, formatsProvider, BarsChart, LinesChart, _GoalCard, _NumberCard, _PeriodBar, _FilterBar (+32 more)
+Nodes (41): ConsumerWidget, formatsProvider, BarsChart, LinesChart, _GoalCard, _NumberCard, _PeriodBar, _FilterBar (+33 more)
 
 ### Community 116 - "print_layout_test.dart"
 Cohesion: 0.20
@@ -617,6 +619,14 @@ Nodes (6): ../../features/stock/data/batch_table.dart, migration, schemaVersion,
 ### Community 119 - "Batches"
 Cohesion: 0.67
 Nodes (3): @DataClassName, Batches, Table
+
+### Community 120 - "_ItemPriceFormState"
+Cohesion: 0.29
+Nodes (8): PriceListPage, priceListsProvider, _FilterBar, _ItemPriceForm, _ItemPriceFormState, _SerialForm, _SerialFormState, itemBatchesProvider
+
+### Community 121 - "build"
+Cohesion: 0.29
+Nodes (7): storeCurrencyProvider, totalsRows, build, _CurrencyPageState, taxesProvider, TaxPage, build
 
 ### Community 122 - "String?"
 Cohesion: 0.20

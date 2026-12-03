@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import 'status_colors.dart';
 
-/// The status indicator of a document (00-overview, section 7.1).
+/// The status indicator of a document (00-overview, section 7.1): green for
+/// done, orange for not yet posted, red for cancelled; the name is always
+/// shown, so colour is never the only cue.
 ///
 /// [status] is the value stored in the database, which is ERPNext's English
 /// name; the chip shows its translation. A status outside the table in 7.1
@@ -17,19 +20,18 @@ class StatusChip extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
-    final neutral = (scheme.surfaceContainerHighest, scheme.onSurface);
-    final positive = (scheme.primaryContainer, scheme.onPrimaryContainer);
+    final colors = StatusColors.of(context);
 
-    final (background, foreground) = switch (status) {
-      'Draft' => (scheme.secondaryContainer, scheme.onSecondaryContainer),
-      'Submitted' || 'Paid' => positive,
-      'Cancelled' => (scheme.errorContainer, scheme.onErrorContainer),
-      _ => neutral,
+    final background = switch (status) {
+      'Draft' => colors.warningContainer,
+      'Submitted' || 'Paid' => colors.successContainer,
+      'Cancelled' => scheme.errorContainer,
+      _ => scheme.surfaceContainerHighest,
     };
 
     return Chip(
       label: Text(statusLabel(l10n, status)),
-      labelStyle: theme.textTheme.labelLarge?.copyWith(color: foreground),
+      labelStyle: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurface),
       backgroundColor: background,
       side: BorderSide.none,
       visualDensity: VisualDensity.compact,
