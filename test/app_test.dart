@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,7 +7,11 @@ import 'package:rx_merchant/app.dart';
 import 'package:rx_merchant/core/db/app_database.dart';
 import 'package:rx_merchant/core/db/providers.dart';
 import 'package:rx_merchant/core/db/singles.dart';
+import 'package:rx_merchant/core/db/stores.dart';
 import 'package:rx_merchant/features/setup/data/country_info.dart';
+import 'package:rx_merchant/features/stores/ui/store_switch.dart';
+
+import 'core/widgets/pump.dart' show storeOverrides;
 
 /// Starts the app on an in-memory database in a window [width] dp wide.
 Future<void> pumpApp(
@@ -29,16 +33,16 @@ Future<void> pumpApp(
   addTearDown(db.close);
   if (setupComplete) {
     await tester.runAsync(
-      () => db.writeSingle(SystemSettings.doctype, {
-        'setup_complete': true,
-        'increase_contrast': increaseContrast,
-      }),
+      () => db.writeSingle(SystemSettings.doctype, {'setup_complete': true}),
     );
   }
 
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [appDatabaseProvider.overrideWithValue(db)],
+      overrides: storeOverrides(
+        db,
+        registry: Registry(increaseContrast: increaseContrast),
+      ),
       child: const App(),
     ),
   );
@@ -82,7 +86,13 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Step 4 of 4'), findsNothing);
-        expect(find.widgetWithText(AppBar, 'Cash Register'), findsOneWidget);
+        // Q12: the Register's title is the store, which opens the grid.
+        expect(find.widgetWithText(AppBar, 'Rx Corner Store'), findsOneWidget);
+        // Q16: finished, so the store is registered.
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(StoreTitle)),
+        );
+        expect(container.read(storesProvider).value!.stores.single.id, 'test');
         expect(find.byType(NavigationBar), findsOneWidget);
       },
     );
@@ -119,7 +129,24 @@ void main() {
       await pumpApp(tester, width: 400);
 
       expect(find.text('Step 1 of 4'), findsNothing);
-      expect(find.widgetWithText(AppBar, 'Cash Register'), findsOneWidget);
+      expect(find.byType(StoreTitle), findsOneWidget);
+    });
+
+    testWidgets('a set-up store is registered once entered (Q16, Q18); '
+        'Switch Store closes it on the grid (Q12)', (tester) async {
+      await pumpApp(tester, width: 400);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(StoreTitle)),
+      );
+      expect(
+        [for (final s in container.read(storesProvider).value!.stores) s.id],
+        ['test'],
+      );
+
+      await tester.tap(find.byType(StoreTitle));
+      await tester.pumpAndSettle();
+      expect(find.text('New Store'), findsOneWidget);
+      expect(container.read(currentStoreProvider), isNull);
     });
   });
 
@@ -395,7 +422,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.widgetWithText(AppBar, 'Stock'), findsWidgets);
-      expect(find.widgetWithText(AppBar, 'Cash Register'), findsNothing);
+      expect(find.byType(StoreTitle), findsNothing);
     });
 
     testWidgets('rotating a tablet keeps the rail and its labels', (

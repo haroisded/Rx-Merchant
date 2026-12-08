@@ -30,6 +30,14 @@ enum Refusal {
   /// SET-R18: restore is refused while a POS session is open.
   sessionOpen,
 
+  /// Q21: another store on this device has this name (case ignored);
+  /// [RefusedException.detail] is the name.
+  storeNameTaken,
+
+  /// Q13: a store whose register is open cannot be deleted;
+  /// [RefusedException.detail] is the store's name.
+  storeRegisterOpen,
+
   // ---- Stock (02-stock.md) ----
 
   /// STK-R34, R35, R36: args are item code, warehouse, quantity available,

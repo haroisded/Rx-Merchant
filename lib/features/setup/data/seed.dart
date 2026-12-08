@@ -25,7 +25,6 @@ extension SetupSeed on AppDatabase {
   /// and sets `setup_complete`, all in one transaction. The currency is
   /// [country]'s (D-138).
   Future<void> completeSetup({
-    required String language,
     required CountryInfo country,
     required String storeName,
     required String abbr,
@@ -109,9 +108,6 @@ extension SetupSeed on AppDatabase {
       'country': country.name,
       'default_currency': country.currency,
     });
-    await writeSingle(SystemSettings.doctype, {
-      'language': language,
-      'setup_complete': true,
-    });
+    await writeSingle(SystemSettings.doctype, {'setup_complete': true});
   });
 }

@@ -74,6 +74,8 @@ String refusalText(AppLocalizations l, RefusedException e, Formats f) {
     Refusal.notABackup => l.refusedNotABackup,
     Refusal.backupTooNew => l.refusedBackupTooNew,
     Refusal.sessionOpen => l.refusedSessionOpen,
+    Refusal.storeNameTaken => l.refusedStoreNameTaken(d),
+    Refusal.storeRegisterOpen => l.refusedStoreRegisterOpen(d),
     Refusal.negativeStock => l.refusedNegativeStock(
       '${a[0]}',
       '${a[1]}',
@@ -225,9 +227,7 @@ Future<bool> attempt(
 
 /// Asks to confirm [action]; true when confirmed, false when cancelled or
 /// dismissed. A [destructive] action never gets the primary role (buttons.md,
-/// Role; Q13): on a phone it is the red row of an action sheet (alerts.md,
-/// Mobile), on wider windows a red TextButton beside Cancel, which has the
-/// focus.
+/// Role; Q13): see [chooseDestructive].
 Future<bool> confirm(
   BuildContext context, {
   required String title,
@@ -235,61 +235,16 @@ Future<bool> confirm(
   required String action,
   bool destructive = false,
 }) async {
-  final cancel = MaterialLocalizations.of(context).cancelButtonLabel;
-  final error = Theme.of(context).colorScheme.error;
-  if (destructive && WindowSize.of(context) == WindowSize.compact) {
-    return await showModalBottomSheet<bool>(
-          context: context,
-          useRootNavigator: true,
-          useSafeArea: true,
-          showDragHandle: true,
-          builder: (context) => ListView(
-            shrinkWrap: true,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.md,
-                  0,
-                  AppSpacing.md,
-                  AppSpacing.md,
-                ),
-                child: Column(
-                  spacing: AppSpacing.xs,
-                  children: [
-                    Text(
-                      title,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    Text(
-                      body,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Divider(height: 1),
-              ListTile(
-                title: Text(
-                  action,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: error),
-                ),
-                onTap: () => Navigator.pop(context, true),
-              ),
-              const Divider(height: 1),
-              ListTile(
-                title: Text(cancel, textAlign: TextAlign.center),
-                onTap: () => Navigator.pop(context, false),
-              ),
-            ],
-          ),
+  if (destructive) {
+    return await chooseDestructive(
+          context,
+          title: title,
+          body: body,
+          actions: [(action, true)],
         ) ??
         false;
   }
+  final cancel = MaterialLocalizations.of(context).cancelButtonLabel;
   return await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
@@ -297,25 +252,105 @@ Future<bool> confirm(
           content: Text(body),
           actions: [
             TextButton(
-              autofocus: destructive,
               onPressed: () => Navigator.pop(context, false),
               child: Text(cancel),
             ),
-            if (destructive)
-              TextButton(
-                style: TextButton.styleFrom(foregroundColor: error),
-                onPressed: () => Navigator.pop(context, true),
-                child: Text(action),
-              )
-            else
-              FilledButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: Text(action),
-              ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(action),
+            ),
           ],
         ),
       ) ??
       false;
+}
+
+/// Offers one or more destructive [actions], each a label and the value it
+/// returns; null when cancelled or dismissed. On a phone they are the red
+/// rows of an action sheet (alerts.md, Mobile), on wider windows red
+/// TextButtons beside Cancel, which has the focus.
+Future<T?> chooseDestructive<T>(
+  BuildContext context, {
+  required String title,
+  required String body,
+  required List<(String, T)> actions,
+}) {
+  final cancel = MaterialLocalizations.of(context).cancelButtonLabel;
+  final error = Theme.of(context).colorScheme.error;
+  if (WindowSize.of(context) == WindowSize.compact) {
+    return showModalBottomSheet<T>(
+      context: context,
+      useRootNavigator: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (context) => ListView(
+        shrinkWrap: true,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              0,
+              AppSpacing.md,
+              AppSpacing.md,
+            ),
+            child: Column(
+              spacing: AppSpacing.xs,
+              children: [
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                Text(
+                  body,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          for (final (label, value) in actions) ...[
+            const Divider(height: 1),
+            ListTile(
+              title: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: error),
+              ),
+              onTap: () => Navigator.pop(context, value),
+            ),
+          ],
+          const Divider(height: 1),
+          ListTile(
+            title: Text(cancel, textAlign: TextAlign.center),
+            onTap: () => Navigator.pop(context),
+          ),
+        ],
+      ),
+    );
+  }
+  return showDialog<T>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(title),
+      content: Text(body),
+      actions: [
+        TextButton(
+          autofocus: true,
+          onPressed: () => Navigator.pop(context),
+          child: Text(cancel),
+        ),
+        for (final (label, value) in actions)
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: error),
+            onPressed: () => Navigator.pop(context, value),
+            child: Text(label),
+          ),
+      ],
+    ),
+  );
 }
 
 /// P-10: a form that checks its fields before saving and asks before Back

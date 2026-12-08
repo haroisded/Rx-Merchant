@@ -1,14 +1,14 @@
 import 'package:drift/drift.dart';
-import 'package:drift_flutter/drift_flutter.dart';
 
 import '../../features/stock/data/batch_table.dart';
 
 part 'app_database.g.dart';
 
-/// The app's only data store. Schema version 1 is every table in section 8 of
-/// the overview plan; each table is defined once, in its feature's `.drift`
-/// file. Version 2 changes no table: it renames the records the setup wizard
-/// seeded with ERPNext's words (P-23).
+/// One store's data store: each store is its own file (`stores.dart`).
+/// Schema version 1 is every table in section 8 of the overview plan; each
+/// table is defined once, in its feature's `.drift` file. Version 2 changes
+/// no table: it renames the records the setup wizard seeded with ERPNext's
+/// words (P-23). Version 3 adds `store_image`, the Stores grid's cover photo.
 @DriftDatabase(
   tables: [Batches],
   include: {
@@ -19,17 +19,22 @@ part 'app_database.g.dart';
   },
 )
 class AppDatabase extends _$AppDatabase {
-  /// Pass an executor in tests (`NativeDatabase.memory()`).
-  AppDatabase([QueryExecutor? executor])
-    : super(executor ?? driftDatabase(name: 'rx_merchant'));
+  /// `openStore` (`stores.dart`) passes the store's file and [storeId];
+  /// tests pass `NativeDatabase.memory()`.
+  AppDatabase(super.executor, {this.storeId});
+
+  /// The store this file belongs to, which names its backup folder; null in
+  /// tests and on the Stores grid's short reads.
+  final String? storeId;
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (m, from, to) async {
       if (from < 2) await _renameSeeds();
+      if (from < 3) await m.createTable(storeImage);
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );

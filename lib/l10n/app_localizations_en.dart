@@ -16,9 +16,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navCashRegister => 'Register';
 
   @override
-  String get titleCashRegister => 'Cash Register';
-
-  @override
   String get navInvoices => 'Invoices';
 
   @override
@@ -227,6 +224,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get refusedSessionOpen => 'Close the register before restoring.';
+
+  @override
+  String refusedStoreNameTaken(String name) {
+    return 'A store named $name already exists on this device.';
+  }
 
   @override
   String get wizardLanguage => 'Language';
@@ -582,7 +584,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get downloadTemplate => 'Download Template';
 
   @override
-  String get chooseFile => 'Choose File';
+  String get chooseFile => 'Choose File…';
 
   @override
   String get startImport => 'Start Import';
@@ -703,7 +705,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wizardRestoreHint =>
-      'Moving from another device? Restore a backup instead of setting up again.';
+      'Moving from another device, or bringing back a deleted store? Restore a backup instead of setting up again.';
 
   @override
   String get restoreFromBackup => 'Restore from Backup';
@@ -2299,4 +2301,114 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roundingCommercial => 'Round Half Up';
+
+  @override
+  String get stores => 'Stores';
+
+  @override
+  String get newStore => 'New Store';
+
+  @override
+  String get newStoreHint => 'Set up a store, or restore one from a backup.';
+
+  @override
+  String storeOpened(String when) {
+    return 'Opened $when';
+  }
+
+  @override
+  String openedMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes ago',
+      one: '1 minute ago',
+    );
+    return 'Opened $_temp0';
+  }
+
+  @override
+  String openedHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+      one: '1 hour ago',
+    );
+    return 'Opened $_temp0';
+  }
+
+  @override
+  String openedDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return 'Opened $_temp0';
+  }
+
+  @override
+  String storeFigures(int count, String sales) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Items',
+      one: '1 Item',
+    );
+    return '$_temp0 · $sales today';
+  }
+
+  @override
+  String get editStore => 'Edit Store';
+
+  @override
+  String get backUp => 'Back Up';
+
+  @override
+  String get deleteStore => 'Delete Store';
+
+  @override
+  String deleteStoreTitle(String store) {
+    return 'Back Up $store First?';
+  }
+
+  @override
+  String get deleteStoreBody =>
+      'Deleting the store removes its items, stock and sales from this device. A backup keeps a copy you can restore from New Store.';
+
+  @override
+  String get backUpAndDelete => 'Back Up and Delete';
+
+  @override
+  String get deleteWithoutBackup => 'Delete Without Backup';
+
+  @override
+  String refusedStoreRegisterOpen(String store) {
+    return 'Close the register of $store before deleting it.';
+  }
+
+  @override
+  String storeDeleted(String store) {
+    return '$store deleted.';
+  }
+
+  @override
+  String get switchStore => 'Switch Store';
+
+  @override
+  String get coverPhoto => 'Cover Photo';
+
+  @override
+  String get removePhoto => 'Remove Photo';
+
+  @override
+  String get removePhotoBody => 'The store\'s card shows its initials instead.';
+
+  @override
+  String get appliesToAllStores => 'Applies to all stores.';
+
+  @override
+  String get backupsOnDevice => 'Backups on This Device';
 }

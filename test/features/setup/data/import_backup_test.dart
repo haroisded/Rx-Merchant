@@ -4,6 +4,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rx_merchant/core/db/app_database.dart';
 import 'package:rx_merchant/core/db/singles.dart';
+import 'package:rx_merchant/core/db/stores.dart';
 import 'package:rx_merchant/features/setup/data/backup.dart';
 import 'package:rx_merchant/features/setup/data/data_import_db.dart';
 import 'package:rx_merchant/features/setup/data/refusal.dart';
@@ -276,6 +277,32 @@ void main() {
         await db.readSingle(SellingSettings.doctype),
       );
       expect(selling.sellingPriceList, 'Retail');
+    });
+
+    test('restore does not wait on a paused watch stream (Riverpod pauses '
+        'unwatched providers)', () async {
+      final source = await (await seeded()).takeBackup(dir: dir);
+      final fresh = AppDatabase(NativeDatabase.memory());
+      final sub = fresh.watchSingle(SystemSettings.doctype).listen((_) {});
+      await pumpEventQueue();
+      sub.pause();
+      await restoreDatabase(
+        fresh,
+        source.path,
+        target: '${dir.path}/restored.sqlite',
+      ).timeout(const Duration(seconds: 5));
+      expect(storeNameIn('${dir.path}/restored.sqlite'), 'Rx Corner Store');
+    });
+
+    test('a version 2 backup opens with the cover photo table', () async {
+      final source = await (await seeded()).takeBackup(dir: dir);
+      sqlite3.open(source.path)
+        ..execute('DROP TABLE store_image')
+        ..userVersion = 2
+        ..close();
+      final db = AppDatabase(NativeDatabase(File(source.path)));
+      addTearDown(db.close);
+      expect(await db.select(db.storeImage).get(), isEmpty);
     });
 
     test('number_of_backups below 1 still keeps the newest', () async {

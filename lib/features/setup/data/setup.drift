@@ -104,3 +104,11 @@ CREATE TABLE price_list (
   enabled INTEGER NOT NULL DEFAULT 1,
   price_not_uom_dependent INTEGER NOT NULL DEFAULT 0
 );
+
+-- The store's cover photo on the Stores grid (schema version 3). One row at
+-- most: JPEG, longest side 1024px. In the store's own file, so a backup and a
+-- restore carry it.
+CREATE TABLE store_image (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  image BLOB NOT NULL
+);

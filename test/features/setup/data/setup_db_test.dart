@@ -25,7 +25,6 @@ Future<AppDatabase> seeded() async {
   final db = AppDatabase(NativeDatabase.memory());
   addTearDown(db.close);
   await db.completeSetup(
-    language: 'en',
     country: philippines,
     storeName: 'Rx Corner Store',
     abbr: 'RCS',
@@ -100,12 +99,7 @@ void main() {
         .into(db.priceList)
         .insert(PriceListCompanion.insert(name: 'Standard Prices'));
     await expectLater(
-      db.completeSetup(
-        language: 'en',
-        country: philippines,
-        storeName: 'X',
-        abbr: 'X',
-      ),
+      db.completeSetup(country: philippines, storeName: 'X', abbr: 'X'),
       throwsA(anything),
     );
     expect(await db.select(db.warehouse).get(), isEmpty);

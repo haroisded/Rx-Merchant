@@ -106,12 +106,6 @@ abstract class AppLocalizations {
   /// **'Register'**
   String get navCashRegister;
 
-  /// Title of the POS screen
-  ///
-  /// In en, this message translates to:
-  /// **'Cash Register'**
-  String get titleCashRegister;
-
   /// Navigation destination 2: the Sales Invoice list
   ///
   /// In en, this message translates to:
@@ -471,6 +465,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close the register before restoring.'**
   String get refusedSessionOpen;
+
+  /// No description provided for @refusedStoreNameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'A store named {name} already exists on this device.'**
+  String refusedStoreNameTaken(String name);
 
   /// No description provided for @wizardLanguage.
   ///
@@ -1147,7 +1147,7 @@ abstract class AppLocalizations {
   /// No description provided for @chooseFile.
   ///
   /// In en, this message translates to:
-  /// **'Choose File'**
+  /// **'Choose File…'**
   String get chooseFile;
 
   /// No description provided for @startImport.
@@ -1351,7 +1351,7 @@ abstract class AppLocalizations {
   /// No description provided for @wizardRestoreHint.
   ///
   /// In en, this message translates to:
-  /// **'Moving from another device? Restore a backup instead of setting up again.'**
+  /// **'Moving from another device, or bringing back a deleted store? Restore a backup instead of setting up again.'**
   String get wizardRestoreHint;
 
   /// No description provided for @restoreFromBackup.
@@ -4167,6 +4167,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Round Half Up'**
   String get roundingCommercial;
+
+  /// No description provided for @stores.
+  ///
+  /// In en, this message translates to:
+  /// **'Stores'**
+  String get stores;
+
+  /// No description provided for @newStore.
+  ///
+  /// In en, this message translates to:
+  /// **'New Store'**
+  String get newStore;
+
+  /// No description provided for @newStoreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a store, or restore one from a backup.'**
+  String get newStoreHint;
+
+  /// No description provided for @storeOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened {when}'**
+  String storeOpened(String when);
+
+  /// No description provided for @openedMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened {count, plural, =1{1 minute ago} other{{count} minutes ago}}'**
+  String openedMinutesAgo(int count);
+
+  /// No description provided for @openedHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened {count, plural, =1{1 hour ago} other{{count} hours ago}}'**
+  String openedHoursAgo(int count);
+
+  /// No description provided for @openedDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened {count, plural, =1{1 day ago} other{{count} days ago}}'**
+  String openedDaysAgo(int count);
+
+  /// No description provided for @storeFigures.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Item} other{{count} Items}} · {sales} today'**
+  String storeFigures(int count, String sales);
+
+  /// No description provided for @editStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Store'**
+  String get editStore;
+
+  /// No description provided for @backUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Back Up'**
+  String get backUp;
+
+  /// No description provided for @deleteStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Store'**
+  String get deleteStore;
+
+  /// No description provided for @deleteStoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Back Up {store} First?'**
+  String deleteStoreTitle(String store);
+
+  /// No description provided for @deleteStoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting the store removes its items, stock and sales from this device. A backup keeps a copy you can restore from New Store.'**
+  String get deleteStoreBody;
+
+  /// No description provided for @backUpAndDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Back Up and Delete'**
+  String get backUpAndDelete;
+
+  /// No description provided for @deleteWithoutBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Without Backup'**
+  String get deleteWithoutBackup;
+
+  /// No description provided for @refusedStoreRegisterOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the register of {store} before deleting it.'**
+  String refusedStoreRegisterOpen(String store);
+
+  /// No description provided for @storeDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{store} deleted.'**
+  String storeDeleted(String store);
+
+  /// No description provided for @switchStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch Store'**
+  String get switchStore;
+
+  /// No description provided for @coverPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover Photo'**
+  String get coverPhoto;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Photo'**
+  String get removePhoto;
+
+  /// No description provided for @removePhotoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The store\'s card shows its initials instead.'**
+  String get removePhotoBody;
+
+  /// No description provided for @appliesToAllStores.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to all stores.'**
+  String get appliesToAllStores;
+
+  /// No description provided for @backupsOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups on This Device'**
+  String get backupsOnDevice;
 }
 
 class _AppLocalizationsDelegate

@@ -8,7 +8,6 @@
   "@navCashRegister": {
     "description": "Navigation destination 1: the POS screen. Kept short: a longer label wraps on a 360dp-wide bar"
   },
-  "titleCashRegister": "Cash Register",
   "@titleCashRegister": {
     "description": "Title of the POS screen"
   },
@@ -186,6 +185,14 @@
   "refusedNotABackup": "This file is not a backup of this app. Nothing was changed.",
   "refusedBackupTooNew": "This backup comes from a newer version of the app. Update the app first.",
   "refusedSessionOpen": "Close the register before restoring.",
+  "refusedStoreNameTaken": "A store named {name} already exists on this device.",
+  "@refusedStoreNameTaken": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "wizardLanguage": "Language",
   "wizardRegion": "Region",
   "wizardStore": "Your Store",
@@ -408,7 +415,7 @@
   "restored": "Restored.",
   "namingSeriesNoFiscalYear": "There is no Fiscal Year: use .YYYY. instead of .FY.",
   "unexpectedError": "This couldn't be completed. Try again; if it keeps failing, back up your data and restart the app.",
-  "wizardRestoreHint": "Moving from another device? Restore a backup instead of setting up again.",
+  "wizardRestoreHint": "Moving from another device, or bringing back a deleted store? Restore a backup instead of setting up again.",
   "restoreFromBackup": "Restore from Backup",
   "groupItemsAndPricing": "Items and Pricing",
   "groupStockTransactions": "Stock Transactions",
@@ -1261,5 +1268,88 @@
   "pickLifo": "Newest First",
   "pickExpiry": "Earliest Expiry",
   "roundingBankers": "Round Half to Even",
-  "roundingCommercial": "Round Half Up"
+  "roundingCommercial": "Round Half Up",
+  "stores": "Stores",
+  "newStore": "New Store",
+  "newStoreHint": "Set up a store, or restore one from a backup.",
+  "storeOpened": "Opened {when}",
+  "@storeOpened": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "openedMinutesAgo": "Opened {count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "@openedMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "openedHoursAgo": "Opened {count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "@openedHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "openedDaysAgo": "Opened {count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@openedDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storeFigures": "{count, plural, =1{1 Item} other{{count} Items}} · {sales} today",
+  "@storeFigures": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "sales": {
+        "type": "String"
+      }
+    }
+  },
+  "editStore": "Edit Store",
+  "backUp": "Back Up",
+  "deleteStore": "Delete Store",
+  "deleteStoreTitle": "Back Up {store} First?",
+  "@deleteStoreTitle": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteStoreBody": "Deleting the store removes its items, stock and sales from this device. A backup keeps a copy you can restore from New Store.",
+  "backUpAndDelete": "Back Up and Delete",
+  "deleteWithoutBackup": "Delete Without Backup",
+  "refusedStoreRegisterOpen": "Close the register of {store} before deleting it.",
+  "@refusedStoreRegisterOpen": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "storeDeleted": "{store} deleted.",
+  "@storeDeleted": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "switchStore": "Switch Store",
+  "coverPhoto": "Cover Photo",
+  "removePhoto": "Remove Photo",
+  "removePhotoBody": "The store's card shows its initials instead.",
+  "appliesToAllStores": "Applies to all stores.",
+  "backupsOnDevice": "Backups on This Device",
+  "chooseFile": "Choose File…"
 }

@@ -24948,6 +24948,193 @@ class ItemTaxTemplateRowCompanion
   }
 }
 
+class StoreImage extends Table with TableInfo<StoreImage, StoreImageData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  StoreImage(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'PRIMARY KEY CHECK (id = 1)',
+  );
+  static const VerificationMeta _imageMeta = const VerificationMeta('image');
+  late final GeneratedColumn<Uint8List> image = GeneratedColumn<Uint8List>(
+    'image',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, image];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'store_image';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StoreImageData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('image')) {
+      context.handle(
+        _imageMeta,
+        image.isAcceptableOrUnknown(data['image']!, _imageMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_imageMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  StoreImageData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StoreImageData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      image: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}image'],
+      )!,
+    );
+  }
+
+  @override
+  StoreImage createAlias(String alias) {
+    return StoreImage(attachedDatabase, alias);
+  }
+
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class StoreImageData extends DataClass implements Insertable<StoreImageData> {
+  final int id;
+  final Uint8List image;
+  const StoreImageData({required this.id, required this.image});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['image'] = Variable<Uint8List>(image);
+    return map;
+  }
+
+  StoreImageCompanion toCompanion(bool nullToAbsent) {
+    return StoreImageCompanion(id: Value(id), image: Value(image));
+  }
+
+  factory StoreImageData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StoreImageData(
+      id: serializer.fromJson<int>(json['id']),
+      image: serializer.fromJson<Uint8List>(json['image']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'image': serializer.toJson<Uint8List>(image),
+    };
+  }
+
+  StoreImageData copyWith({int? id, Uint8List? image}) =>
+      StoreImageData(id: id ?? this.id, image: image ?? this.image);
+  StoreImageData copyWithCompanion(StoreImageCompanion data) {
+    return StoreImageData(
+      id: data.id.present ? data.id.value : this.id,
+      image: data.image.present ? data.image.value : this.image,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StoreImageData(')
+          ..write('id: $id, ')
+          ..write('image: $image')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, $driftBlobEquality.hash(image));
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StoreImageData &&
+          other.id == this.id &&
+          $driftBlobEquality.equals(other.image, this.image));
+}
+
+class StoreImageCompanion extends UpdateCompanion<StoreImageData> {
+  final Value<int> id;
+  final Value<Uint8List> image;
+  const StoreImageCompanion({
+    this.id = const Value.absent(),
+    this.image = const Value.absent(),
+  });
+  StoreImageCompanion.insert({
+    this.id = const Value.absent(),
+    required Uint8List image,
+  }) : image = Value(image);
+  static Insertable<StoreImageData> custom({
+    Expression<int>? id,
+    Expression<Uint8List>? image,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (image != null) 'image': image,
+    });
+  }
+
+  StoreImageCompanion copyWith({Value<int>? id, Value<Uint8List>? image}) {
+    return StoreImageCompanion(id: id ?? this.id, image: image ?? this.image);
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (image.present) {
+      map['image'] = Variable<Uint8List>(image.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StoreImageCompanion(')
+          ..write('id: $id, ')
+          ..write('image: $image')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -25077,6 +25264,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final SalesTaxesTemplateRow salesTaxesTemplateRow =
       SalesTaxesTemplateRow(this);
   late final ItemTaxTemplateRow itemTaxTemplateRow = ItemTaxTemplateRow(this);
+  late final StoreImage storeImage = StoreImage(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -25144,6 +25332,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     series,
     salesTaxesTemplateRow,
     itemTaxTemplateRow,
+    storeImage,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -51095,6 +51284,140 @@ typedef $ItemTaxTemplateRowProcessedTableManager =
       ItemTaxTemplateRowData,
       PrefetchHooks Function({bool templateId, bool taxId})
     >;
+typedef $StoreImageCreateCompanionBuilder = StoreImageCompanion Function({
+  Value<int> id,
+  required Uint8List image,
+});
+typedef $StoreImageUpdateCompanionBuilder = StoreImageCompanion Function({
+  Value<int> id,
+  Value<Uint8List> image,
+});
+
+class $StoreImageFilterComposer extends Composer<_$AppDatabase, StoreImage> {
+  $StoreImageFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get image => $composableBuilder(
+    column: $table.image,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $StoreImageOrderingComposer extends Composer<_$AppDatabase, StoreImage> {
+  $StoreImageOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get image => $composableBuilder(
+    column: $table.image,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $StoreImageAnnotationComposer
+    extends Composer<_$AppDatabase, StoreImage> {
+  $StoreImageAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get image =>
+      $composableBuilder(column: $table.image, builder: (column) => column);
+}
+
+class $StoreImageTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          StoreImage,
+          StoreImageData,
+          $StoreImageFilterComposer,
+          $StoreImageOrderingComposer,
+          $StoreImageAnnotationComposer,
+          $StoreImageCreateCompanionBuilder,
+          $StoreImageUpdateCompanionBuilder,
+          (
+            StoreImageData,
+            BaseReferences<_$AppDatabase, StoreImage, StoreImageData>,
+          ),
+          StoreImageData,
+          PrefetchHooks Function()
+        > {
+  $StoreImageTableManager(_$AppDatabase db, StoreImage table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $StoreImageFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $StoreImageOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $StoreImageAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<Uint8List> image = const Value.absent(),
+          }) => StoreImageCompanion(id: id, image: image),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required Uint8List image,
+          }) => StoreImageCompanion.insert(id: id, image: image),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<StoreImage, StoreImageData>(table),
+                  BaseReferences<_$AppDatabase, StoreImage, StoreImageData>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $StoreImageProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      StoreImage,
+      StoreImageData,
+      $StoreImageFilterComposer,
+      $StoreImageOrderingComposer,
+      $StoreImageAnnotationComposer,
+      $StoreImageCreateCompanionBuilder,
+      $StoreImageUpdateCompanionBuilder,
+      (
+        StoreImageData,
+        BaseReferences<_$AppDatabase, StoreImage, StoreImageData>,
+      ),
+      StoreImageData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -51180,4 +51503,6 @@ class $AppDatabaseManager {
       $SalesTaxesTemplateRowTableManager(_db, _db.salesTaxesTemplateRow);
   $ItemTaxTemplateRowTableManager get itemTaxTemplateRow =>
       $ItemTaxTemplateRowTableManager(_db, _db.itemTaxTemplateRow);
+  $StoreImageTableManager get storeImage =>
+      $StoreImageTableManager(_db, _db.storeImage);
 }

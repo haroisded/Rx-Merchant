@@ -5,12 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rx_merchant/app.dart';
 import 'package:rx_merchant/core/db/app_database.dart';
-import 'package:rx_merchant/core/db/providers.dart';
 import 'package:rx_merchant/core/db/singles.dart';
 import 'package:rx_merchant/features/pos/ui/item_detail.dart';
 import 'package:rx_merchant/features/setup/data/seed.dart';
 import 'package:rx_merchant/features/stock/data/stock_masters.dart';
 import 'package:rx_merchant/features/stock/logic/stock_documents.dart';
+
+import '../../../core/widgets/pump.dart' show storeOverrides;
 
 import '../../setup/data/setup_db_test.dart' show philippines;
 import '../../stock/data/stock_db_test.dart' show idOf, move, newItem;
@@ -41,7 +42,6 @@ Future<AppDatabase> pumpPos(
   addTearDown(db.close);
   await tester.runAsync(() async {
     await db.completeSetup(
-      language: 'en',
       country: philippines,
       storeName: 'Rx Corner Store',
       abbr: 'RCS',
@@ -60,10 +60,7 @@ Future<AppDatabase> pumpPos(
     await move(db, StockPurpose.materialReceipt, soap, 20, rate: 10);
   });
   await tester.pumpWidget(
-    ProviderScope(
-      overrides: [appDatabaseProvider.overrideWithValue(db)],
-      child: const App(),
-    ),
+    ProviderScope(overrides: storeOverrides(db), child: const App()),
   );
   await settle(tester);
   return db;

@@ -11,7 +11,6 @@ void main() {
   group('defaults when nothing is stored', () {
     test('System Settings', () async {
       final s = SystemSettings(await db.readSingle(SystemSettings.doctype));
-      expect(s.language, 'en');
       expect(s.firstDayOfWeek, 'Sunday');
       expect(s.floatPrecision, 3);
       expect(s.currencyPrecision, 2);
@@ -163,9 +162,10 @@ void main() {
 
   test('writing null clears the key so the default comes back', () async {
     await db.writeSingle(SystemSettings.doctype, {'language': 'fr'});
-    await db.writeSingle(SystemSettings.doctype, {'language': null});
+    await db.writeSingle(SystemSettings.doctype, {'float_precision': 5});
+    await db.writeSingle(SystemSettings.doctype, {'float_precision': null});
     final s = SystemSettings(await db.readSingle(SystemSettings.doctype));
-    expect(s.language, 'en');
+    expect(s.floatPrecision, 3);
   });
 
   test('the same field under two doctypes stays separate', () async {
@@ -176,12 +176,12 @@ void main() {
   });
 
   test('watchSingle emits again after a write', () async {
-    final languages = db
+    final precisions = db
         .watchSingle(SystemSettings.doctype)
-        .map((m) => SystemSettings(m).language);
-    final seen = expectLater(languages, emitsInOrder(['en', 'fr']));
+        .map((m) => SystemSettings(m).floatPrecision);
+    final seen = expectLater(precisions, emitsInOrder([3, 5]));
     await pumpEventQueue();
-    await db.writeSingle(SystemSettings.doctype, {'language': 'fr'});
+    await db.writeSingle(SystemSettings.doctype, {'float_precision': 5});
     await seen;
   });
 }

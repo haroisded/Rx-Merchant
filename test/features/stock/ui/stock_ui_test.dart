@@ -6,10 +6,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rx_merchant/app.dart';
 import 'package:rx_merchant/core/db/app_database.dart';
-import 'package:rx_merchant/core/db/providers.dart';
 import 'package:rx_merchant/features/setup/data/seed.dart';
 import 'package:rx_merchant/features/stock/data/stock_masters.dart';
 import 'package:rx_merchant/features/stock/logic/stock_documents.dart';
+
+import '../../../core/widgets/pump.dart' show storeOverrides;
 
 import '../../pos/ui/pos_ui_test.dart' show settle;
 import '../data/stock_db_test.dart' show idOf, move, newItem;
@@ -35,7 +36,6 @@ Future<AppDatabase> pumpStock(
   addTearDown(db.close);
   await tester.runAsync(
     () => db.completeSetup(
-      language: 'en',
       country: philippines,
       storeName: 'Rx Corner Store',
       abbr: 'RCS',
@@ -43,10 +43,7 @@ Future<AppDatabase> pumpStock(
   );
   if (before != null) await tester.runAsync(() => before(db));
   await tester.pumpWidget(
-    ProviderScope(
-      overrides: [appDatabaseProvider.overrideWithValue(db)],
-      child: const App(),
-    ),
+    ProviderScope(overrides: storeOverrides(db), child: const App()),
   );
   await tester.pumpAndSettle();
   await tester.tap(find.text('Stock').last);

@@ -10,11 +10,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../core/db/providers.dart';
+import '../../../core/db/stores.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../core/widgets/status_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/backup.dart';
 import '../data/data_import_db.dart';
+import '../../stores/ui/stores_screen.dart' show refuseTakenStoreName;
 import '../logic/data_import.dart';
 import 'form_kit.dart';
 
@@ -368,10 +370,13 @@ Future<String?> pickBackupCopy() async {
   return copy.path;
 }
 
-/// Restores the backup at [path] (SET-R18) and reopens the database: on the
-/// restored file, or on the current one when the restore stopped part-way.
-/// Used by the Backups page and the wizard's first step.
+/// Restores the backup at [path] (SET-R18) into the open store and reopens
+/// it: on the restored file, or on the current one when the restore stopped
+/// part-way. Used by the Backups page, which replaces this store, and the
+/// wizard's first step, whose store is new (Q14). A backup of a store that
+/// is already on the device under its name is refused (Q21).
 Future<void> restoreAndReopen(WidgetRef ref, String path) async {
+  await refuseTakenStoreName(ref, storeNameIn(path));
   try {
     await restoreDatabase(ref.read(appDatabaseProvider), path);
   } finally {
@@ -381,7 +386,8 @@ Future<void> restoreAndReopen(WidgetRef ref, String path) async {
 
 final _backupsProvider =
     FutureProvider.autoDispose<List<({File file, DateTime taken})>>(
-      (ref) async => listBackups(await backupDirectory()),
+      (ref) async =>
+          listBackups(await backupDirectory(ref.watch(currentStoreProvider)!)),
     );
 
 class BackupsPage extends ConsumerStatefulWidget {

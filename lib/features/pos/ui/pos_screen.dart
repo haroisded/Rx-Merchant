@@ -11,6 +11,7 @@ import '../../../core/widgets/window_size.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../invoices/ui/print_page.dart';
 import '../../setup/ui/form_kit.dart';
+import '../../stores/ui/store_switch.dart';
 import '../logic/sale.dart';
 import 'cart_panel.dart';
 import 'closing_page.dart';
@@ -179,7 +180,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     final session = ref.watch(openSessionProvider);
     final cart = ref.watch(cartProvider);
     Widget scaffold(Widget body, {List<Widget> actions = const []}) => Scaffold(
-      appBar: AppBar(title: Text(l.titleCashRegister), actions: actions),
+      // Q12: the store's name, which opens the Stores grid.
+      appBar: AppBar(title: const StoreTitle(), actions: actions),
       body: body,
     );
     if (session.isLoading || cart.isLoading) {

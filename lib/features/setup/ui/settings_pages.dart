@@ -3,10 +3,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/providers.dart';
 import '../../../core/db/singles.dart';
+import '../../../core/db/stores.dart';
 import '../../../core/widgets/date_field.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../core/widgets/stored_labels.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../stores/data/stores_db.dart' show saveStoreImage;
+import '../../stores/ui/cover_photo.dart';
+import '../../stores/ui/stores_screen.dart' show refuseTakenStoreName;
 import '../data/country_info.dart';
 import '../data/setup_queries.dart';
 import 'form_kit.dart';
@@ -39,7 +43,7 @@ class SingleField {
   /// Non-null makes the field read-only, with this reason under it.
   final String? lockReason;
 
-  /// One sentence under a check's title.
+  /// One sentence under a check's title or a choice.
   final String? help;
 }
 
@@ -162,6 +166,7 @@ class _SinglesFormState extends ConsumerState<SinglesForm> {
       ),
       FieldKind.choice => DropdownMenu<String>(
         label: Text(label),
+        helperText: f.help,
         initialSelection: value,
         enabled: !locked,
         expandedInsets: EdgeInsets.zero,
@@ -343,10 +348,23 @@ class StoreProfilePage extends ConsumerWidget {
                 ],
               ),
             ],
+            // The cover photo is saved as it is picked (Q20): it is the
+            // store's own row, not a setting.
+            preview: (_) => Consumer(
+              builder: (context, ref, _) => CoverPhotoField(
+                image: ref.watch(storeImageProvider).value,
+                onChanged: (image) => attempt(
+                  context,
+                  () => saveStoreImage(db, image),
+                  done: l.saved,
+                ),
+              ),
+            ),
             // A changed Country's currency becomes the Default Currency, with
             // its Currency record from the bundled country data. A locked
             // Country is not in [values], so nothing changes.
             beforeSave: (values) async {
+              await refuseTakenStoreName(ref, values['store_name']);
               final c = changedTo(values['country']);
               if (c == null) return;
               await db.addCurrency(c);
@@ -360,81 +378,93 @@ class StoreProfilePage extends ConsumerWidget {
 }
 
 /// The Number, Date and Time Formats, First Day of the Week and Money
-/// Decimals are locked (D-138), so they are not here.
-class SystemSettingsPage extends StatelessWidget {
+/// Decimals are locked (D-138), so they are not here. Language and Increase
+/// Contrast are app-wide (Q10): read from and saved to `stores.json`, not
+/// this store.
+class SystemSettingsPage extends ConsumerWidget {
   const SystemSettingsPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    return SinglesForm(
-      doctype: SystemSettings.doctype,
-      title: l.systemSettings,
-      sections: [
-        (
-          l.sectionRegion,
-          [
-            SingleField(
-              'language',
-              l.language,
-              kind: FieldKind.choice,
-              options: languageCodes,
-              optionLabel: languageName,
-              read: (v) => SystemSettings(v).language,
+    return _when(
+      ref.watch(storesProvider),
+      (app) => SinglesForm(
+        doctype: SystemSettings.doctype,
+        title: l.systemSettings,
+        beforeSave: (values) => ref
+            .read(storesProvider.notifier)
+            .setAppearance(
+              language: values.remove('language'),
+              increaseContrast: values.remove('increase_contrast') == '1',
             ),
-            SingleField(
-              'time_zone',
-              l.timeZone,
-              kind: FieldKind.info,
-              lockReason: l.fromDeviceSettings,
-              read: (_) => DateTime.now().timeZoneName,
-            ),
-          ],
-        ),
-        (
-          l.sectionNumbers,
-          [
-            SingleField(
-              'float_precision',
-              l.floatPrecision,
-              kind: FieldKind.choice,
-              options: _range(2, 9),
-              read: (v) => '${SystemSettings(v).floatPrecision}',
-            ),
-            SingleField(
-              'rounding_method',
-              l.roundingMethod,
-              kind: FieldKind.choice,
-              options: const ["Banker's Rounding", 'Commercial Rounding'],
-              optionLabel: (o) => roundingLabel(l, o),
-              read: (v) => SystemSettings(v).roundingMethod,
-            ),
-          ],
-        ),
-        (
-          l.sectionBackups,
-          [
-            SingleField(
-              'number_of_backups',
-              l.numberOfBackups,
-              kind: FieldKind.wholeNumber,
-              read: (v) => '${SystemSettings(v).numberOfBackups}',
-            ),
-          ],
-        ),
-        (
-          l.sectionAccessibility,
-          [
-            SingleField(
-              'increase_contrast',
-              l.increaseContrast,
-              kind: FieldKind.check,
-              help: l.increaseContrastHelp,
-              read: (v) => _flag(SystemSettings(v).increaseContrast),
-            ),
-          ],
-        ),
-      ],
+        sections: [
+          (
+            l.sectionRegion,
+            [
+              SingleField(
+                'language',
+                l.language,
+                kind: FieldKind.choice,
+                options: languageCodes,
+                optionLabel: languageName,
+                help: l.appliesToAllStores,
+                read: (_) => app.language ?? languageCodes.first,
+              ),
+              SingleField(
+                'time_zone',
+                l.timeZone,
+                kind: FieldKind.info,
+                lockReason: l.fromDeviceSettings,
+                read: (_) => DateTime.now().timeZoneName,
+              ),
+            ],
+          ),
+          (
+            l.sectionNumbers,
+            [
+              SingleField(
+                'float_precision',
+                l.floatPrecision,
+                kind: FieldKind.choice,
+                options: _range(2, 9),
+                read: (v) => '${SystemSettings(v).floatPrecision}',
+              ),
+              SingleField(
+                'rounding_method',
+                l.roundingMethod,
+                kind: FieldKind.choice,
+                options: const ["Banker's Rounding", 'Commercial Rounding'],
+                optionLabel: (o) => roundingLabel(l, o),
+                read: (v) => SystemSettings(v).roundingMethod,
+              ),
+            ],
+          ),
+          (
+            l.sectionBackups,
+            [
+              SingleField(
+                'number_of_backups',
+                l.numberOfBackups,
+                kind: FieldKind.wholeNumber,
+                read: (v) => '${SystemSettings(v).numberOfBackups}',
+              ),
+            ],
+          ),
+          (
+            l.sectionAccessibility,
+            [
+              SingleField(
+                'increase_contrast',
+                l.increaseContrast,
+                kind: FieldKind.check,
+                help: '${l.increaseContrastHelp} ${l.appliesToAllStores}',
+                read: (_) => _flag(app.increaseContrast),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

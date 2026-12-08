@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rx_merchant/app.dart';
 import 'package:rx_merchant/core/db/app_database.dart';
-import 'package:rx_merchant/core/db/providers.dart';
 import 'package:rx_merchant/core/db/singles.dart';
 import 'package:rx_merchant/core/numbers/format.dart' show toStorage;
 import 'package:rx_merchant/core/widgets/status_colors.dart';
@@ -17,6 +16,8 @@ import 'package:rx_merchant/features/pos/data/pos_db.dart';
 import 'package:rx_merchant/features/setup/data/seed.dart';
 import 'package:rx_merchant/l10n/app_localizations.dart';
 import 'package:rx_merchant/router.dart';
+
+import '../../../core/widgets/pump.dart' show storeOverrides;
 
 import '../../pos/data/pos_db_test.dart' show cart, paid, receipt;
 import '../../pos/ui/pos_ui_test.dart' show pumpPos, settle;
@@ -50,7 +51,6 @@ Future<AppDatabase> pumpDashboard(
   addTearDown(db.close);
   await tester.runAsync(() async {
     await db.completeSetup(
-      language: 'en',
       country: philippines,
       storeName: 'Rx Corner Store',
       abbr: 'RCS',
@@ -78,7 +78,7 @@ Future<AppDatabase> pumpDashboard(
   });
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [appDatabaseProvider.overrideWithValue(db)],
+      overrides: storeOverrides(db),
       child: MaterialApp(
         theme: AppTheme.light,
         localizationsDelegates: AppLocalizations.localizationsDelegates,

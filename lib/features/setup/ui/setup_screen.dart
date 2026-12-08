@@ -7,6 +7,7 @@ import '../../../core/widgets/spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../invoices/ui/printing_pages.dart';
 import '../../stock/ui/stock_masters_pages.dart';
+import '../../stores/ui/store_switch.dart';
 import 'data_pages.dart';
 import 'form_kit.dart';
 import 'naming_series_page.dart';
@@ -133,6 +134,8 @@ class SetupHome extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.md),
           sliver: SliverList.list(
             children: [
+              // Q12: the store's photo and name; it opens the Stores grid.
+              const GroupedSection(children: [StoreSwitchTile()]),
               for (final (title, links) in groups)
                 GroupedSection(
                   header: title,

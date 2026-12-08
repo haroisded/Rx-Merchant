@@ -81,7 +81,8 @@ class SystemSettings {
   static const doctype = 'System Settings';
   final Map<String, String> v;
 
-  String get language => v['language'] ?? 'en';
+  // Language and Increase Contrast are app-wide, in `stores.json` (Q10);
+  // keys an older store saved are ignored.
 
   // Locked: Philippines and United States only (D-138). Keys an older store
   // saved (`first_day_of_week`, `currency_precision`, ...) are ignored. The
@@ -94,10 +95,6 @@ class SystemSettings {
   /// "Banker's Rounding" or "Commercial Rounding"; see `RoundingMethod`.
   String get roundingMethod => v['rounding_method'] ?? "Banker's Rounding";
   int get numberOfBackups => _int(v, 'number_of_backups', 3);
-
-  /// The high-contrast themes, whatever the device says (Android never sets
-  /// Flutter's high-contrast flag).
-  bool get increaseContrast => _flag(v, 'increase_contrast', false);
 
   /// Set by the first-run wizard (SET-R1).
   bool get setupComplete => _flag(v, 'setup_complete', false);

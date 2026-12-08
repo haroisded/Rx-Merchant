@@ -1,12 +1,19 @@
+import 'package:drift/drift.dart' show Uint8List;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/providers.dart';
 import '../../../core/db/singles.dart';
+import '../../../core/db/stores.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../core/widgets/window_size.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../stores/data/stores_db.dart' show saveStoreImage;
+import '../../stores/ui/cover_photo.dart';
+import '../../stores/ui/stores_screen.dart'
+    show refuseTakenStoreName, storesPath;
+import '../data/backup.dart';
 import '../data/country_info.dart';
 import '../data/seed.dart';
 import 'data_pages.dart';
@@ -15,9 +22,11 @@ import 'settings_pages.dart';
 
 const _steps = 4;
 
-/// The first-run wizard (SET-R1, SET-B1): Language, Region, Store, Done.
+/// The new store's wizard (SET-R1, SET-B1): Language, Region, Store, Done.
 /// Finishing writes every seed record in one transaction; the router then
-/// leaves the wizard for the destination named in `?next=`.
+/// registers the store and leaves the wizard for the destination named in
+/// `?next=`. Cancel goes back to the Stores grid, which deletes the
+/// unfinished file (Q16).
 class WizardScreen extends ConsumerStatefulWidget {
   const WizardScreen({super.key});
 
@@ -27,7 +36,10 @@ class WizardScreen extends ConsumerStatefulWidget {
 
 class _WizardScreenState extends ConsumerState<WizardScreen> {
   var _step = 0;
-  var _language = languageCodes.first;
+  // App-wide (Q10): the language already chosen, if any.
+  late var _language =
+      ref.read(storesProvider).value?.language ?? languageCodes.first;
+  Uint8List? _cover;
   CountryInfo? _country;
   final _storeName = TextEditingController();
   final _abbr = TextEditingController();
@@ -47,35 +59,86 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
     _ => true,
   };
 
-  /// Restores a backup instead of setting up. With setup complete in the
-  /// restored data, the router leaves the wizard by itself.
+  /// Restores a backup instead of setting up: one kept on this device,
+  /// also a deleted store's (Q13, Q14), or a file. With setup complete in
+  /// the restored data, the router registers the store and leaves the
+  /// wizard by itself.
   Future<void> _restore() async {
     final l = AppLocalizations.of(context);
-    final path = await pickBackupCopy();
-    if (path == null || !mounted) return;
+    final formats = ref.read(formatsProvider);
+    final kept = deviceBackups(await backupsRoot());
+    if (!mounted) return;
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      useSafeArea: true,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => ListView(
+        shrinkWrap: true,
+        children: [
+          if (kept.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: SectionHeading(l.backupsOnDevice),
+            ),
+          for (final b in kept)
+            ListTile(
+              leading: const Icon(Icons.description_rounded),
+              title: Text(b.store ?? b.file.uri.pathSegments.last),
+              subtitle: Text(
+                '${formats.date(b.taken)} ${formats.time(b.taken)}',
+              ),
+              onTap: () => Navigator.pop(context, b.file.path),
+            ),
+          ListTile(
+            leading: const Icon(Icons.folder_open_rounded),
+            title: Text(l.chooseFile),
+            onTap: () async {
+              final path = await pickBackupCopy();
+              if (context.mounted) Navigator.pop(context, path);
+            },
+          ),
+        ],
+      ),
+    );
+    if (picked == null || !mounted) return;
     setState(() => _busy = true);
     final ok = await attempt(
       context,
-      () => restoreAndReopen(ref, path),
+      () => restoreAndReopen(ref, picked),
       done: l.restored,
     );
     if (!ok && mounted) setState(() => _busy = false);
   }
 
+  /// Q21: a name another store has is refused before the last step.
+  Future<void> _next() async {
+    if (_step == 2 &&
+        !await attempt(
+          context,
+          () => refuseTakenStoreName(ref, _storeName.text),
+        )) {
+      return;
+    }
+    if (mounted) setState(() => _step++);
+  }
+
   Future<void> _finish(String next) async {
     setState(() => _busy = true);
     context.go('/wizard?next=$next');
-    final ok = await attempt(
-      context,
-      () => ref
-          .read(appDatabaseProvider)
-          .completeSetup(
-            language: _language,
-            country: _country!,
-            storeName: _storeName.text.trim(),
-            abbr: _abbr.text.trim(),
-          ),
-    );
+    final db = ref.read(appDatabaseProvider);
+    final ok = await attempt(context, () async {
+      await ref
+          .read(storesProvider.notifier)
+          .setAppearance(language: _language);
+      // Before the seed: setting it up is what lets the router enter.
+      if (_cover case final cover?) await saveStoreImage(db, cover);
+      await db.completeSetup(
+        country: _country!,
+        storeName: _storeName.text.trim(),
+        abbr: _abbr.text.trim(),
+      );
+    });
     if (!ok && mounted) setState(() => _busy = false);
   }
 
@@ -128,7 +191,7 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
                 ),
               const Spacer(),
               FilledButton(
-                onPressed: _canGoOn ? () => setState(() => _step++) : null,
+                onPressed: _canGoOn && !_busy ? _next : null,
                 child: Text(l.next),
               ),
             ],
@@ -137,8 +200,19 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
     );
 
     final compact = WindowSize.of(context) == WindowSize.compact;
+    // Q16: back to the grid; nothing of this store is kept.
+    final cancel = TextButton(
+      onPressed: _busy ? null : () => context.go(storesPath),
+      child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+    );
     return Scaffold(
-      appBar: compact ? AppBar(title: Text(l.wizardTitle)) : null,
+      appBar: compact
+          ? AppBar(
+              title: Text(l.wizardTitle),
+              automaticallyImplyLeading: false,
+              actions: [cancel],
+            )
+          : null,
       body: SafeArea(
         child: compact
             ? Padding(
@@ -155,9 +229,18 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                            l.wizardTitle,
-                            style: Theme.of(context).textTheme.headlineSmall,
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  l.wizardTitle,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineSmall,
+                                ),
+                              ),
+                              cancel,
+                            ],
                           ),
                           const SizedBox(height: AppSpacing.md),
                           Flexible(child: content),
@@ -249,6 +332,11 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
         controller: _abbr,
         decoration: InputDecoration(labelText: l.abbreviation),
         onChanged: (_) => _abbrEdited = true,
+      ),
+      const SizedBox(height: AppSpacing.md),
+      CoverPhotoField(
+        image: _cover,
+        onChanged: (image) => setState(() => _cover = image),
       ),
     ],
   );

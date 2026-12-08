@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'core/db/providers.dart';
+import 'core/db/stores.dart';
 import 'core/widgets/status_colors.dart';
 import 'l10n/app_localizations.dart';
 import 'router.dart';
@@ -372,10 +372,11 @@ class App extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final system = ref.watch(systemSettingsProvider).value;
-    // Android never sets Flutter's high-contrast flag, so System Settings'
-    // Increase Contrast switches the themes too.
-    final contrast = system?.increaseContrast ?? false;
+    // App-wide, so the Stores grid follows them too (Q10).
+    final app = ref.watch(storesProvider).value;
+    // Android never sets Flutter's high-contrast flag, so Increase Contrast
+    // switches the themes too.
+    final contrast = app?.increaseContrast ?? false;
     return MaterialApp.router(
       routerConfig: ref.watch(routerProvider),
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
@@ -383,8 +384,8 @@ class App extends ConsumerWidget {
       darkTheme: contrast ? AppTheme.hcDark : AppTheme.dark,
       highContrastTheme: AppTheme.hcLight,
       highContrastDarkTheme: AppTheme.hcDark,
-      // System Settings' Language; the device language until it is read.
-      locale: switch (system?.language) {
+      // The app's Language; the device language until it is read or set.
+      locale: switch (app?.language) {
         final code? => Locale(code),
         null => null,
       },

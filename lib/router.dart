@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/db/providers.dart';
+import 'core/db/stores.dart';
 import 'core/widgets/adaptive_shell.dart';
 import 'core/widgets/window_size.dart';
 import 'features/dashboard/ui/dashboard_providers.dart' show dashboardPath;
@@ -16,38 +17,71 @@ import 'features/setup/ui/setup_screen.dart';
 import 'features/stock/ui/stock_providers.dart';
 import 'features/stock/ui/stock_screen.dart';
 import 'features/setup/ui/wizard_screen.dart';
+import 'features/stores/ui/stores_screen.dart';
 import 'l10n/app_localizations.dart';
 
 const _loading = '/loading';
 const _wizard = '/wizard';
 const _home = posPath;
 
-final routerProvider = Provider<GoRouter>((ref) {
-  // null while System Settings is still being read.
-  final setupComplete = ValueNotifier<bool?>(null);
-  ref.listen(
-    systemSettingsProvider,
-    (_, settings) => setupComplete.value = settings.value?.setupComplete,
-    fireImmediately: true,
+/// The open store and its `setup_complete`; null while no store is open or
+/// its System Settings is still being read (a store being switched to
+/// reads as loading, not as the last store's value).
+final _gateProvider = Provider<(String?, bool?)>((ref) {
+  final store = ref.watch(currentStoreProvider);
+  if (store == null) return (null, null);
+  return (
+    store,
+    switch (ref.watch(systemSettingsProvider)) {
+      AsyncData(:final value) => value.setupComplete,
+      _ => null,
+    },
   );
+});
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final gate = ValueNotifier<(String?, bool?)>((null, null));
+  ref.listen(_gateProvider, (before, now) {
+    gate.value = now;
+    // A store is registered, or stamped as opened, once it is set up: the
+    // wizard finished, a restore landed, or the owner entered it (Q16, Q18).
+    if (now case (final id?, true) when before != now) {
+      ref.read(storesProvider.notifier).touch(id);
+    }
+  }, fireImmediately: true);
 
   final router = GoRouter(
     initialLocation: _home,
-    refreshListenable: setupComplete,
-    // The setup gate (SET-R1): until setup is complete the app shows only
-    // the wizard; afterwards the wizard is unreachable.
+    refreshListenable: gate,
+    // The store gate, then the setup gate (SET-R1): with no store open only
+    // the Stores grid shows (Q8); until a store's setup is complete only the
+    // wizard; afterwards the wizard is unreachable.
     redirect: (context, state) {
       final at = state.matchedLocation;
-      final target = switch (setupComplete.value) {
-        null => _loading,
+      final store = ref.read(currentStoreProvider);
+      final (gateStore, done) = gate.value;
+      // Read now, so a store just opened is never taken for the last one.
+      final setupComplete = gateStore == store ? done : null;
+      final next = state.uri.queryParameters['next'];
+      final target = switch (setupComplete) {
+        _ when store == null => storesPath,
+        // Switch Store: the grid closes the store once it shows.
+        _ when at == storesPath => at,
+        null when at == _loading => at,
+        null => Uri(
+          path: _loading,
+          queryParameters: {'next': state.uri.toString()},
+        ).toString(),
         false => _wizard,
-        // The wizard's Done step names where to land in `?next=`.
-        true when at == _wizard => state.uri.queryParameters['next'] ?? _home,
-        true => at == _loading ? _home : at,
+        // The wizard's Done step and the loading screen name where to land
+        // in `?next=`.
+        true when at == _wizard || at == _loading => next ?? _home,
+        true => at,
       };
       return target == at ? null : target;
     },
     routes: [
+      GoRoute(path: storesPath, builder: (_, _) => const StoresScreen()),
       GoRoute(path: _loading, builder: (_, _) => const _LoadingScreen()),
       GoRoute(path: _wizard, builder: (_, _) => const WizardScreen()),
       StatefulShellRoute.indexedStack(
@@ -93,7 +127,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
   ref.onDispose(() {
     router.dispose();
-    setupComplete.dispose();
+    gate.dispose();
   });
   return router;
 });
@@ -135,8 +169,8 @@ GoRoute _workspaceRoute(
   );
 }
 
-/// Shown for the moment it takes to read System Settings; blank unless the
-/// database cannot be opened.
+/// Shown for the moment it takes to open a store and read its System
+/// Settings; blank unless the store's file cannot be opened.
 class _LoadingScreen extends ConsumerWidget {
   const _LoadingScreen();
 
