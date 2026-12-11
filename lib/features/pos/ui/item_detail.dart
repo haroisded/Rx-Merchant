@@ -44,15 +44,21 @@ class ItemDetail extends ConsumerWidget {
         .where((w) => w.id == sale?.warehouseId)
         .firstOrNull;
     final money = formats.system.currencyPrecision;
-    // POS-R8: a negative rate, or a discount above the item's Max Discount
-    // (%), is refused.
+    // POS-R8: a negative rate or discount, or a discount above the item's
+    // Max Discount (%), is refused.
     String? refuse(double rate, double percentage) {
       final max = item?.maxDiscount ?? 0;
       if (rate < 0 || percentage > 100) return l.lineRateNegative;
       return max > 0 && percentage > max ? l.lineDiscountAboveMax : null;
     }
 
+    String? refuseDiscount(double off, double percentage) =>
+        off < 0 || percentage < 0
+        ? l.lineDiscountNegative
+        : refuse(line.priceListRate - off, percentage);
+
     final list = line.priceListRate;
+    VoidCallback undo() => cart.undoOf(line);
     double pctOf(double off) => list == 0 ? 0 : off / list * 100;
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -89,6 +95,7 @@ class ItemDetail extends ConsumerWidget {
                 label: l.quantity,
                 value: line.qty,
                 formats: formats,
+                undo: undo,
                 onChanged: (v) => cart.setQty(line, v),
               ),
             ),
@@ -127,6 +134,7 @@ class ItemDetail extends ConsumerWidget {
           precision: money,
           enabled: pos.allowRateChange,
           check: (v) => refuse(v, pctOf(list - v)),
+          undo: undo,
           onChanged: (v) => cart.setPrice(line, rate: v),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -140,7 +148,8 @@ class ItemDetail extends ConsumerWidget {
               formats: formats,
               precision: 2,
               enabled: pos.allowDiscountChange,
-              check: (v) => refuse(list - list * v / 100, v),
+              check: (v) => refuseDiscount(list * v / 100, v),
+              undo: undo,
               onChanged: (v) => cart.setPrice(line, percentage: v),
             ),
             LiveNumberField(
@@ -149,7 +158,8 @@ class ItemDetail extends ConsumerWidget {
               formats: formats,
               precision: money,
               enabled: pos.allowDiscountChange,
-              check: (v) => refuse(list - v, pctOf(v)),
+              check: (v) => refuseDiscount(v, pctOf(v)),
+              undo: undo,
               onChanged: (v) => cart.setPrice(line, amount: v),
             ),
           ],
@@ -161,10 +171,13 @@ class ItemDetail extends ConsumerWidget {
           formats: formats,
           precision: money,
           enabled: selling.editablePriceListRate,
-          check: (v) => refuse(
-            v - v * line.discountPercentage / 100,
-            line.discountPercentage,
-          ),
+          check: (v) => v < 0
+              ? l.lineRateNegative
+              : refuse(
+                  v - v * line.discountPercentage / 100,
+                  line.discountPercentage,
+                ),
+          undo: undo,
           onChanged: (v) => cart.setPrice(line, priceListRate: v),
         ),
         const SizedBox(height: AppSpacing.md),

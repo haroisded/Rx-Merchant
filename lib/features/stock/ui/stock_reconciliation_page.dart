@@ -234,9 +234,10 @@ class _ReconciliationFormState extends ConsumerState<_ReconciliationForm> {
       if (r.every((c) => c.trim().isEmpty)) continue;
       final item = items[cell('Item Code')];
       final wh = whs[cell('Location')];
-      final qty = double.tryParse(cell('Quantity'));
-      final rate = double.tryParse(cell('Unit Cost')) ?? 0;
-      if (item == null || wh == null || qty == null) {
+      final qty = parseCsvNumber(cell('Quantity'));
+      final cost = cell('Unit Cost');
+      final rate = cost.isEmpty ? 0.0 : parseCsvNumber(cost);
+      if (item == null || wh == null || qty == null || rate == null) {
         problems.add(l.rowProblem(i + 2, l.csvRowInvalid));
         continue;
       }
@@ -675,6 +676,7 @@ class _RowEditorState extends ConsumerState<_RowEditor> {
           value: _rate,
           formats: formats,
           precision: formats.system.currencyPrecision,
+          check: (v) => belowZero(l, v),
           onChanged: (v) => setState(() => _rate = v),
         ),
         Text(

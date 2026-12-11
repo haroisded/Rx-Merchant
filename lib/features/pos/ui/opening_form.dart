@@ -23,6 +23,7 @@ class OpeningForm extends ConsumerStatefulWidget {
 }
 
 class _OpeningFormState extends ConsumerState<OpeningForm> {
+  final _form = GlobalKey<FormState>();
   final _amounts = <int, double>{};
 
   @override
@@ -46,6 +47,7 @@ class _OpeningFormState extends ConsumerState<OpeningForm> {
             value: _amounts[m.id] ?? 0,
             precision: formats.system.currencyPrecision,
             formats: formats,
+            check: (v) => belowZero(l, v),
             onChanged: (v) => _amounts[m.id] = v,
           ),
         ),
@@ -69,12 +71,15 @@ class _OpeningFormState extends ConsumerState<OpeningForm> {
           child: Text(l.cancelLastClosing(closing.name ?? '')),
         ),
       FilledButton(
-        onPressed: () => attempt(
-          context,
-          () => db.openSessionWith({
-            for (final m in modes) m.id: _amounts[m.id] ?? 0,
-          }),
-        ),
+        onPressed: () {
+          if (!_form.currentState!.validate()) return;
+          attempt(
+            context,
+            () => db.openSessionWith({
+              for (final m in modes) m.id: _amounts[m.id] ?? 0,
+            }),
+          );
+        },
         child: Text(l.openSession),
       ),
     ];
@@ -96,7 +101,13 @@ class _OpeningFormState extends ConsumerState<OpeningForm> {
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                   const SizedBox(height: AppSpacing.sm),
-                  ...fields,
+                  Form(
+                    key: _form,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: fields,
+                    ),
+                  ),
                   const SizedBox(height: AppSpacing.lg),
                   OverflowBar(
                     alignment: MainAxisAlignment.end,

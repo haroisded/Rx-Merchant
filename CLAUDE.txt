@@ -7,6 +7,15 @@ For Codebase Navigation, use [Graphify]
 For tool calling, always use [Context Mode]
 
 
+# handoff 
+when tasked to write a handoff file, it must contain...
+> # The Goal. where things stand
+> # Files Involved
+> # What Changed
+> # What failed + why
+> # What to do next
+
+
 # grillme 
 when using the [grillme skill], after generating questions 
 ask the questions using the [claude codes plan mode TUI]

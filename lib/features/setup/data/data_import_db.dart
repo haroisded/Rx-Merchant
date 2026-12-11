@@ -24,6 +24,19 @@ extension DataImportDb on AppDatabase {
   /// The names an import is validated against (SET-R16).
   Future<ImportLookups> importLookups() async => ImportLookups(
     items: await _names('item', 'item_code'),
+    itemFacts: {
+      for (final r in await customSelect(
+        'SELECT i.item_code, u.name AS uom, i.is_stock_item, i.has_variants, '
+        'EXISTS (SELECT 1 FROM stock_ledger_entry l WHERE l.item_id = i.id) '
+        'AS stocked FROM item i JOIN uom u ON u.id = i.stock_uom_id',
+      ).get())
+        r.read<String>('item_code'): (
+          uom: r.read<String>('uom'),
+          stockItem: r.read<int>('is_stock_item') == 1,
+          stocked: r.read<int>('stocked') == 1,
+          template: r.read<int>('has_variants') == 1,
+        ),
+    },
     itemGroups: await _names('item_group', 'name'),
     uoms: await _names('uom', 'name'),
     brands: await _names('brand', 'name'),
@@ -42,7 +55,9 @@ extension DataImportDb on AppDatabase {
   Future<Map<String, List<({String? from, String? upto})>>> _prices() async {
     final out = <String, List<({String? from, String? upto})>>{};
     final rows = await customSelect(
-      "SELECT i.item_code, p.name AS price_list, COALESCE(u.name, '') AS uom, "
+      'SELECT i.item_code, p.name AS price_list, '
+      "CASE WHEN u.id IS NULL OR u.id = i.stock_uom_id THEN '' ELSE u.name END "
+      'AS uom, '
       'ip.valid_from, ip.valid_upto FROM item_price ip '
       'JOIN item i ON i.id = ip.item_id '
       'JOIN price_list p ON p.id = ip.price_list_id '
@@ -70,6 +85,9 @@ extension DataImportDb on AppDatabase {
     List<Map<String, String>> rows,
   ) => transaction(() async {
     final items = await _ids('item', 'item_code');
+    final stockUoms = {
+      for (final i in await select(item).get()) i.id: i.stockUomId,
+    };
     final groups = await _ids('item_group', 'name');
     final uoms = await _ids('uom', 'name');
     final brands = await _ids('brand', 'name');
@@ -153,7 +171,10 @@ extension DataImportDb on AppDatabase {
         case ImportRecordType.itemPrice:
           final itemId = items[cell(Col.itemCode)]!;
           final listId = lists[cell(Col.priceList)]!;
-          final uomId = uoms[cell(Col.uom)];
+          // The item's own unit is stored as none, as `saveItemPrice` does.
+          final named = uoms[cell(Col.uom)];
+          final own = stockUoms[itemId]!;
+          final uomId = named == own ? null : named;
           final from = cell(Col.validFrom);
           final fields = ItemPriceCompanion(
             uomId: Value(uomId),
@@ -174,8 +195,9 @@ extension DataImportDb on AppDatabase {
                   (p) =>
                       p.itemId.equals(itemId) &
                       p.priceListId.equals(listId) &
+                      // An earlier import may have named the item's unit.
                       (uomId == null
-                          ? p.uomId.isNull()
+                          ? p.uomId.isNull() | p.uomId.equals(own)
                           : p.uomId.equals(uomId)) &
                       (from == null
                           ? p.validFrom.isNull()

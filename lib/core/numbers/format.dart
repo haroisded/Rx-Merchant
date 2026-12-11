@@ -24,28 +24,29 @@ String formatNumber(num value, int precision) {
   return '$sign${groups.join(',')}$fraction';
 }
 
-/// Reads a number typed as [formatNumber] shows it (SET-R5: formats affect
-/// typing too): `1,234.5` is 1234.5.
-///
-/// Groups after the first must have three digits, so a comma typed as the
-/// decimal mark is refused instead of read as a group separator: `1,5` is
-/// null, not 15. Null too when the text is not a finite number, or is 10^12
-/// or more: ERPNext stores amounts and quantities as decimal(21,9), and a
-/// double keeps every digit only well below 10^15. Typed and imported
-/// numbers stay below this (see [parseNumber]).
+/// Typed and imported numbers stay below 10^12: ERPNext stores amounts and
+/// quantities as decimal(21,9), and a double keeps every digit only well
+/// below 10^15.
 const maxNumber = 1e12;
 
+/// A minus sign, digits, plain or in comma groups, and a decimal part. The
+/// first group does not start with 0, so `0,500` typed for 0.500 is refused
+/// (NI-03), as `1,5` is for 1.5. No exponent (RG-08).
+final _number = RegExp(r'^-?(\d+|[1-9]\d{0,2}(,\d{3})+)?(\.\d*)?$');
+
+/// Reads a number typed as [formatNumber] shows it (SET-R5: formats affect
+/// typing too): `1,234.5` is 1234.5. Null when it is not written that way,
+/// or is [maxNumber] or more.
 double? parseNumber(String text) {
   final t = text.trim();
-  final cut = t.lastIndexOf('.');
-  final groups = (cut < 0 ? t : t.substring(0, cut)).split(',');
-  if (groups.skip(1).any((g) => g.length != 3)) return null;
-  // A second point (`1.234.5`) is refused, not read by double.tryParse.
-  final whole = groups.join();
-  if (whole.contains('.')) return null;
-  final value = double.tryParse(cut < 0 ? whole : '$whole${t.substring(cut)}');
+  if (!_number.hasMatch(t)) return null;
+  final value = double.tryParse(t.replaceAll(',', ''));
   return value != null && value.abs() < maxNumber ? value : null;
 }
+
+/// [parseNumber] for a cell of a CSV file, where commas separate the cells.
+double? parseCsvNumber(String text) =>
+    text.contains(',') ? null : parseNumber(text);
 
 /// [formatNumber] with the currency [symbol] on its left. [hideSymbol] is
 /// Global Defaults' "Hide Currency Symbol".

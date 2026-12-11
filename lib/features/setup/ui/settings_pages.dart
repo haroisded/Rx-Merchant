@@ -208,7 +208,10 @@ class _SinglesFormState extends ConsumerState<SinglesForm> {
           final t = text!.trim();
           if (t.isEmpty) return f.mandatory ? l.mandatoryField : null;
           return switch (f.kind) {
-            FieldKind.money when formats.parse(t) == null => l.notANumber,
+            FieldKind.money => switch (formats.parse(t)) {
+              null => l.notANumber,
+              final v => belowZero(l, v),
+            },
             FieldKind.wholeNumber when (int.tryParse(t) ?? 0) < 1 =>
               l.notAWholeNumber,
             _ => null,

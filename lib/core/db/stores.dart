@@ -78,9 +78,19 @@ class Registry {
 File storeFile(Directory dir, String id) =>
     File('${dir.path}/store-$id.sqlite');
 
+/// What SQLite may keep beside a database file.
+const sideFiles = ['-wal', '-shm', '-journal'];
+
+/// A damaged store's file, kept beside the backup restored in its place.
+File damagedCopy(Directory dir, String id) =>
+    File('${storeFile(dir, id).path}.damaged');
+
 File _registryFile(Directory dir) => File('${dir.path}/stores.json');
 
 final _storeFile = RegExp(r'^store-(\d+)\.sqlite$');
+
+/// What a restore that was cut short left behind.
+final _unfinished = RegExp(r'^store-(\d+)\.sqlite\.new');
 
 /// A new store's id: the time, to the millisecond.
 String newStoreId() => '${DateTime.now().millisecondsSinceEpoch}';
@@ -138,6 +148,11 @@ String? _setupFlag(File file) => _peek(
   (db) => _single(db, SystemSettings.doctype, 'setup_complete') ?? '',
 );
 
+/// True when [file] can be read and its setup is finished. It is only read:
+/// opening an empty file as a store would fill it with a blank one (RG-19).
+bool isSetUp(File file) =>
+    SystemSettings({'setup_complete': ?_setupFlag(file)}).setupComplete;
+
 /// The registry matched to the files in [dir]: a finished store missing
 /// from it is added back (a lost or damaged registry loses no store); an
 /// unregistered file whose setup never finished, left by a wizard that was
@@ -149,7 +164,11 @@ Registry syncStores(Directory dir, Registry registry, {String? open}) {
   final found = <String>{};
   bool registered(String id) => registry.stores.any((s) => s.id == id);
   for (final f in dir.listSync().whereType<File>()) {
-    final id = _storeFile.firstMatch(f.uri.pathSegments.last)?[1];
+    final name = f.uri.pathSegments.last;
+    if (_unfinished.firstMatch(name)?[1] case final id? when id != open) {
+      f.deleteSync();
+    }
+    final id = _storeFile.firstMatch(name)?[1];
     if (id == null || id == open) continue;
     final flag = _setupFlag(f);
     if (SystemSettings({'setup_complete': ?flag}).setupComplete) {
@@ -167,9 +186,9 @@ Registry syncStores(Directory dir, Registry registry, {String? open}) {
   return out;
 }
 
-/// Deletes the store's file and SQLite's side files; its backups stay.
+/// Deletes the store's file and what is kept beside it; its backups stay.
 void deleteStoreFiles(Directory dir, String id) {
-  for (final suffix in ['', '-wal', '-shm', '-journal']) {
+  for (final suffix in ['', ...sideFiles, '.new', '.damaged']) {
     final f = File('${storeFile(dir, id).path}$suffix');
     if (f.existsSync()) f.deleteSync();
   }

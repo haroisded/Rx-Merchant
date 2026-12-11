@@ -132,6 +132,9 @@ extension PosClosingDb on AppDatabase {
     String? remarks,
     Directory? backupDir,
   }) async {
+    if (closing.values.any((a) => a < 0)) {
+      throw const RefusedException(Refusal.negativeAmount);
+    }
     final id = await transaction(() async {
       final d = await closingDraft();
       final fm = await formats();

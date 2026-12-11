@@ -29,6 +29,7 @@ class Totals {
     required this.total,
     required this.netTotal,
     required this.discountAmount,
+    required this.discountBase,
     required this.totalTaxes,
     required this.grandTotal,
     required this.roundingAdjustment,
@@ -44,6 +45,10 @@ class Totals {
   final double total;
   final double netTotal;
   final double discountAmount;
+
+  /// What the additional discount is taken from, and its limit: Net Total or
+  /// Grand Total before the discount (POS-R13).
+  final double discountBase;
   final double totalTaxes;
   final double grandTotal;
   final double roundingAdjustment;
@@ -83,12 +88,9 @@ Totals computeTotals(
 
   // POS-R13: the additional discount, spread over the lines' net amounts.
   final netTotal = first.netTotal;
+  final base = discountOnNetTotal ? netTotal : first.grandTotal;
   final discount = discountPercentage != 0
-      ? c.f(
-          (discountOnNetTotal ? netTotal : first.grandTotal) *
-              discountPercentage /
-              100,
-        )
+      ? c.f(base * discountPercentage / 100)
       : c.f(discountAmount);
   // On Grand Total, fixed charges are not discounted.
   final over = discountOnNetTotal
@@ -135,6 +137,7 @@ Totals computeTotals(
     total: total,
     netTotal: result.netTotal,
     discountAmount: discount != 0 && over != 0 ? discount : 0,
+    discountBase: base,
     totalTaxes: c.f(grandTotal - result.netTotal),
     grandTotal: grandTotal,
     roundingAdjustment: disableRoundedTotal

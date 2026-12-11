@@ -116,6 +116,13 @@ enum LineProblem {
 
   /// POS-R16: the net rate per stock unit is below the valuation rate.
   belowValuationRate,
+
+  /// POS-R7, R8: a sale line's rate or discount is below 0.
+  rateNegative,
+  discountNegative,
+
+  /// STK-R33, R42: a Unit Cost below 0, also where zero is allowed.
+  costNegative,
 }
 
 /// What the line checks need to know about an item.
@@ -172,10 +179,12 @@ List<(int, LineProblem)> checkEntryLines(
       add(LineProblem.fraction);
     }
     // STK-R33: a receipt needs a rate unless zero is allowed.
-    if (purpose == StockPurpose.materialReceipt &&
-        l.basicRate <= 0 &&
-        !l.allowZero) {
-      add(LineProblem.zeroRate);
+    if (purpose == StockPurpose.materialReceipt) {
+      if (l.basicRate <= 0 && !l.allowZero) {
+        add(LineProblem.zeroRate);
+      } else if (l.basicRate < 0) {
+        add(LineProblem.costNegative);
+      }
     }
     if (item.hasSerial &&
         (!isWhole(stock) ||
@@ -215,7 +224,11 @@ List<(int, LineProblem)> checkReconciliationLines(
     if (!seen.add((l.itemId, l.warehouseId))) add(LineProblem.duplicateRow);
     if (l.qty < 0) add(LineProblem.qtyNotPositive);
     if (item.stockUomWhole && !isWhole(l.qty)) add(LineProblem.fraction);
-    if (l.qty > 0 && l.rate <= 0) add(LineProblem.zeroRate);
+    if (l.qty > 0 && l.rate <= 0) {
+      add(LineProblem.zeroRate);
+    } else if (l.rate < 0) {
+      add(LineProblem.costNegative);
+    }
   }
   return problems;
 }

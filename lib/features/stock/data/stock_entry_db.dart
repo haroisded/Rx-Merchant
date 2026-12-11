@@ -129,6 +129,10 @@ extension StockEntryDb on AppDatabase {
         floatPrecision: await floatPrecision(),
       ),
     );
+    // D5: a supplier's discount goes into the Unit Cost.
+    if (costs.any((c) => c.$2 < 0)) {
+      throw const RefusedException(Refusal.negativeAmount);
+    }
     final id = await upsert(
       stockEntry,
       header.copyWith(

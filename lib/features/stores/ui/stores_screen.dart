@@ -1,3 +1,4 @@
+import 'dart:io' show Directory;
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,7 +12,9 @@ import '../../../core/widgets/large_title_scaffold.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../pos/ui/pos_providers.dart' show posPath;
+import '../../setup/data/backup.dart' show storeBackups;
 import '../../setup/data/refusal.dart';
+import '../../setup/ui/data_pages.dart' show chooseBackup;
 import '../../setup/ui/form_kit.dart';
 import '../data/stores_db.dart';
 import 'store_switch.dart';
@@ -103,8 +106,9 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
   Future<void> _delete(StoreSummary s) async {
     final l = AppLocalizations.of(context);
     final dir = await ref.read(appDirectoryProvider.future);
-    if (!mounted ||
-        !await attempt(context, () => refuseOpenRegister(dir, s.id)) ||
+    if (!mounted) return;
+    if (s.damaged) return _deleteDamaged(dir, s);
+    if (!await attempt(context, () => refuseOpenRegister(dir, s.id)) ||
         !mounted) {
       return;
     }
@@ -121,19 +125,74 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
     }, done: l.storeDeleted(s.name));
   }
 
+  Future<void> _deleteDamaged(Directory dir, StoreSummary s) async {
+    final l = AppLocalizations.of(context);
+    final name = s.name.isEmpty ? l.unnamedStore : s.name;
+    if (!await confirm(
+          context,
+          title: l.deleteDamagedTitle(name),
+          body: l.deleteDamagedBody,
+          action: l.deleteStore,
+          destructive: true,
+        ) ||
+        !mounted) {
+      return;
+    }
+    await attempt(context, () async {
+      await deleteStore(dir, s.id, backUp: false, damaged: true);
+      await ref.read(storesProvider.notifier).remove(s.id);
+    }, done: l.storeDeleted(name));
+  }
+
+  /// RG-19: a damaged store's card offers its backups.
+  Future<void> _restoreDamaged(StoreSummary s) async {
+    final l = AppLocalizations.of(context);
+    final dir = await ref.read(appDirectoryProvider.future);
+    if (!mounted) return;
+    final path = await chooseBackup(
+      context,
+      storeBackups(backupFolder(dir, s.id)),
+    );
+    if (path == null ||
+        !mounted ||
+        !await confirm(
+          context,
+          title: l.restoreTitle,
+          body: l.restoreDamagedBody,
+          action: l.restore,
+          destructive: true,
+        ) ||
+        !mounted) {
+      return;
+    }
+    await attempt(context, () async {
+      final registry = await ref.read(storesProvider.future);
+      await restoreDamaged(dir, registry, s.id, path);
+      ref.invalidate(_cardsProvider);
+    }, done: l.restored);
+  }
+
   List<Widget> _menu(StoreSummary s) {
     final l = AppLocalizations.of(context);
     return [
-      MenuItemButton(
-        leadingIcon: const Icon(Icons.edit_rounded),
-        onPressed: () => _enter(s.id, '/setup/store-profile'),
-        child: Text(l.editStore),
-      ),
-      MenuItemButton(
-        leadingIcon: const Icon(Icons.backup_rounded),
-        onPressed: () => _backUp(s),
-        child: Text(l.backUp),
-      ),
+      if (s.damaged)
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.restore_rounded),
+          onPressed: () => _restoreDamaged(s),
+          child: Text(l.restoreBackup),
+        )
+      else ...[
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.edit_rounded),
+          onPressed: () => _enter(s.id, '/setup/store-profile'),
+          child: Text(l.editStore),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.backup_rounded),
+          onPressed: () => _backUp(s),
+          child: Text(l.backUp),
+        ),
+      ],
       MenuItemButton(
         leadingIcon: Icon(
           Icons.delete_rounded,
@@ -159,7 +218,7 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
         _StoreCard(
           summary: s,
           opened: openedText(l, s.lastOpened, now),
-          onOpen: () => _enter(s.id),
+          onOpen: () => s.damaged ? _restoreDamaged(s) : _enter(s.id),
           menu: () => _menu(s),
         ),
     ];
@@ -228,7 +287,10 @@ class _StoreCard extends StatelessWidget {
       color: theme.colorScheme.onSurfaceVariant,
     );
     final s = summary;
-    final figures = l.storeFigures(s.items, s.todaySales);
+    final name = s.name.isEmpty ? l.unnamedStore : s.name;
+    final figures = s.damaged
+        ? l.storeDamaged
+        : l.storeFigures(s.items, s.todaySales);
     return MenuAnchor(
       menuChildren: menu(),
       builder: (context, longPress, _) => Card(
@@ -238,7 +300,7 @@ class _StoreCard extends StatelessWidget {
           children: [
             Semantics(
               button: true,
-              label: '${s.name}. $opened. $figures',
+              label: '$name. $opened. $figures',
               excludeSemantics: true,
               child: InkWell(
                 onTap: onOpen,
@@ -248,7 +310,7 @@ class _StoreCard extends StatelessWidget {
                   children: [
                     AspectRatio(
                       aspectRatio: 16 / 9,
-                      child: StoreCover(name: s.name, image: s.image),
+                      child: StoreCover(name: name, image: s.image),
                     ),
                     Padding(
                       // Room on the right for More.
@@ -262,9 +324,16 @@ class _StoreCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         spacing: AppSpacing.xs,
                         children: [
-                          Text(s.name, style: theme.textTheme.titleLarge),
+                          Text(name, style: theme.textTheme.titleLarge),
                           Text(opened, style: label2),
-                          Text(figures, style: label2),
+                          Text(
+                            figures,
+                            style: s.damaged
+                                ? label2?.copyWith(
+                                    color: theme.colorScheme.error,
+                                  )
+                                : label2,
+                          ),
                         ],
                       ),
                     ),

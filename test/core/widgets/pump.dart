@@ -16,18 +16,18 @@ Future<void> pumpInApp(
   Widget child, {
   double width = 400,
   double height = 900,
+  Widget Function(Widget app)? wrap,
 }) async {
   tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(
-    MaterialApp(
-      theme: AppTheme.light,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(body: child),
-    ),
+  final app = MaterialApp(
+    theme: AppTheme.light,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(body: child),
   );
+  await tester.pumpWidget(wrap == null ? app : wrap(app));
   await tester.pumpAndSettle();
 }
 

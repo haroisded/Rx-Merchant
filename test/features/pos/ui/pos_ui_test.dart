@@ -351,6 +351,14 @@ void main() {
     await tester.enterText(percent, '150');
     await settle(tester);
     expect(find.text('Rate cannot be negative.'), findsOneWidget);
-    expect(rateIs2250, findsOneWidget);
+    // Back to the rate before the entry, not to one of its keystrokes (D-2).
+    expect(rateIs2250, findsNothing);
+    expect(
+      find.descendant(
+        of: find.widgetWithText(TextField, 'Rate'),
+        matching: find.text('25.00'),
+      ),
+      findsOneWidget,
+    );
   });
 }

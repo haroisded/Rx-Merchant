@@ -65,46 +65,13 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
   /// wizard by itself.
   Future<void> _restore() async {
     final l = AppLocalizations.of(context);
-    final formats = ref.read(formatsProvider);
     final kept = deviceBackups(await backupsRoot());
     if (!mounted) return;
-    final picked = await showModalBottomSheet<String>(
-      context: context,
-      useSafeArea: true,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (context) => ListView(
-        shrinkWrap: true,
-        children: [
-          if (kept.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              child: SectionHeading(l.backupsOnDevice),
-            ),
-          for (final b in kept)
-            ListTile(
-              leading: const Icon(Icons.description_rounded),
-              title: Text(b.store ?? b.file.uri.pathSegments.last),
-              subtitle: Text(
-                '${formats.date(b.taken)} ${formats.time(b.taken)}',
-              ),
-              onTap: () => Navigator.pop(context, b.file.path),
-            ),
-          ListTile(
-            leading: const Icon(Icons.folder_open_rounded),
-            title: Text(l.chooseFile),
-            onTap: () async {
-              final path = await pickBackupCopy();
-              if (context.mounted) Navigator.pop(context, path);
-            },
-          ),
-        ],
-      ),
-    );
+    final picked = await chooseBackup(context, kept);
     if (picked == null || !mounted) return;
     setState(() => _busy = true);
     final ok = await attempt(
-      context,
+      lastingContext(context),
       () => restoreAndReopen(ref, picked),
       done: l.restored,
     );

@@ -145,6 +145,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notAWholeNumber => 'Enter a whole number.';
 
   @override
+  String get notBelowZero => 'Must be 0 or more.';
+
+  @override
+  String get wholeDays => 'Enter whole days, 0 or more, or leave it blank.';
+
+  @override
+  String get refusedNegativeAmount =>
+      'A price, cost, tax rate or amount is below 0. It must be 0 or more.';
+
+  @override
+  String get refusedNegativeTax =>
+      'A tax on this sale is below 0. Correct it in Tax Profile or Item Tax Rate.';
+
+  @override
+  String get refusedSaleDiscount =>
+      'The discount on the whole sale must be 0 to 100%, and no more than the total.';
+
+  @override
+  String get discountPercentRange => 'Enter 0 to 100.';
+
+  @override
+  String discountAmountRange(String total) {
+    return 'Enter 0 to $total.';
+  }
+
+  @override
+  String valuesInRange(int count, String values) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString values',
+      one: '1 value',
+    );
+    return '$_temp0: $values';
+  }
+
+  @override
   String get invalidDate => 'Invalid date.';
 
   @override
@@ -216,7 +257,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get refusedNotABackup =>
-      'This file is not a backup of this app. Nothing was changed.';
+      'This file is damaged or is not a backup of this app. Nothing was changed.';
 
   @override
   String get refusedBackupTooNew =>
@@ -473,6 +514,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get taxRowIncludedReferenceNotIncluded =>
       'The referenced row must also be included in the price.';
+
+  @override
+  String get taxRowNegative => 'The rate or amount must be 0 or more.';
 
   @override
   String get taxRowDuplicateTax => 'This tax is already in another row.';
@@ -897,7 +941,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get csvRowInvalid =>
-      'Item Code, Location or Quantity is missing or not found.';
+      'Item Code, Location, Quantity or Unit Cost is missing, not found or not a number.';
 
   @override
   String get validFrom => 'Valid From';
@@ -1059,6 +1103,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabTax => 'Tax';
 
   @override
+  String get importFrozen =>
+      'Cannot change: this item already has stock history.';
+
+  @override
+  String get importTemplate => 'A template has no price. Price its variants.';
+
+  @override
   String get lockedAfterStock =>
       'Read-only: this item already has stock history.';
 
@@ -1154,7 +1205,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get badNumericRange =>
-      'The range must give at least one value: Increment above 0 and To Range at or above From Range.';
+      'The range must give 1 to 10,000 values: Increment above 0 and To Range at or above From Range.';
 
   @override
   String get attributeNeedsValues => 'Add at least one value.';
@@ -1254,7 +1305,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serialRange => 'Range';
 
   @override
-  String get badSerialRange => 'Type a range such as SN-01::10.';
+  String get badSerialRange =>
+      'Type a range such as SN-01::10, of at most 10,000 numbers.';
 
   @override
   String serialScannedTwice(String serial) {
@@ -1810,6 +1862,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lineRateNegative => 'Rate cannot be negative.';
+
+  @override
+  String get lineDiscountNegative =>
+      'Discount cannot be negative. To charge more, change the Rate.';
+
+  @override
+  String get lineCostNegative => 'Unit Cost cannot be negative.';
 
   @override
   String get lineBelowValuationRate =>
@@ -2411,4 +2470,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupsOnDevice => 'Backups on This Device';
+
+  @override
+  String get unnamedStore => 'Unnamed Store';
+
+  @override
+  String get storeDamaged =>
+      'This store can\'t be read. Restore one of its backups.';
+
+  @override
+  String get restoreBackup => 'Restore a Backup';
+
+  @override
+  String get restoreDamagedBody =>
+      'The backup takes the place of the store\'s damaged file. Sales made after the backup are not in it. The damaged file is kept on this device.';
+
+  @override
+  String deleteDamagedTitle(String store) {
+    return 'Delete $store?';
+  }
+
+  @override
+  String get deleteDamagedBody =>
+      'The store can\'t be read, so it can\'t be backed up first. Its earlier backups stay and can be restored from New Store.';
 }

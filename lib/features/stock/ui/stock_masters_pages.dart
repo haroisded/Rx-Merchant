@@ -228,6 +228,16 @@ class _ItemAttributeFormState extends ConsumerState<_ItemAttributeForm> {
     super.dispose();
   }
 
+  /// The count and the first values; what is wrong when there are none.
+  String _rangePreview(AppLocalizations l) {
+    final values = numericValues(_from, _to, _increment);
+    if (values.isEmpty) return l.badNumericRange;
+    return l.valuesInRange(
+      values.length,
+      [...values.take(20), if (values.length > 20) '…'].join(', '),
+    );
+  }
+
   Future<bool> _save() async {
     final l = AppLocalizations.of(context);
     final values = _values!;
@@ -326,7 +336,7 @@ class _ItemAttributeFormState extends ConsumerState<_ItemAttributeForm> {
         if (_numeric)
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.md),
-            child: Text(numericValues(_from, _to, _increment).join(', ')),
+            child: Text(_rangePreview(l)),
           )
         else ...[
           SectionHeading(l.attributeValues),
@@ -615,6 +625,7 @@ class _ItemPriceFormState extends ConsumerState<_ItemPriceForm> {
               value: _rate,
               formats: formats,
               precision: formats.system.currencyPrecision,
+              check: (v) => belowZero(l, v),
               onChanged: (v) => _rate = v,
             ),
             DateField(

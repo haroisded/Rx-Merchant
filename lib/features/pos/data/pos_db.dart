@@ -637,7 +637,21 @@ extension PosDb on AppDatabase {
         if (p != LineProblem.itemNotStock) out.add(_lineRefusal(row, p));
       }
       final t = totalsOf(sale, saleSettingsOf(f));
+      final pct = sale.additionalDiscountPercentage;
+      if (pct != 0
+          ? pct < 0 || pct > 100
+          : sale.discountAmount < 0 || sale.discountAmount > t.discountBase) {
+        out.add(const RefusedException(Refusal.saleDiscount));
+      }
+      if (sale.taxes.any((x) => x.negative) ||
+          sale.lines.any((l) => l.itemTax.values.any((x) => x.rate < 0))) {
+        out.add(const RefusedException(Refusal.negativeTax));
+      }
       for (final (i, l) in sale.lines.indexed) {
+        if (l.rate < 0) out.add(_lineRefusal(i + 1, LineProblem.rateNegative));
+        if (l.discountPercentage < 0 || l.discountAmount < 0) {
+          out.add(_lineRefusal(i + 1, LineProblem.discountNegative));
+        }
         final it = items[l.itemId];
         if (it == null) continue;
         if (it.isSalesItem != 1) {

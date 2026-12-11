@@ -149,6 +149,9 @@ String refusalText(AppLocalizations l, RefusedException e, Formats f) {
     Refusal.modeDisabled => l.refusedModeDisabled(d),
     Refusal.cancelSessionClosed => l.refusedCancelSessionClosed,
     Refusal.cancelHasReturns => l.refusedCancelHasReturns,
+    Refusal.negativeAmount => l.refusedNegativeAmount,
+    Refusal.negativeTax => l.refusedNegativeTax,
+    Refusal.saleDiscount => l.refusedSaleDiscount,
   };
 }
 
@@ -180,7 +183,14 @@ String lineProblemText(AppLocalizations l, LineProblem p) => switch (p) {
   LineProblem.notSalesItem => l.lineNotSalesItem,
   LineProblem.discountAboveMax => l.lineDiscountAboveMax,
   LineProblem.belowValuationRate => l.lineBelowValuationRate,
+  LineProblem.rateNegative => l.lineRateNegative,
+  LineProblem.discountNegative => l.lineDiscountNegative,
+  LineProblem.costNegative => l.lineCostNegative,
 };
+
+/// The error for an amount that must be 0 or more (D2), or null.
+String? belowZero(AppLocalizations l, double v) =>
+    v < 0 ? l.notBelowZero : null;
 
 /// Runs [action]. A refusal is shown with [showProblems]; on success the
 /// [done] message, if any, is shown in a SnackBar; any other error is shown

@@ -47,6 +47,9 @@ class TaxRow {
 
   /// Is this Tax included in Basic Rate?
   final bool included;
+
+  /// Its rate, or the amount of an Actual row, is below 0.
+  bool get negative => (chargeType == ChargeType.actual ? taxAmount : rate) < 0;
 }
 
 enum TaxRowProblem {
@@ -56,6 +59,7 @@ enum TaxRowProblem {
   referenceRowNotEarlier,
   actualIncluded,
   includedReferenceNotIncluded,
+  negative,
 }
 
 /// The SET-R9 checks, as (row number, problem). Rows are in `idx` order.
@@ -64,6 +68,7 @@ List<(int, TaxRowProblem)> validateTaxRows(List<TaxRow> rows) {
   for (final (i, row) in rows.indexed) {
     final n = i + 1;
     if (row.taxId == null) problems.add((n, TaxRowProblem.missingTax));
+    if (row.negative) problems.add((n, TaxRowProblem.negative));
     if (row.chargeType == ChargeType.actual && row.included) {
       problems.add((n, TaxRowProblem.actualIncluded));
     }

@@ -142,9 +142,9 @@ class CartNotifier extends AsyncNotifier<Sale> {
   }
 
   /// POS-R6, R7, R8: one of a typed rate, discount or Price List Rate; the
-  /// others follow from it. A discount above the item's Max Discount (%) or
-  /// above 100%, or a negative rate, is refused: false, and the line is left
-  /// as it was.
+  /// others follow from it. A discount below 0, above the item's Max
+  /// Discount (%) or above 100%, or a negative rate, is refused: false, and
+  /// the line is left as it was.
   bool setPrice(
     SaleLine line, {
     double? rate,
@@ -166,6 +166,8 @@ class CartNotifier extends AsyncNotifier<Sale> {
     );
     final max = maxDiscountOf(line);
     if (p.rate < 0 ||
+        p.discountPercentage < 0 ||
+        p.discountAmount < 0 ||
         p.discountPercentage > 100 ||
         (max > 0 && p.discountPercentage > max)) {
       if (priceListRate != null) line.priceListRate = old;
@@ -177,6 +179,31 @@ class CartNotifier extends AsyncNotifier<Sale> {
       ..discountAmount = p.discountAmount;
     changed();
     return true;
+  }
+
+  /// Puts [line]'s quantity and price back as they are now: taken before an
+  /// entry's first keystroke is applied, run when the entry is refused, so a
+  /// refused entry changes nothing (NI-04, D-2). Another unit chosen since
+  /// has its own price, which stays.
+  void Function() undoOf(SaleLine line) {
+    final SaleLine(
+      :uomId,
+      :qty,
+      :rate,
+      :priceListRate,
+      :discountPercentage,
+      :discountAmount,
+    ) = line;
+    return () {
+      if (line.uomId != uomId) return;
+      line
+        ..qty = qty
+        ..rate = rate
+        ..priceListRate = priceListRate
+        ..discountPercentage = discountPercentage
+        ..discountAmount = discountAmount;
+      changed();
+    };
   }
 
   /// The item's Max Discount (%); 0 means none. Read through the container:

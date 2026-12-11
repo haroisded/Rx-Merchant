@@ -552,9 +552,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.txt": {
-    "mtime": 1796694631.418239,
-    "seen": 1796703384.901788,
-    "ast_hash": "ad2f9905ad80943ad123bd644c479c12",
+    "mtime": 1796782552.356202,
+    "seen": 1796897950.9744697,
+    "ast_hash": "ff3cefb0df48d570b2d1011ff260adc4",
     "semantic_hash": ""
   },
   "lib/core/numbers/in_words.dart": {
@@ -981,6 +981,54 @@
     "mtime": 1796700859.973006,
     "seen": 1796703384.901788,
     "ast_hash": "9e5449e847ac9b537cbaace6197ffabf",
+    "semantic_hash": ""
+  },
+  "test/negative/entry_syntax_test.dart": {
+    "mtime": 1796889552.904251,
+    "seen": 1796897950.9744697,
+    "ast_hash": "4c4b81a71d25e76554d1df94ecc0b1a8",
+    "semantic_hash": ""
+  },
+  "test/negative/files_test.dart": {
+    "mtime": 1796895988.8666635,
+    "seen": 1796897950.9744697,
+    "ast_hash": "d49f43a060603b01f0f3e5b625e689f8",
+    "semantic_hash": ""
+  },
+  "test/negative/random_test.dart": {
+    "mtime": 1796889387.6669147,
+    "seen": 1796897950.9744697,
+    "ast_hash": "a79728bbefd5d109b8e7a3a5057df898",
+    "semantic_hash": ""
+  },
+  "test/negative/register_test.dart": {
+    "mtime": 1796889552.904251,
+    "seen": 1796897950.9744697,
+    "ast_hash": "4ae7ee3f75144b75dd1a81b93a9ffd3a",
+    "semantic_hash": ""
+  },
+  "test/negative/screens_test.dart": {
+    "mtime": 1796897561.5885499,
+    "seen": 1796897950.9744697,
+    "ast_hash": "500a408ed7e46ce149fa5b980c3fc538",
+    "semantic_hash": ""
+  },
+  "test/negative/states_test.dart": {
+    "mtime": 1796889387.6679149,
+    "seen": 1796897950.9744697,
+    "ast_hash": "7a229dd32342910be9dabb3322e5feb4",
+    "semantic_hash": ""
+  },
+  "test/negative/stock_test.dart": {
+    "mtime": 1796889783.2371962,
+    "seen": 1796897950.9744697,
+    "ast_hash": "ba305dc17a186b9304b135e2c7f40b95",
+    "semantic_hash": ""
+  },
+  "test/negative/support.dart": {
+    "mtime": 1796895986.931921,
+    "seen": 1796897950.9744697,
+    "ast_hash": "8c461d7f38345cfc7b7ad8bc3093b755",
     "semantic_hash": ""
   }
 }

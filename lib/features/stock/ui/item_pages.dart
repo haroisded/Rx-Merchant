@@ -751,6 +751,7 @@ class _ItemFormState extends ConsumerState<_ItemForm> with DiscardGuard {
               value: _valuationRate,
               formats: formats,
               precision: formats.system.currencyPrecision,
+              check: (v) => belowZero(l, v),
               onChanged: (v) => _valuationRate = v,
             ),
             NumberField(
@@ -758,6 +759,7 @@ class _ItemFormState extends ConsumerState<_ItemForm> with DiscardGuard {
               value: _standardRate,
               formats: formats,
               precision: formats.system.currencyPrecision,
+              check: (v) => belowZero(l, v),
               onChanged: (v) => _standardRate = v,
             ),
           ],
@@ -872,11 +874,10 @@ class _ItemFormState extends ConsumerState<_ItemForm> with DiscardGuard {
     return [
       FieldGrid(
         children: [
-          TextFormField(
-            initialValue: _shelfLife?.toString() ?? '',
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: l.shelfLifeInDays),
-            onChanged: (v) => _shelfLife = int.tryParse(v.trim()),
+          _DaysField(
+            label: l.shelfLifeInDays,
+            value: _shelfLife,
+            onChanged: (v) => _shelfLife = v,
           ),
           DateField(
             label: l.endOfLife,
@@ -884,11 +885,10 @@ class _ItemFormState extends ConsumerState<_ItemForm> with DiscardGuard {
             formats: formats,
             onChanged: (v) => setState(() => _endOfLife = v),
           ),
-          TextFormField(
-            initialValue: _warranty?.toString() ?? '',
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: l.warrantyPeriodDays),
-            onChanged: (v) => _warranty = int.tryParse(v.trim()),
+          _DaysField(
+            label: l.warrantyPeriodDays,
+            value: _warranty,
+            onChanged: (v) => _warranty = v,
           ),
           _locked(
             DropdownMenu<String?>(
@@ -1298,6 +1298,23 @@ class _VariantDialogState extends State<_VariantDialog> {
       ? const []
       : combinations([for (final t in _ticked) t.toList()]);
 
+  Widget _chip(int i, AttributeValue v) => widget.single
+      ? ChoiceChip(
+          label: Text(v.value),
+          selected: _ticked[i].contains(v),
+          onSelected: (_) => setState(
+            () => _ticked[i]
+              ..clear()
+              ..add(v),
+          ),
+        )
+      : FilterChip(
+          label: Text(v.value),
+          selected: _ticked[i].contains(v),
+          onSelected: (on) =>
+              setState(() => on ? _ticked[i].add(v) : _ticked[i].remove(v)),
+        );
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -1311,30 +1328,25 @@ class _VariantDialogState extends State<_VariantDialog> {
           children: [
             for (final (i, values) in widget.options.indexed) ...[
               SectionHeading(widget.names[i]),
-              Wrap(
-                spacing: AppSpacing.sm,
-                children: [
-                  for (final v in values)
-                    widget.single
-                        ? ChoiceChip(
-                            label: Text(v.value),
-                            selected: _ticked[i].contains(v),
-                            onSelected: (_) => setState(
-                              () => _ticked[i]
-                                ..clear()
-                                ..add(v),
-                            ),
-                          )
-                        : FilterChip(
-                            label: Text(v.value),
-                            selected: _ticked[i].contains(v),
-                            onSelected: (on) => setState(
-                              () =>
-                                  on ? _ticked[i].add(v) : _ticked[i].remove(v),
-                            ),
-                          ),
-                ],
-              ),
+              // A numeric option can have 10,000 values: a long list builds
+              // only the rows in view.
+              if (values.length > 100)
+                SizedBox(
+                  width: double.maxFinite,
+                  height: 240,
+                  child: ListView.builder(
+                    itemCount: values.length,
+                    itemBuilder: (_, n) => Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: _chip(i, values[n]),
+                    ),
+                  ),
+                )
+              else
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  children: [for (final v in values) _chip(i, v)],
+                ),
             ],
             if (!widget.single) ...[
               const SizedBox(height: AppSpacing.md),
@@ -1360,6 +1372,37 @@ class _VariantDialogState extends State<_VariantDialog> {
 }
 
 // ---- Row editors ---------------------------------------------------------------
+
+/// Days: blank, or a whole number of 0 and up (RG-13).
+class _DaysField extends StatelessWidget {
+  const _DaysField({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+  final int? value;
+  final ValueChanged<int?> onChanged;
+
+  static final _digits = RegExp(r'^\d*$');
+
+  @override
+  Widget build(BuildContext context) => TextFormField(
+    initialValue: value?.toString() ?? '',
+    keyboardType: TextInputType.number,
+    decoration: InputDecoration(labelText: label),
+    autovalidateMode: AutovalidateMode.onUserInteraction,
+    validator: (t) {
+      final days = t!.trim();
+      return _digits.hasMatch(days) &&
+              (days.isEmpty || int.tryParse(days) != null)
+          ? null
+          : AppLocalizations.of(context).wholeDays;
+    },
+    onChanged: (t) => onChanged(int.tryParse(t.trim())),
+  );
+}
 
 class _BarcodeEditor extends StatefulWidget {
   const _BarcodeEditor({

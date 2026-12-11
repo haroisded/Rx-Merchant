@@ -38,6 +38,7 @@ String taxRowProblemText(AppLocalizations l, (int, TaxRowProblem) p) =>
       TaxRowProblem.actualIncluded => l.taxRowActualIncluded,
       TaxRowProblem.includedReferenceNotIncluded =>
         l.taxRowIncludedReferenceNotIncluded,
+      TaxRowProblem.negative => l.taxRowNegative,
     });
 
 /// A tax row's Type in the app's words; the stored value is unchanged (Q18).
@@ -471,6 +472,7 @@ class _TaxRowEditorState extends State<_TaxRowEditor> {
             value: _amount,
             formats: formats,
             precision: formats.system.currencyPrecision,
+            check: (v) => belowZero(l, v),
             onChanged: (v) => _amount = v,
           )
         else
@@ -481,6 +483,7 @@ class _TaxRowEditorState extends State<_TaxRowEditor> {
                 : l.taxRate,
             value: _rate,
             formats: formats,
+            check: (v) => belowZero(l, v),
             onChanged: (v) => _rate = v,
           ),
         if (_type.isPreviousRow)
@@ -763,6 +766,7 @@ class _ItemTaxRowEditorState extends State<_ItemTaxRowEditor> {
           label: l.taxRate,
           value: _rate,
           formats: widget.formats,
+          check: (v) => belowZero(l, v),
           onChanged: (v) => _rate = v,
         ),
         // SET-R12: Not Applicable removes the tax; a rate of 0 keeps the item

@@ -13,6 +13,12 @@ import '../../../l10n/app_localizations.dart';
 /// a change made elsewhere (another field, the number pad) shows here. Text
 /// that is not a number, or a number [check] refuses, shows its error under
 /// the field and is not reported.
+///
+/// A refused entry changes nothing, so the keystrokes before it must not
+/// count either (NI-04). With [undo], for a value in use as it is typed (a
+/// cart line), they are undone, and leaving the field shows the value again.
+/// Without it the text and its error stay, and the [Form] around the field
+/// is not valid until they are corrected.
 class LiveNumberField extends StatefulWidget {
   const LiveNumberField({
     super.key,
@@ -23,6 +29,7 @@ class LiveNumberField extends StatefulWidget {
     this.precision,
     this.enabled = true,
     this.check,
+    this.undo,
   });
 
   final String label;
@@ -35,33 +42,47 @@ class LiveNumberField extends StatefulWidget {
   /// The error for a typed value, or null when it is accepted.
   final String? Function(double)? check;
 
+  /// Called before an entry's first report; what it returns undoes them all.
+  final VoidCallback Function()? undo;
+
   @override
   State<LiveNumberField> createState() => _LiveNumberFieldState();
 }
 
-class _LiveNumberFieldState extends State<LiveNumberField> {
+class _LiveNumberFieldState extends State<LiveNumberField>
+    with AutomaticKeepAliveClientMixin {
   late final _text = TextEditingController(text: _shown);
   final _focus = FocusNode();
   String? _error;
+  VoidCallback? _undoEntry;
 
   String get _shown => widget.formats.number(widget.value, widget.precision);
+
+  bool get _keepsError => _error != null && widget.undo == null;
+
+  /// A field in error is not dropped when its list scrolls it away.
+  @override
+  bool get wantKeepAlive => _keepsError;
 
   @override
   void initState() {
     super.initState();
     // Focus can leave as the field is being disposed (a sheet closing).
     _focus.addListener(() {
-      if (mounted && !_focus.hasFocus) {
-        _text.text = _shown;
-        setState(() => _error = null);
-      }
+      if (!mounted || _focus.hasFocus) return;
+      _undoEntry = null;
+      if (_keepsError) return;
+      _text.text = _shown;
+      _setError(null);
     });
   }
 
   @override
   void didUpdateWidget(LiveNumberField old) {
     super.didUpdateWidget(old);
-    if (!_focus.hasFocus && widget.value != old.value) _text.text = _shown;
+    if (!_focus.hasFocus && !_keepsError && widget.value != old.value) {
+      _text.text = _shown;
+    }
   }
 
   @override
@@ -71,26 +92,63 @@ class _LiveNumberFieldState extends State<LiveNumberField> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) => TextField(
-    controller: _text,
-    focusNode: _focus,
-    enabled: widget.enabled,
-    // Material draws disabled text at 38%; label 2 stays readable (P-21).
-    style: widget.enabled
-        ? null
-        : TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    decoration: InputDecoration(labelText: widget.label, errorText: _error),
-    onChanged: (t) {
-      final v = widget.formats.parse(t);
-      final error = v == null
+  void _setError(String? error) {
+    setState(() => _error = error);
+    updateKeepAlive();
+  }
+
+  /// The typed number and its error.
+  (double?, String?) _read() {
+    final v = widget.formats.parse(_text.text);
+    return (
+      v,
+      v == null
           ? AppLocalizations.of(context).notANumber
-          : widget.check?.call(v);
-      setState(() => _error = error);
-      if (v != null && error == null) widget.onChanged(v);
-    },
-  );
+          : widget.check?.call(v),
+    );
+  }
+
+  void _typed() {
+    final (v, error) = _read();
+    _setError(error);
+    if (error != null) {
+      _undoEntry?.call();
+    } else {
+      _undoEntry ??= widget.undo?.call();
+      widget.onChanged(v!);
+    }
+  }
+
+  String? _validate() {
+    if (!widget.enabled) return null;
+    final (v, error) = _read();
+    if (error != _error) {
+      // Right after all, because [check] changed: it was not reported yet.
+      if (error == null) widget.onChanged(v!);
+      _setError(error);
+    }
+    return error;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return FormField<void>(
+      validator: (_) => _validate(),
+      builder: (_) => TextField(
+        controller: _text,
+        focusNode: _focus,
+        enabled: widget.enabled,
+        // Material draws disabled text at 38%; label 2 stays readable (P-21).
+        style: widget.enabled
+            ? null
+            : TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        decoration: InputDecoration(labelText: widget.label, errorText: _error),
+        onChanged: (_) => _typed(),
+      ),
+    );
+  }
 }
 
 /// One label and amount of a totals block.

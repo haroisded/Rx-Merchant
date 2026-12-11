@@ -790,6 +790,7 @@ class _LineEditorState extends ConsumerState<_LineEditor> {
             value: _rate,
             formats: formats,
             precision: formats.system.currencyPrecision,
+            check: (v) => belowZero(l, v),
             onChanged: (v) => _rate = v,
           )
         else
@@ -865,6 +866,7 @@ class _CostEditorState extends State<_CostEditor> {
           value: _amount,
           formats: widget.formats,
           precision: widget.formats.system.currencyPrecision,
+          check: (v) => belowZero(l, v),
           onChanged: (v) => _amount = v,
         ),
       ],

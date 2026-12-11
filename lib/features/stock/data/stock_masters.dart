@@ -139,6 +139,12 @@ extension StockMasters on AppDatabase {
     ItemTables tables, {
     OpeningStock? opening,
   }) => transaction(() async {
+    if ([
+      row.valuationRate,
+      row.standardRate,
+    ].any((v) => v.present && v.value < 0)) {
+      throw const RefusedException(Refusal.negativeAmount);
+    }
     final settings = StockSettings(await readSingle(StockSettings.doctype));
     var data = row.copyWith(modifiedAt: _now);
     final old = row.id.present
@@ -481,6 +487,9 @@ extension StockMasters on AppDatabase {
   /// list, unit and batch must not overlap in validity. A price for the
   /// Stock UOM is stored with no unit.
   Future<int> saveItemPrice(ItemPriceCompanion row) => transaction(() async {
+    if (row.priceListRate.value < 0) {
+      throw const RefusedException(Refusal.negativeAmount);
+    }
     final it = await (select(
       item,
     )..where((i) => i.id.equals(row.itemId.value))).getSingle();

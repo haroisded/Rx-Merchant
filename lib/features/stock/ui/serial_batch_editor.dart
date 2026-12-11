@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/numbers/format.dart';
 import '../../../core/numbers/formats.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../setup/ui/data_pages.dart' show pickCsv, saveCsv;
+import '../../setup/ui/form_kit.dart' show showProblems;
 import '../../setup/ui/tax_template_pages.dart' show NumberField;
 import '../logic/serials.dart';
 import '../logic/stock_documents.dart';
@@ -113,11 +115,11 @@ class _SerialBatchEditorState extends State<SerialBatchEditor> {
     if (text == null) return;
     final serials = serialRange(text);
     if (serials == null) return _message(l.badSerialRange);
-    for (final s in serials) {
-      if (!_entries.any((e) => e.serialNo == s)) {
-        _entries.add(SbEntry(serialNo: s));
-      }
-    }
+    final have = {for (final e in _entries) e.serialNo};
+    _entries.addAll([
+      for (final s in serials)
+        if (!have.contains(s)) SbEntry(serialNo: s),
+    ]);
     _changed();
   }
 
@@ -132,19 +134,25 @@ class _SerialBatchEditorState extends State<SerialBatchEditor> {
       return i < 0 || i >= r.length || r[i].trim().isEmpty ? null : r[i].trim();
     }
 
+    final l = AppLocalizations.of(context);
+    final read = <SbEntry>[];
+    final problems = <String>[];
+    for (final (i, r) in rows.skip(1).indexed) {
+      final serial = cell(r, 'Serial Number'), batch = cell(r, 'Batch');
+      if (serial == null && batch == null) continue;
+      // A serial number is one unit; a batch with no Qty is one too.
+      final typed = serial == null ? cell(r, 'Qty') : null;
+      final qty = typed == null ? 1.0 : parseCsvNumber(typed);
+      if (qty == null || qty <= 0) {
+        problems.add(l.rowProblem(i + 2, l.lineQtyNotPositive));
+      } else {
+        read.add(SbEntry(serialNo: serial, batchNo: batch, qty: qty));
+      }
+    }
+    if (problems.isNotEmpty) return showProblems(context, problems);
     _entries
       ..clear()
-      ..addAll([
-        for (final r in rows.skip(1))
-          if (cell(r, 'Serial Number') != null || cell(r, 'Batch') != null)
-            SbEntry(
-              serialNo: cell(r, 'Serial Number'),
-              batchNo: cell(r, 'Batch'),
-              qty: cell(r, 'Serial Number') != null
-                  ? 1
-                  : double.tryParse(cell(r, 'Qty') ?? '') ?? 1,
-            ),
-      ]);
+      ..addAll(read);
     _changed();
   }
 
@@ -289,6 +297,7 @@ class _EntryDialogState extends State<_EntryDialog> {
   late final _serial = TextEditingController(text: widget.entry?.serialNo);
   late final _batch = TextEditingController(text: widget.entry?.batchNo);
   late var _qty = widget.entry?.qty ?? 1;
+  final _form = GlobalKey<FormState>();
 
   @override
   void dispose() {
@@ -318,11 +327,15 @@ class _EntryDialogState extends State<_EntryDialog> {
               decoration: InputDecoration(labelText: l.batchId),
             ),
           if (!widget.hasSerial)
-            NumberField(
-              label: l.qty,
-              value: _qty,
-              formats: widget.formats,
-              onChanged: (v) => _qty = v,
+            Form(
+              key: _form,
+              child: NumberField(
+                label: l.qty,
+                value: _qty,
+                formats: widget.formats,
+                check: (v) => v <= 0 ? l.lineQtyNotPositive : null,
+                onChanged: (v) => _qty = v,
+              ),
             ),
         ],
       ),
@@ -337,6 +350,7 @@ class _EntryDialogState extends State<_EntryDialog> {
           onPressed: () {
             final serial = text(_serial), batch = text(_batch);
             if (serial == null && batch == null) return;
+            if (!(_form.currentState?.validate() ?? true)) return;
             Navigator.pop(
               context,
               SbEntry(

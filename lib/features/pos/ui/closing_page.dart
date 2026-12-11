@@ -26,10 +26,12 @@ class ClosingPage extends ConsumerStatefulWidget {
 
 class _ClosingPageState extends ConsumerState<ClosingPage> {
   late final _draft = ref.read(appDatabaseProvider).closingDraft();
+  final _form = GlobalKey<FormState>();
   final _counted = <int, double>{};
   var _remarks = '';
 
   Future<void> _submit() async {
+    if (!_form.currentState!.validate()) return;
     final l = AppLocalizations.of(context);
     if (!await confirm(
           context,
@@ -95,68 +97,74 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
             _ when d == null => const Center(
               child: CircularProgressIndicator(),
             ),
-            _ => ListView(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              children: [
-                FieldGrid(
-                  children: [
-                    TotalRow(
-                      l.periodStartDate,
-                      at(DateTime.parse(d.session.periodStartDatetime)),
-                    ),
-                    TotalRow(l.periodEndDate, at(DateTime.now())),
-                    // The session's invoices, in the invoice list.
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TextButton(
-                        // The submitted ones, as the count counts them.
-                        onPressed: () => context.go(
-                          invoicesLink(
-                            InvoiceFilters(
-                              session: d.session.id,
-                              statuses: const {
-                                'Paid',
-                                'Credit Note Issued',
-                                'Return',
-                              },
+            _ => Form(
+              key: _form,
+              child: ListView(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                children: [
+                  FieldGrid(
+                    children: [
+                      TotalRow(
+                        l.periodStartDate,
+                        at(DateTime.parse(d.session.periodStartDatetime)),
+                      ),
+                      TotalRow(l.periodEndDate, at(DateTime.now())),
+                      // The session's invoices, in the invoice list.
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton(
+                          // The submitted ones, as the count counts them.
+                          onPressed: () => context.go(
+                            invoicesLink(
+                              InvoiceFilters(
+                                session: d.session.id,
+                                statuses: const {
+                                  'Paid',
+                                  'Credit Note Issued',
+                                  'Return',
+                                },
+                              ),
                             ),
                           ),
+                          child: Text(l.invoiceCount(d.invoices)),
                         ),
-                        child: Text(l.invoiceCount(d.invoices)),
                       ),
-                    ),
-                    TotalRow(l.totalQuantity, formats.number(d.totalQuantity)),
-                    TotalRow(l.netTotal, formats.money(d.netTotal)),
-                    TotalRow(
-                      l.totalTaxesAndCharges,
-                      formats.money(d.totalTaxes),
-                    ),
-                    TotalRow(
-                      l.grandTotal,
-                      formats.money(d.grandTotal),
-                      strong: true,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(l.heldOrdersRemain(d.heldOrders)),
-                SectionHeading(l.paymentReconciliation),
-                for (final r in d.rows)
-                  _ModeRow(
-                    key: ValueKey(r.modeId),
-                    row: r,
-                    compact: compact,
-                    counted: _counted[r.modeId] ?? 0,
-                    onCounted: (v) => setState(() => _counted[r.modeId] = v),
-                    errorColor: error,
+                      TotalRow(
+                        l.totalQuantity,
+                        formats.number(d.totalQuantity),
+                      ),
+                      TotalRow(l.netTotal, formats.money(d.netTotal)),
+                      TotalRow(
+                        l.totalTaxesAndCharges,
+                        formats.money(d.totalTaxes),
+                      ),
+                      TotalRow(
+                        l.grandTotal,
+                        formats.money(d.grandTotal),
+                        strong: true,
+                      ),
+                    ],
                   ),
-                const SizedBox(height: AppSpacing.md),
-                TextField(
-                  decoration: InputDecoration(labelText: l.remarks),
-                  maxLines: 3,
-                  onChanged: (t) => _remarks = t,
-                ),
-              ],
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(l.heldOrdersRemain(d.heldOrders)),
+                  SectionHeading(l.paymentReconciliation),
+                  for (final r in d.rows)
+                    _ModeRow(
+                      key: ValueKey(r.modeId),
+                      row: r,
+                      compact: compact,
+                      counted: _counted[r.modeId] ?? 0,
+                      onCounted: (v) => setState(() => _counted[r.modeId] = v),
+                      errorColor: error,
+                    ),
+                  const SizedBox(height: AppSpacing.md),
+                  TextField(
+                    decoration: InputDecoration(labelText: l.remarks),
+                    maxLines: 3,
+                    onChanged: (t) => _remarks = t,
+                  ),
+                ],
+              ),
             ),
           },
         );
@@ -193,6 +201,7 @@ class _ModeRow extends ConsumerWidget {
       value: counted,
       formats: formats,
       precision: formats.system.currencyPrecision,
+      check: (v) => belowZero(l, v),
       onChanged: onCounted,
     );
     final diff = Text(

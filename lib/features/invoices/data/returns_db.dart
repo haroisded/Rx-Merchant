@@ -235,6 +235,10 @@ extension ReturnsDb on AppDatabase {
         RefusedException(Refusal.refundNotEqual, null, [-t.toPay, -paid]),
       );
     }
+    // No part of a refund takes money in; payments are negative on a return.
+    if (ret.payments.values.any((a) => a > 0)) {
+      out.add(const RefusedException(Refusal.negativeAmount));
+    }
     final modes = {for (final m in await select(modeOfPayment).get()) m.id: m};
     for (final MapEntry(:key, :value) in ret.payments.entries) {
       if (value != 0 && modes[key]?.enabled != 1) {

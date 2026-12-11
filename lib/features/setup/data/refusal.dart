@@ -175,6 +175,18 @@ enum Refusal {
 
   /// INV-R10: a submitted return exists against the sale.
   cancelHasReturns,
+
+  // ---- The owner's rules of 2026-12-10 (negative testing, D2) ----
+
+  /// Prices, costs, tax rates, counted cash and each part of a refund are 0
+  /// or more.
+  negativeAmount,
+
+  /// The sale carries a tax below 0, saved before that was refused.
+  negativeTax,
+
+  /// POS-R13: the whole-sale discount is 0 to 100%, or 0 to the total.
+  saleDiscount,
 }
 
 /// Every problem a document has, reported together (POS-R16).
@@ -200,6 +212,13 @@ class RefusedException implements Exception {
   String toString() => 'RefusedException(${reason.name}, $detail, $args)';
 }
 
+/// The SQLite error in [e], also from a database on another isolate.
+SqliteException? sqliteCause(Object e) => switch (e) {
+  SqliteException() => e,
+  DriftRemoteException(remoteCause: final SqliteException cause) => cause,
+  _ => null,
+};
+
 // SQLite extended result codes.
 const _foreignKey = 787;
 const _primaryKey = 1555;
@@ -212,14 +231,7 @@ Future<T> refuseOnConstraint<T>(Future<T> Function() write) async {
   try {
     return await write();
   } catch (e) {
-    final code = switch (e) {
-      SqliteException(:final extendedResultCode) => extendedResultCode,
-      DriftRemoteException(
-        remoteCause: SqliteException(:final extendedResultCode),
-      ) =>
-        extendedResultCode,
-      _ => null,
-    };
+    final code = sqliteCause(e)?.extendedResultCode;
     if (code == _unique || code == _primaryKey) {
       throw const RefusedException(Refusal.duplicateName);
     }

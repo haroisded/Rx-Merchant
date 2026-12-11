@@ -1,4 +1,4 @@
-import '../../../core/numbers/format.dart' show maxNumber;
+import '../../../core/numbers/format.dart' show parseCsvNumber;
 import '../../stock/logic/barcode.dart';
 import '../../stock/logic/stock_rules.dart';
 
@@ -86,7 +86,7 @@ enum ImportRecordType {
       ImportColumn(Col.barcodeType),
       ImportColumn(Col.uom, link: LinkTo.uom),
     ],
-    keys: [Col.barcode],
+    keys: [Col.itemCode, Col.barcode],
   );
 
   const ImportRecordType(this.label, this.columns, {required this.keys});
@@ -99,10 +99,21 @@ enum ImportRecordType {
 
 enum ImportType { insert, update }
 
+/// What an import row may not change or contradict on an existing item: its
+/// Default Unit, Maintain Stock, whether it has stock history (STK-R7) and
+/// whether it is a template (STK-R14).
+typedef ImportItem = ({
+  String uom,
+  bool stockItem,
+  bool stocked,
+  bool template,
+});
+
 /// What the import is checked against: the names already in the database.
 class ImportLookups {
   const ImportLookups({
     this.items = const {},
+    this.itemFacts = const {},
     this.itemGroups = const {},
     this.uoms = const {},
     this.brands = const {},
@@ -113,6 +124,9 @@ class ImportLookups {
   });
 
   final Set<String> items;
+
+  /// Item Code → what the forms would hold it to.
+  final Map<String, ImportItem> itemFacts;
   final Set<String> itemGroups;
   final Set<String> uoms;
   final Set<String> brands;
@@ -135,7 +149,8 @@ class ImportLookups {
   };
 }
 
-/// Item Prices with the same key must not overlap in validity (STK-R10).
+/// Item Prices with the same key must not overlap in validity (STK-R10). The
+/// item's own unit is written as blank, as the price form stores it (NI-02).
 String priceKey(String item, String priceList, String uom) =>
     '$item\u0000$priceList\u0000$uom';
 
@@ -149,6 +164,9 @@ enum ImportProblemKind {
   badDate,
   badBarcode,
   overlappingPrice,
+  negative,
+  frozen,
+  template,
 }
 
 /// One problem, by spreadsheet [row] (the header is row 1) and [column].
@@ -207,7 +225,11 @@ List<Map<String, String>> rowsOf(
       },
 ];
 
-final _date = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+/// A real day written YYYY-MM-DD. `DateTime` reads February 31 as March 3, so
+/// the day it read is compared with the text (NI-05).
+bool _isDate(String text) =>
+    text.length == 10 &&
+    (DateTime.tryParse(text)?.toIso8601String().startsWith(text) ?? false);
 
 /// Every row is checked before anything is written (SET-R16 step 3).
 List<ImportProblem> validateImport(
@@ -237,12 +259,9 @@ List<ImportProblem> validateImport(
         continue;
       }
       final ok = switch (c.kind) {
-        ColumnKind.number => switch (double.tryParse(v)) {
-          final n? => n.abs() < maxNumber,
-          null => false,
-        },
+        ColumnKind.number => parseCsvNumber(v) != null,
         ColumnKind.check => v == '0' || v == '1',
-        ColumnKind.date => _date.hasMatch(v) && DateTime.tryParse(v) != null,
+        ColumnKind.date => _isDate(v),
         ColumnKind.text => true,
       };
       if (!ok) {
@@ -253,6 +272,11 @@ List<ImportProblem> validateImport(
         });
       } else if (c.link case final link? when !lookups.of(link).contains(v)) {
         add(c.label, ImportProblemKind.unknownLink);
+      } else if (c.kind == ColumnKind.number &&
+          // Max Discount (%) has its own range, below.
+          c.label != Col.maxDiscount &&
+          parseCsvNumber(v)! < 0) {
+        add(c.label, ImportProblemKind.negative);
       }
     }
 
@@ -267,6 +291,18 @@ List<ImportProblem> validateImport(
         } else if (importType == ImportType.update && !exists) {
           add(Col.itemCode, ImportProblemKind.notFound);
         }
+        // STK-R7: as the item form, which locks these fields.
+        if (lookups.itemFacts[code] case final it?
+            when it.stocked && importType == ImportType.update) {
+          final uom = cell(Col.stockUom);
+          if (uom.isNotEmpty && uom != it.uom) {
+            add(Col.stockUom, ImportProblemKind.frozen);
+          }
+          final stock = cell(Col.maintainStock);
+          if (stock.isNotEmpty && (stock == '1') != it.stockItem) {
+            add(Col.maintainStock, ImportProblemKind.frozen);
+          }
+        }
         final barcode = cell(Col.barcode);
         if (barcode.isNotEmpty) {
           final owner = lookups.barcodes[barcode] ?? seenBarcodes[barcode];
@@ -275,7 +311,7 @@ List<ImportProblem> validateImport(
           }
           seenBarcodes[barcode] = code;
         }
-        final maxDiscount = double.tryParse(cell(Col.maxDiscount));
+        final maxDiscount = parseCsvNumber(cell(Col.maxDiscount));
         if (maxDiscount != null && !maxDiscountOk(maxDiscount)) {
           add(Col.maxDiscount, ImportProblemKind.badValue);
         }
@@ -284,9 +320,14 @@ List<ImportProblem> validateImport(
         final barcode = cell(Col.barcode);
         if (barcode.isEmpty) break;
         final barcodeType = cell(Col.barcodeType);
-        final exists = lookups.barcodes.containsKey(barcode);
+        final code = cell(Col.itemCode);
+        final owner = lookups.barcodes[barcode];
+        final exists = owner != null;
+        // STK-R8: a barcode another item has is refused, on update too.
         if (!seenKeys.add(barcode) ||
-            (importType == ImportType.insert && exists)) {
+            (exists &&
+                (importType == ImportType.insert ||
+                    (code.isNotEmpty && code != owner)))) {
           add(Col.barcode, ImportProblemKind.duplicate);
         } else if (importType == ImportType.update && !exists) {
           add(Col.barcode, ImportProblemKind.notFound);
@@ -304,10 +345,17 @@ List<ImportProblem> validateImport(
           add(Col.validUpto, ImportProblemKind.badDate);
           break;
         }
+        final code = cell(Col.itemCode);
+        final it = lookups.itemFacts[code];
+        if (it != null && it.template) {
+          add(Col.itemCode, ImportProblemKind.template);
+          break;
+        }
+        final uom = cell(Col.uom);
         final key = priceKey(
-          cell(Col.itemCode),
+          code,
           cell(Col.priceList),
-          cell(Col.uom),
+          uom == it?.uom ? '' : uom,
         );
         final existing = lookups.prices[key] ?? const [];
         // On update the row replaces the price with the same Valid From.

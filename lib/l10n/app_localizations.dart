@@ -346,6 +346,54 @@ abstract class AppLocalizations {
   /// **'Enter a whole number.'**
   String get notAWholeNumber;
 
+  /// No description provided for @notBelowZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Must be 0 or more.'**
+  String get notBelowZero;
+
+  /// No description provided for @wholeDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter whole days, 0 or more, or leave it blank.'**
+  String get wholeDays;
+
+  /// No description provided for @refusedNegativeAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'A price, cost, tax rate or amount is below 0. It must be 0 or more.'**
+  String get refusedNegativeAmount;
+
+  /// No description provided for @refusedNegativeTax.
+  ///
+  /// In en, this message translates to:
+  /// **'A tax on this sale is below 0. Correct it in Tax Profile or Item Tax Rate.'**
+  String get refusedNegativeTax;
+
+  /// No description provided for @refusedSaleDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'The discount on the whole sale must be 0 to 100%, and no more than the total.'**
+  String get refusedSaleDiscount;
+
+  /// No description provided for @discountPercentRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 0 to 100.'**
+  String get discountPercentRange;
+
+  /// No description provided for @discountAmountRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 0 to {total}.'**
+  String discountAmountRange(String total);
+
+  /// No description provided for @valuesInRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 value} other{{count} values}}: {values}'**
+  String valuesInRange(int count, String values);
+
   /// No description provided for @invalidDate.
   ///
   /// In en, this message translates to:
@@ -451,7 +499,7 @@ abstract class AppLocalizations {
   /// No description provided for @refusedNotABackup.
   ///
   /// In en, this message translates to:
-  /// **'This file is not a backup of this app. Nothing was changed.'**
+  /// **'This file is damaged or is not a backup of this app. Nothing was changed.'**
   String get refusedNotABackup;
 
   /// No description provided for @refusedBackupTooNew.
@@ -939,6 +987,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The referenced row must also be included in the price.'**
   String get taxRowIncludedReferenceNotIncluded;
+
+  /// No description provided for @taxRowNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'The rate or amount must be 0 or more.'**
+  String get taxRowNegative;
 
   /// No description provided for @taxRowDuplicateTax.
   ///
@@ -1729,7 +1783,7 @@ abstract class AppLocalizations {
   /// No description provided for @csvRowInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Item Code, Location or Quantity is missing or not found.'**
+  /// **'Item Code, Location, Quantity or Unit Cost is missing, not found or not a number.'**
   String get csvRowInvalid;
 
   /// No description provided for @validFrom.
@@ -2026,6 +2080,18 @@ abstract class AppLocalizations {
   /// **'Tax'**
   String get tabTax;
 
+  /// No description provided for @importFrozen.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot change: this item already has stock history.'**
+  String get importFrozen;
+
+  /// No description provided for @importTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'A template has no price. Price its variants.'**
+  String get importTemplate;
+
   /// No description provided for @lockedAfterStock.
   ///
   /// In en, this message translates to:
@@ -2173,7 +2239,7 @@ abstract class AppLocalizations {
   /// No description provided for @badNumericRange.
   ///
   /// In en, this message translates to:
-  /// **'The range must give at least one value: Increment above 0 and To Range at or above From Range.'**
+  /// **'The range must give 1 to 10,000 values: Increment above 0 and To Range at or above From Range.'**
   String get badNumericRange;
 
   /// No description provided for @attributeNeedsValues.
@@ -2365,7 +2431,7 @@ abstract class AppLocalizations {
   /// No description provided for @badSerialRange.
   ///
   /// In en, this message translates to:
-  /// **'Type a range such as SN-01::10.'**
+  /// **'Type a range such as SN-01::10, of at most 10,000 numbers.'**
   String get badSerialRange;
 
   /// No description provided for @serialScannedTwice.
@@ -3279,6 +3345,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rate cannot be negative.'**
   String get lineRateNegative;
+
+  /// No description provided for @lineDiscountNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount cannot be negative. To charge more, change the Rate.'**
+  String get lineDiscountNegative;
+
+  /// No description provided for @lineCostNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit Cost cannot be negative.'**
+  String get lineCostNegative;
 
   /// No description provided for @lineBelowValuationRate.
   ///
@@ -4305,6 +4383,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Backups on This Device'**
   String get backupsOnDevice;
+
+  /// No description provided for @unnamedStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed Store'**
+  String get unnamedStore;
+
+  /// No description provided for @storeDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'This store can\'t be read. Restore one of its backups.'**
+  String get storeDamaged;
+
+  /// No description provided for @restoreBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore a Backup'**
+  String get restoreBackup;
+
+  /// No description provided for @restoreDamagedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup takes the place of the store\'s damaged file. Sales made after the backup are not in it. The damaged file is kept on this device.'**
+  String get restoreDamagedBody;
+
+  /// No description provided for @deleteDamagedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {store}?'**
+  String deleteDamagedTitle(String store);
+
+  /// No description provided for @deleteDamagedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The store can\'t be read, so it can\'t be backed up first. Its earlier backups stay and can be restored from New Store.'**
+  String get deleteDamagedBody;
 }
 
 class _AppLocalizationsDelegate

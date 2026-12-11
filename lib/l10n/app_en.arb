@@ -106,6 +106,32 @@
   "mandatoryField": "This field is mandatory.",
   "notANumber": "Not a number, or too large. Use \".\" for decimals.",
   "notAWholeNumber": "Enter a whole number.",
+  "notBelowZero": "Must be 0 or more.",
+  "wholeDays": "Enter whole days, 0 or more, or leave it blank.",
+  "refusedNegativeAmount": "A price, cost, tax rate or amount is below 0. It must be 0 or more.",
+  "refusedNegativeTax": "A tax on this sale is below 0. Correct it in Tax Profile or Item Tax Rate.",
+  "refusedSaleDiscount": "The discount on the whole sale must be 0 to 100%, and no more than the total.",
+  "discountPercentRange": "Enter 0 to 100.",
+  "discountAmountRange": "Enter 0 to {total}.",
+  "@discountAmountRange": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "valuesInRange": "{count, plural, =1{1 value} other{{count} values}}: {values}",
+  "@valuesInRange": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "values": {
+        "type": "String"
+      }
+    }
+  },
   "invalidDate": "Invalid date.",
   "deleteTitle": "Delete?",
   "deleteBody": "Delete {name}? This cannot be undone.",
@@ -182,7 +208,7 @@
       }
     }
   },
-  "refusedNotABackup": "This file is not a backup of this app. Nothing was changed.",
+  "refusedNotABackup": "This file is damaged or is not a backup of this app. Nothing was changed.",
   "refusedBackupTooNew": "This backup comes from a newer version of the app. Update the app first.",
   "refusedSessionOpen": "Close the register before restoring.",
   "refusedStoreNameTaken": "A store named {name} already exists on this device.",
@@ -288,6 +314,7 @@
   "taxRowReferenceRowNotEarlier": "Reference Row # must point to an earlier row.",
   "taxRowActualIncluded": "A Fixed Amount row cannot be included in the price.",
   "taxRowIncludedReferenceNotIncluded": "The referenced row must also be included in the price.",
+  "taxRowNegative": "The rate or amount must be 0 or more.",
   "taxRowDuplicateTax": "This tax is already in another row.",
   "taxRates": "Tax Rates",
   "notApplicable": "Not Applicable",
@@ -478,7 +505,7 @@
   "takePhoto": "Take Photo",
   "choosePhoto": "Choose Photo",
   "chooseWarehouseFirst": "Choose the Default Location first.",
-  "csvRowInvalid": "Item Code, Location or Quantity is missing or not found.",
+  "csvRowInvalid": "Item Code, Location, Quantity or Unit Cost is missing, not found or not a number.",
   "validFrom": "Valid From",
   "validUpto": "Valid Upto",
   "validUptoBeforeFrom": "Valid Upto is before Valid From.",
@@ -566,6 +593,8 @@
   "tabVariants": "Variants",
   "tabSales": "Sales",
   "tabTax": "Tax",
+  "importFrozen": "Cannot change: this item already has stock history.",
+  "importTemplate": "A template has no price. Price its variants.",
   "lockedAfterStock": "Read-only: this item already has stock history.",
   "addItem": "Add Item",
   "importItems": "Import Items",
@@ -604,7 +633,7 @@
   "increment": "Increment",
   "attributeValues": "Option Values",
   "attributeValue": "Option Value",
-  "badNumericRange": "The range must give at least one value: Increment above 0 and To Range at or above From Range.",
+  "badNumericRange": "The range must give 1 to 10,000 values: Increment above 0 and To Range at or above From Range.",
   "attributeNeedsValues": "Add at least one value.",
   "mustBeWholeNumber": "Must be a whole number.",
   "warehouseName": "Location Name",
@@ -636,7 +665,7 @@
   "autoFetch": "Auto Fetch",
   "createSerialsFromRange": "Create Serial Numbers from Range",
   "serialRange": "Range",
-  "badSerialRange": "Type a range such as SN-01::10.",
+  "badSerialRange": "Type a range such as SN-01::10, of at most 10,000 numbers.",
   "serialScannedTwice": "{serial} is already in the list.",
   "@serialScannedTwice": {
     "placeholders": {
@@ -1014,6 +1043,8 @@
   "lineNotSalesItem": "Item is not a sales item.",
   "lineDiscountAboveMax": "Discount is above the item's Max Discount (%).",
   "lineRateNegative": "Rate cannot be negative.",
+  "lineDiscountNegative": "Discount cannot be negative. To charge more, change the Rate.",
+  "lineCostNegative": "Unit Cost cannot be negative.",
   "lineBelowValuationRate": "Selling rate is below the item's unit cost.",
   "periodToday": "Today",
   "periodYesterday": "Yesterday",
@@ -1351,5 +1382,18 @@
   "removePhotoBody": "The store's card shows its initials instead.",
   "appliesToAllStores": "Applies to all stores.",
   "backupsOnDevice": "Backups on This Device",
-  "chooseFile": "Choose File…"
+  "chooseFile": "Choose File…",
+  "unnamedStore": "Unnamed Store",
+  "storeDamaged": "This store can't be read. Restore one of its backups.",
+  "restoreBackup": "Restore a Backup",
+  "restoreDamagedBody": "The backup takes the place of the store's damaged file. Sales made after the backup are not in it. The damaged file is kept on this device.",
+  "deleteDamagedTitle": "Delete {store}?",
+  "@deleteDamagedTitle": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteDamagedBody": "The store can't be read, so it can't be backed up first. Its earlier backups stay and can be restored from New Store."
 }

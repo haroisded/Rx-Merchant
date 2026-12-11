@@ -1,4 +1,5 @@
 import '../../../core/numbers/flt.dart';
+import 'serials.dart' show maxRange;
 
 // Item Variants (STK-R15, R16).
 
@@ -12,9 +13,11 @@ String plainNumber(double v) {
 }
 
 /// STK-R15: a numeric attribute from 1 to 5 by 1 gives 1, 2, 3, 4, 5. A
-/// numeric value is its own abbreviation.
+/// numeric value is its own abbreviation. Empty when the range gives none, or
+/// more than [maxRange].
 List<String> numericValues(double from, double to, double increment) {
   if (increment <= 0 || to < from) return const [];
+  if ((to - from) / increment >= maxRange) return const [];
   return [
     for (var i = 0; flt(from + i * increment, 9) <= to; i++)
       plainNumber(from + i * increment),

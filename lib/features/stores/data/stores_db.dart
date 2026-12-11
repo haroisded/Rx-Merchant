@@ -24,16 +24,40 @@ typedef StoreSummary = ({
   /// Today's Net Sales in the store's own currency, formatted: the
   /// Dashboard's figure, so returns count the same way (Q2, Q9).
   String todaySales,
+
+  /// The file cannot be read (RG-19): the card keeps its place and offers
+  /// the store's backups. [name] is then the newest backup's, or blank.
+  bool damaged,
 });
 
+/// Store [id]'s backup folder in the app folder [dir].
+Directory backupFolder(Directory dir, String id) =>
+    Directory('${dir.path}/backups/$id');
+
 /// Reads [entry]'s card from its file in [dir]; the file is open only for
-/// these reads. Null when the file cannot be read.
+/// these reads. Null when there is no file.
 Future<StoreSummary?> readSummary(
   Directory dir,
   StoreEntry entry,
   DateTime now,
 ) async {
-  if (!storeFile(dir, entry.id).existsSync()) return null;
+  final file = storeFile(dir, entry.id);
+  if (!file.existsSync()) return null;
+  StoreSummary damaged() => (
+    id: entry.id,
+    lastOpened: entry.lastOpened,
+    name:
+        storeBackups(backupFolder(dir, entry.id))
+            .map((b) => b.store)
+            .nonNulls
+            .firstOrNull ??
+        '',
+    image: null,
+    items: 0,
+    todaySales: '',
+    damaged: true,
+  );
+  if (!isSetUp(file)) return damaged();
   try {
     return await _withStore(dir, entry.id, (db) async {
       final profile = StoreProfile(await db.readSingle(StoreProfile.doctype));
@@ -60,10 +84,35 @@ Future<StoreSummary?> readSummary(
         image: (await db.select(db.storeImage).getSingleOrNull())?.image,
         items: items.read<int>('n'),
         todaySales: formats.money(today.netSales),
+        damaged: false,
       );
     });
   } on Exception {
-    return null;
+    return damaged();
+  }
+}
+
+/// RG-19: puts the backup at [source] in the place of store [id]'s damaged
+/// file, which is kept beside it until the store is deleted or restored this
+/// way again. The damaged file stays until the new one is ready.
+Future<void> restoreDamaged(
+  Directory dir,
+  Registry registry,
+  String id,
+  String source,
+) async {
+  final name = storeNameIn(source);
+  if (name != null && nameTaken(dir, registry, name, except: id)) {
+    throw RefusedException(Refusal.storeNameTaken, name.trim());
+  }
+  final file = storeFile(dir, id);
+  final ready = await prepareRestore(source, file.path);
+  try {
+    await file.copy(damagedCopy(dir, id).path);
+    putInPlace(ready, file.path);
+  } catch (_) {
+    if (ready.existsSync()) ready.deleteSync();
+    rethrow;
   }
 }
 
@@ -109,16 +158,20 @@ Future<void> refuseOpenRegister(Directory dir, String id) =>
     _withStore(dir, id, _refuseOpenRegister);
 
 /// Q13: deletes store [id]'s file, after a backup into its own folder when
-/// [backUp]; the backups stay. Refused while its register is open.
+/// [backUp]; the backups stay. Refused while its register is open. A
+/// [damaged] store can neither be asked nor backed up.
 Future<void> deleteStore(
   Directory dir,
   String id, {
   required bool backUp,
+  bool damaged = false,
   Directory? backupDir,
 }) async {
-  await _withStore(dir, id, (db) async {
-    await _refuseOpenRegister(db);
-    if (backUp) await db.takeBackup(dir: backupDir);
-  });
+  if (!damaged) {
+    await _withStore(dir, id, (db) async {
+      await _refuseOpenRegister(db);
+      if (backUp) await db.takeBackup(dir: backupDir);
+    });
+  }
   deleteStoreFiles(dir, id);
 }

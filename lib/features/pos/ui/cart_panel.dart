@@ -123,7 +123,12 @@ class CartPanel extends ConsumerWidget {
                     child: OutlinedButton(
                       onPressed: empty || !pos.allowDiscountChange
                           ? null
-                          : () => _discountDialog(context, ref, sale),
+                          : () => _discountDialog(
+                              context,
+                              ref,
+                              sale,
+                              totals.discountBase,
+                            ),
                       child: Text(l.addDiscount),
                     ),
                   ),
@@ -178,11 +183,13 @@ List<Widget> totalsRows(
   ];
 }
 
-/// POS-R13: an additional discount, as a percentage or an amount.
+/// POS-R13: an additional discount, as a percentage or an amount of at most
+/// [total].
 Future<void> _discountDialog(
   BuildContext context,
   WidgetRef ref,
   Sale sale,
+  double total,
 ) async {
   final l = AppLocalizations.of(context);
   final formats = ref.read(formatsProvider);
@@ -190,6 +197,14 @@ Future<void> _discountDialog(
   var value = byPercent
       ? sale.additionalDiscountPercentage
       : sale.discountAmount;
+  final form = GlobalKey<FormState>();
+  String? check(double v) {
+    if (v >= 0 && v <= (byPercent ? 100 : total)) return null;
+    return byPercent
+        ? l.discountPercentRange
+        : l.discountAmountRange(formats.money(total));
+  }
+
   final ok = await showDialog<bool>(
     context: context,
     builder: (context) => StatefulBuilder(
@@ -204,15 +219,25 @@ Future<void> _discountDialog(
                 ButtonSegment(value: false, label: Text(l.amount)),
               ],
               selected: {byPercent},
-              onSelectionChanged: (s) => setState(() => byPercent = s.first),
+              onSelectionChanged: (s) {
+                setState(() => byPercent = s.first);
+                // What is typed now has the other limit.
+                WidgetsBinding.instance.addPostFrameCallback(
+                  (_) => form.currentState?.validate(),
+                );
+              },
             ),
             const SizedBox(height: AppSpacing.md),
-            LiveNumberField(
-              label: byPercent ? l.percentage : l.amount,
-              value: value,
-              formats: formats,
-              precision: 2,
-              onChanged: (v) => value = v,
+            Form(
+              key: form,
+              child: LiveNumberField(
+                label: byPercent ? l.percentage : l.amount,
+                value: value,
+                formats: formats,
+                precision: 2,
+                check: check,
+                onChanged: (v) => value = v,
+              ),
             ),
           ],
         ),
@@ -222,7 +247,9 @@ Future<void> _discountDialog(
             child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () {
+              if (form.currentState!.validate()) Navigator.pop(context, true);
+            },
             child: Text(l.applyDiscount),
           ),
         ],
@@ -256,6 +283,9 @@ class _LinePadState extends ConsumerState<_LinePad> {
   var _field = _PadField.quantity;
   var _typed = '';
 
+  /// Puts the line back as it was before [_typed].
+  VoidCallback? _undo;
+
   @override
   void didUpdateWidget(_LinePad old) {
     super.didUpdateWidget(old);
@@ -265,14 +295,17 @@ class _LinePadState extends ConsumerState<_LinePad> {
   void _key(String k) {
     final line = widget.line;
     if (line == null) return;
+    final cart = ref.read(cartProvider.notifier);
+    if (_typed.isEmpty) _undo = cart.undoOf(line);
     _typed = padInput(_typed, k);
     final v = double.tryParse(_typed) ?? 0;
-    final cart = ref.read(cartProvider.notifier);
     if (_field == _PadField.quantity) return cart.setQty(line, v);
     final ok = _field == _PadField.discount
         ? cart.setPrice(line, percentage: v)
         : cart.setPrice(line, rate: v);
     if (!ok) {
+      // The keys before the refused one do not count either (NI-04).
+      _undo!();
       _typed = '';
       final l = AppLocalizations.of(context);
       // The pad has no minus key: only a discount above 100% goes negative.

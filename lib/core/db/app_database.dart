@@ -27,8 +27,10 @@ class AppDatabase extends _$AppDatabase {
   /// tests and on the Stores grid's short reads.
   final String? storeId;
 
+  static const version = 3;
+
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => version;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(

@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../../core/db/providers.dart';
 import '../../../core/db/stores.dart';
+import '../../../core/numbers/format.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../core/widgets/status_colors.dart';
 import '../../../l10n/app_localizations.dart';
@@ -81,6 +82,9 @@ String importProblemText(AppLocalizations l, ImportProblemKind kind) =>
       ImportProblemKind.badDate => l.importBadDate,
       ImportProblemKind.badBarcode => l.importBadBarcode,
       ImportProblemKind.overlappingPrice => l.importOverlappingPrice,
+      ImportProblemKind.negative => l.notBelowZero,
+      ImportProblemKind.frozen => l.importFrozen,
+      ImportProblemKind.template => l.importTemplate,
     };
 
 class _RecordTypePicker extends StatelessWidget {
@@ -361,28 +365,85 @@ class _DataExportPageState extends ConsumerState<DataExportPage> {
 // ---- Backups ----------------------------------------------------------------
 
 /// Lets the owner pick a backup file and returns the path of a private copy,
-/// or null when nothing was picked. The picked file may be a content URI.
-Future<String?> pickBackupCopy() async {
-  final picked = await FilePicker.pickFiles();
-  if (picked.isEmpty) return null;
-  final copy = File('${(await getTemporaryDirectory()).path}/restore.sqlite');
-  await copy.writeAsBytes(await picked.single.readAsBytes(), flush: true);
-  return copy.path;
+/// or null when nothing was picked. The picked file may be a content URI. A
+/// copy that fails, such as on a full storage, says so (RG-18).
+Future<String?> pickBackup(BuildContext context) async {
+  String? path;
+  await attempt(context, () async {
+    final picked = await FilePicker.pickFiles();
+    if (picked.isEmpty) return;
+    final copy = File('${(await getTemporaryDirectory()).path}/restore.sqlite');
+    await copy.writeAsBytes(await picked.single.readAsBytes(), flush: true);
+    path = copy.path;
+  });
+  return path;
+}
+
+/// Offers the backups in [kept] and Choose File; the path chosen, or null.
+Future<String?> chooseBackup(
+  BuildContext context,
+  List<NamedBackup> kept,
+) async {
+  final l = AppLocalizations.of(context);
+  const fromFile = '';
+  final picked = await showModalBottomSheet<String>(
+    context: context,
+    useSafeArea: true,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (context) => ListView(
+      shrinkWrap: true,
+      children: [
+        if (kept.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            child: SectionHeading(l.backupsOnDevice),
+          ),
+        for (final b in kept)
+          ListTile(
+            leading: const Icon(Icons.description_rounded),
+            title: Text(b.store ?? b.file.uri.pathSegments.last),
+            subtitle: Text('${formatDate(b.taken)} ${formatTime(b.taken)}'),
+            onTap: () => Navigator.pop(context, b.file.path),
+          ),
+        ListTile(
+          leading: const Icon(Icons.folder_open_rounded),
+          title: Text(l.chooseFile),
+          onTap: () => Navigator.pop(context, fromFile),
+        ),
+      ],
+    ),
+  );
+  if (picked != fromFile) return picked;
+  return context.mounted ? pickBackup(context) : null;
 }
 
 /// Restores the backup at [path] (SET-R18) into the open store and reopens
-/// it: on the restored file, or on the current one when the restore stopped
-/// part-way. Used by the Backups page, which replaces this store, and the
-/// wizard's first step, whose store is new (Q14). A backup of a store that
-/// is already on the device under its name is refused (Q21).
+/// it: on the restored file, or on the current one when the swap failed. A
+/// restore refused before that leaves the store open, and the page that asked
+/// in place to say why (D-5). Used by the Backups page, which replaces this
+/// store, and the wizard's first step, whose store is new (Q14). A backup of
+/// a store that is already on the device under its name is refused (Q21).
 Future<void> restoreAndReopen(WidgetRef ref, String path) async {
+  // The page, and its ref, may be gone once the database reopens.
+  final container = ProviderScope.containerOf(ref.context, listen: false);
   await refuseTakenStoreName(ref, storeNameIn(path));
+  var released = false;
   try {
-    await restoreDatabase(ref.read(appDatabaseProvider), path);
+    await restoreDatabase(
+      container.read(appDatabaseProvider),
+      path,
+      onRelease: () => released = true,
+    );
   } finally {
-    ref.invalidate(appDatabaseProvider);
+    if (released) container.invalidate(appDatabaseProvider);
   }
 }
+
+/// A context that outlives the page: a restore reopens the database, which
+/// rebuilds the pages, and its message must still show.
+BuildContext lastingContext(BuildContext context) =>
+    Navigator.of(context, rootNavigator: true).context;
 
 final _backupsProvider =
     FutureProvider.autoDispose<List<({File file, DateTime taken})>>(
@@ -403,10 +464,12 @@ class _BackupsPageState extends ConsumerState<BackupsPage> {
   Future<void> _run(Future<void> Function() action, String done) async {
     setState(() => _busy = true);
     try {
-      await attempt(context, action, done: done);
+      await attempt(lastingContext(context), action, done: done);
     } finally {
-      ref.invalidate(_backupsProvider);
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        ref.invalidate(_backupsProvider);
+        setState(() => _busy = false);
+      }
     }
   }
 
@@ -422,7 +485,7 @@ class _BackupsPageState extends ConsumerState<BackupsPage> {
         !mounted) {
       return;
     }
-    final path = await pickBackupCopy();
+    final path = await pickBackup(context);
     if (path == null || !mounted) return;
     await _run(() => restoreAndReopen(ref, path), l.restored);
   }

@@ -206,6 +206,9 @@ extension SetupQueries on AppDatabase {
     ItemTaxTemplateCompanion template,
     List<ItemTaxTemplateRowCompanion> rows,
   ) => transaction(() async {
+    if (rows.any((r) => r.taxRate.present && r.taxRate.value < 0)) {
+      throw const RefusedException(Refusal.negativeAmount);
+    }
     final id = await upsert(
       itemTaxTemplate,
       template.copyWith(modifiedAt: _now),

@@ -47,6 +47,7 @@ class _ReturnFormState extends ConsumerState<ReturnForm> {
   /// Refund per mode, as typed (positive); null until the owner types one,
   /// so the default mode follows the amount.
   Map<int, double>? _refund;
+  final _form = GlobalKey<FormState>();
   String? _name;
 
   @override
@@ -152,75 +153,79 @@ class _ReturnFormState extends ConsumerState<ReturnForm> {
     final warehouses = usable(ref.watch(warehousesProvider).value ?? []);
     return Scaffold(
       appBar: AppBar(title: Text(l.returnCreditNote)),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        children: [
-          if (session == null)
-            Card(
-              color: Theme.of(context).colorScheme.errorContainer,
-              child: ListTile(
-                title: Text(l.refusedNoOpenSession),
-                trailing: TextButton(
-                  onPressed: () => context.go(posPath),
-                  child: Text(l.openCashRegister),
+      body: Form(
+        key: _form,
+        child: ListView(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          children: [
+            if (session == null)
+              Card(
+                color: Theme.of(context).colorScheme.errorContainer,
+                child: ListTile(
+                  title: Text(l.refusedNoOpenSession),
+                  trailing: TextButton(
+                    onPressed: () => context.go(posPath),
+                    child: Text(l.openCashRegister),
+                  ),
                 ),
               ),
-            ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l.updateStock),
-            subtitle: Text(
-              _sale.updateStock ? l.updateStockOn : l.updateStockOff,
-            ),
-            value: _sale.updateStock,
-            onChanged: (on) => setState(() {
-              _sale.updateStock = on;
-              // The rate goes back to the original's (INV-R6).
-              if (on) {
-                for (final line in _lines) {
-                  line.rate = _draft!.rates[line.againstLineId] ?? line.rate;
-                }
-              }
-            }),
-          ),
-          if (_sale.updateStock)
-            DropdownMenu<int>(
-              label: Text(l.receivingWarehouse),
-              initialSelection: _sale.warehouseId,
-              expandedInsets: EdgeInsets.zero,
-              onSelected: (v) =>
-                  v == null ? null : setState(() => _sale.warehouseId = v),
-              dropdownMenuEntries: [
-                for (final w in warehouses)
-                  DropdownMenuEntry(value: w.id, label: w.name),
-              ],
-            ),
-          SectionHeading(l.items),
-          if (_lines.isEmpty) Text(l.allReturned),
-          for (final line in _lines) _line(l, line),
-          const Divider(),
-          ...totalsRows(context, ref, _sale, totals),
-          TotalRow(l.refundAmount, formats.money(amount), strong: true),
-          SectionHeading(l.refundPaidIn),
-          for (final m in modes)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: LiveNumberField(
-                key: ValueKey('mode-${m.id}'),
-                label: m.name,
-                value: refund[m.id] ?? 0,
-                formats: formats,
-                precision: formats.system.currencyPrecision,
-                onChanged: (v) =>
-                    setState(() => _refund = {...refund, m.id: v}),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l.updateStock),
+              subtitle: Text(
+                _sale.updateStock ? l.updateStockOn : l.updateStockOff,
               ),
+              value: _sale.updateStock,
+              onChanged: (on) => setState(() {
+                _sale.updateStock = on;
+                // The rate goes back to the original's (INV-R6).
+                if (on) {
+                  for (final line in _lines) {
+                    line.rate = _draft!.rates[line.againstLineId] ?? line.rate;
+                  }
+                }
+              }),
             ),
-          const SizedBox(height: AppSpacing.md),
-          FilledButton(
-            onPressed: _sale.lines.isEmpty ? null : () => _submit(amount),
-            child: Text(l.submit),
-          ),
-        ],
+            if (_sale.updateStock)
+              DropdownMenu<int>(
+                label: Text(l.receivingWarehouse),
+                initialSelection: _sale.warehouseId,
+                expandedInsets: EdgeInsets.zero,
+                onSelected: (v) =>
+                    v == null ? null : setState(() => _sale.warehouseId = v),
+                dropdownMenuEntries: [
+                  for (final w in warehouses)
+                    DropdownMenuEntry(value: w.id, label: w.name),
+                ],
+              ),
+            SectionHeading(l.items),
+            if (_lines.isEmpty) Text(l.allReturned),
+            for (final line in _lines) _line(l, line),
+            const Divider(),
+            ...totalsRows(context, ref, _sale, totals),
+            TotalRow(l.refundAmount, formats.money(amount), strong: true),
+            SectionHeading(l.refundPaidIn),
+            for (final m in modes)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: LiveNumberField(
+                  key: ValueKey('mode-${m.id}'),
+                  label: m.name,
+                  value: refund[m.id] ?? 0,
+                  formats: formats,
+                  precision: formats.system.currencyPrecision,
+                  check: (v) => belowZero(l, v),
+                  onChanged: (v) =>
+                      setState(() => _refund = {...refund, m.id: v}),
+                ),
+              ),
+            const SizedBox(height: AppSpacing.md),
+            FilledButton(
+              onPressed: _sale.lines.isEmpty ? null : () => _submit(amount),
+              child: Text(l.submit),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -303,6 +308,7 @@ class _ReturnFormState extends ConsumerState<ReturnForm> {
   }
 
   Future<void> _submit(double amount) async {
+    if (!_form.currentState!.validate()) return;
     final l = AppLocalizations.of(context);
     final formats = ref.read(formatsProvider);
     if (!await confirm(
