@@ -309,6 +309,53 @@ void main() {
     },
   );
 
+  screen(
+    'SER-22',
+    'I',
+    'STK-R25, RG-07 (retest on the phone)',
+    'range refused inside the row sheet',
+    'SN-1::50000000, Create, editor in a bottom sheet',
+    'the message shows above the sheet, no serial added',
+    (tester) async {
+      final entries = <SbEntry>[];
+      await tester.binding.setSurfaceSize(null);
+      await pumpInApp(
+        tester,
+        Consumer(
+          builder: (context, ref, _) => TextButton(
+            onPressed: () => showModalBottomSheet<void>(
+              context: context,
+              builder: (_) => SerialBatchEditor(
+                entries: entries,
+                hasSerial: true,
+                hasBatch: false,
+                incoming: true,
+                formats: ref.read(formatsProvider),
+                onChanged: () {},
+              ),
+            ),
+            child: const Text('Row'),
+          ),
+        ),
+        wrap: (child) => ProviderScope(child: child),
+      );
+      await tester.tap(find.text('Row'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Create Serial Numbers from Range'));
+      await tester.pumpAndSettle();
+      await tester.enterText(field('Range'), 'SN-1::50000000');
+      await tester.tap(find.text('Create'));
+      await tester.pumpAndSettle();
+      expect(
+        find
+            .textContaining('Type a range such as SN-01::10, of at most 10,000')
+            .hitTestable(),
+        findsOneWidget,
+      );
+      expect(entries, isEmpty);
+    },
+  );
+
   // ---- TM-CSV: the uploads inside stock forms -------------------------------
 
   for (final (n, qty) in [('67', 'abc'), ('68', '1e3'), ('69', '-5')]) {

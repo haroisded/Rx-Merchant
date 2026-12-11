@@ -61,8 +61,9 @@ class _SerialBatchEditorState extends State<SerialBatchEditor> {
     widget.onChanged();
   }
 
-  void _message(String text) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  // A dialog, not a SnackBar: on the phone this editor sits in a bottom sheet,
+  // which hides the page's SnackBar (RG-07 retest).
+  void _message(String text) => showProblems(context, [text]);
 
   /// Scan: a batch scanned again adds 1; a serial scanned twice is refused.
   void _add(String code) {
