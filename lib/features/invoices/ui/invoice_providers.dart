@@ -7,9 +7,11 @@ import '../logic/invoice.dart';
 
 const invoicesPath = '/invoices';
 
-/// An invoice's page, and the return form against sale [saleId].
+/// An invoice's page, and the return form against sale [saleId]: it sits on
+/// its invoice, so Back from it reaches the invoice however it was opened
+/// (D-13).
 String invoicePath(int id) => '$invoicesPath/invoice/$id';
-String returnPath(int saleId) => '$invoicesPath/return/$saleId';
+String returnPath(int saleId) => '${invoicePath(saleId)}/return';
 
 /// INV-R1: the invoice list showing [f].
 String invoicesLink(InvoiceFilters f) =>

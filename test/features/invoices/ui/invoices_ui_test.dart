@@ -147,6 +147,38 @@ void main() {
     expect(find.byTooltip('Back'), findsNothing);
   });
 
+  // UAT D-13: Recent Orders' Refund opened with nothing under it, so Back
+  // skipped the invoice and the next Back left the app.
+  testWidgets(
+    'Back from a Refund opened in Recent Orders reaches the invoice',
+    (tester) async {
+      final db = await pumpPos(tester, height: 1400);
+      await _openInvoices(tester);
+      final name = await _sale(tester, db);
+      await settle(tester);
+      await tester.tap(find.text('Register').last);
+      await settle(tester);
+      await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+      await settle(tester);
+      await tester.tap(find.text('Recent Orders'));
+      await settle(tester);
+      await tester.tap(find.text('Paid').first);
+      await settle(tester);
+      await tester.tap(find.byTooltip('Refund'));
+      await settle(tester);
+      expect(find.text('Still refundable: 3.000'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(find.text('Still refundable: 3.000'), findsNothing);
+      expect(find.text('Subtotal'), findsOneWidget);
+      expect(find.text(name), findsWidgets);
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(find.text('Subtotal'), findsNothing);
+      expect(find.byTooltip('Back'), findsNothing);
+    },
+  );
+
   testWidgets('Setup > Printing opens its pages', (tester) async {
     await pumpPos(tester);
     await tester.tap(find.text('Setup').last);

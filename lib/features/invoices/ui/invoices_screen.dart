@@ -20,8 +20,8 @@ import 'return_form.dart';
 
 /// The Invoices destination (05-invoices-and-receipts section 5): the list,
 /// and an invoice (`invoice/:id`) or a return being made against one
-/// (`return/:id`) beside it on an expanded window. The list's filters ride
-/// in the query, so they survive opening a record.
+/// (`invoice/:id/return`) beside it on an expanded window. The list's
+/// filters ride in the query, so they survive opening a record.
 class InvoicesScreen extends StatelessWidget {
   const InvoicesScreen({super.key, this.page, this.id, this.query = const {}});
 

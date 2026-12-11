@@ -102,7 +102,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               invoicesPath,
               (page, id, query) =>
                   InvoicesScreen(page: page, id: id, query: query),
-              recordsOnly: true,
+              recordChild: 'return',
             ),
             _workspaceRoute(
               stockPath,
@@ -136,22 +136,24 @@ final routerProvider = Provider<GoRouter>((ref) {
 /// A workspace destination: `[path]`, `[path]/:page` and `[path]/:page/:id`
 /// (`id` is `new` for a new record; report filters come as query
 /// parameters). On an expanded window the list stays put beside the page,
-/// so moving between them does not animate. With [recordsOnly] a page
-/// always has an id (`invoice/:id`, `return/:id`): no id-less `[path]/:page`
-/// level sits under it, so Back from a record reaches the list (D-3).
+/// so moving between them does not animate. With [recordChild] a page
+/// always has an id (`invoice/:id`): no id-less `[path]/:page` level sits
+/// under it, so Back from a record reaches the list (D-3); and the page
+/// [recordChild] (`invoice/:id/return`) sits on its record, so Back from it
+/// reaches the record however it was opened (D-13).
 GoRoute _workspaceRoute(
   String path,
   Widget Function(String? page, String? id, Map<String, String> query) build, {
-  bool recordsOnly = false,
+  String? recordChild,
 }) {
   // go_router hands every page of the stack the whole location's
   // parameters, so each level reads only its own: else the workspace under
   // `[path]/:page` built that page again and lost its list (bug report 4,
   // Setup scroll position).
-  GoRouterPageBuilder level(int depth) => (context, state) {
+  GoRouterPageBuilder level(int depth, [String? page]) => (context, state) {
     final params = state.pathParameters;
     final child = build(
-      depth > 0 ? params['page'] : null,
+      page ?? (depth > 0 ? params['page'] : null),
       depth > 1 ? params['id'] : null,
       state.uri.queryParameters,
     );
@@ -162,8 +164,14 @@ GoRoute _workspaceRoute(
     path: path,
     pageBuilder: level(0),
     routes: [
-      if (recordsOnly)
-        GoRoute(path: ':page/:id', pageBuilder: level(2))
+      if (recordChild != null)
+        GoRoute(
+          path: ':page/:id',
+          pageBuilder: level(2),
+          routes: [
+            GoRoute(path: recordChild, pageBuilder: level(2, recordChild)),
+          ],
+        )
       else
         GoRoute(
           path: ':page',

@@ -132,9 +132,9 @@
     "semantic_hash": ""
   },
   "lib/router.dart": {
-    "mtime": 1796981485.692562,
-    "seen": 1796988180.6575994,
-    "ast_hash": "4667869fbb08c06df0a17e5b6775e75c",
+    "mtime": 1796994363.7824733,
+    "seen": 1796996322.5586388,
+    "ast_hash": "a921589f862c5b7d08b8a6e865e605e1",
     "semantic_hash": ""
   },
   "skills-lock.json": {
@@ -804,15 +804,15 @@
     "semantic_hash": ""
   },
   "lib/features/invoices/ui/invoice_providers.dart": {
-    "mtime": 1794981377.515746,
-    "seen": 1794994594.493238,
-    "ast_hash": "f11184146c7d98cf63e2b99b764e06e6",
+    "mtime": 1796994363.1617842,
+    "seen": 1796996322.5586388,
+    "ast_hash": "16be83f811c38a8492e9bcb420044df4",
     "semantic_hash": ""
   },
   "lib/features/invoices/ui/invoices_screen.dart": {
-    "mtime": 1796326444.6734686,
-    "seen": 1796329164.37386,
-    "ast_hash": "882725fca8dba1818efffa50b934bc23",
+    "mtime": 1796994504.549406,
+    "seen": 1796996322.5586388,
+    "ast_hash": "c7c6f0489196552eb4f9d7ab846b1191",
     "semantic_hash": ""
   },
   "lib/features/invoices/ui/print_page.dart": {
@@ -858,9 +858,9 @@
     "semantic_hash": ""
   },
   "test/features/invoices/ui/invoices_ui_test.dart": {
-    "mtime": 1796981084.2214165,
-    "seen": 1796988180.6575994,
-    "ast_hash": "3ccbd9ef31c06c0a81c6528b657c37a8",
+    "mtime": 1796994490.4120967,
+    "seen": 1796996322.5586388,
+    "ast_hash": "f4de41ca06199294b21ebedb6b9e5e50",
     "semantic_hash": ""
   },
   "assets/fonts/LICENSE-Roboto.txt": {
