@@ -376,6 +376,18 @@ abstract class AppLocalizations {
   /// **'The discount on the whole sale must be 0 to 100%, and no more than the total.'**
   String get refusedSaleDiscount;
 
+  /// No description provided for @refusedTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The total or a payment is too large. Amounts must stay below 1,000,000,000,000.'**
+  String get refusedTooLarge;
+
+  /// No description provided for @refusedClosingBeforeOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'The closing time is before the register was opened. The device\'s date or time looks wrong: correct it in Android Settings, then close again.'**
+  String get refusedClosingBeforeOpening;
+
   /// No description provided for @discountPercentRange.
   ///
   /// In en, this message translates to:
@@ -2239,7 +2251,7 @@ abstract class AppLocalizations {
   /// No description provided for @badNumericRange.
   ///
   /// In en, this message translates to:
-  /// **'The range must give 1 to 10,000 values: Increment above 0 and To Range at or above From Range.'**
+  /// **'The range must give 1 to 1,000 values: Increment above 0 and To Range at or above From Range.'**
   String get badNumericRange;
 
   /// No description provided for @attributeNeedsValues.
@@ -2431,7 +2443,7 @@ abstract class AppLocalizations {
   /// No description provided for @badSerialRange.
   ///
   /// In en, this message translates to:
-  /// **'Type a range such as SN-01::10, of at most 10,000 numbers.'**
+  /// **'Type a range such as SN-01::10, of at most 1,000 numbers.'**
   String get badSerialRange;
 
   /// No description provided for @serialScannedTwice.
@@ -3357,6 +3369,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unit Cost cannot be negative.'**
   String get lineCostNegative;
+
+  /// No description provided for @lineTooManySerials.
+  ///
+  /// In en, this message translates to:
+  /// **'More than 1,000 serial numbers. Put the rest on another line or entry.'**
+  String get lineTooManySerials;
 
   /// No description provided for @lineBelowValuationRate.
   ///

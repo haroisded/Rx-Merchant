@@ -1,5 +1,7 @@
-/// The most serial numbers or option values one range makes (RG-07).
-const maxRange = 10000;
+/// The most serial numbers or option values one range makes (RG-07), and
+/// the most serial numbers on one line. 1,000, not 10,000: a Stock In of
+/// 10,000 serials took 41 s to post on the phone (P-37, owner 2026-12-11).
+const maxRange = 1000;
 
 /// STK-R25 "Create Serial Nos from Range": `SN-01::10` gives SN-01 to SN-10.
 /// The digits at the end of the first number are counted up to the number

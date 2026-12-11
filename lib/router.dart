@@ -151,9 +151,7 @@ GoRoute _workspaceRoute(
       depth > 1 ? params['id'] : null,
       state.uri.queryParameters,
     );
-    return WindowSize.of(context) == WindowSize.expanded
-        ? NoTransitionPage(key: state.pageKey, child: child)
-        : MaterialPage(key: state.pageKey, child: child);
+    return _WorkspacePage(key: state.pageKey, child: child);
   };
 
   return GoRoute(
@@ -167,6 +165,42 @@ GoRoute _workspaceRoute(
       ),
     ],
   );
+}
+
+/// A [MaterialPage] at every window size, not one page type per size: a
+/// rotation that changes the size must not replace the page, or it loses
+/// its state (RG-17). Only the transition follows the size.
+class _WorkspacePage extends MaterialPage<void> {
+  const _WorkspacePage({super.key, required super.child});
+
+  @override
+  Route<void> createRoute(BuildContext context) => _WorkspaceRoute(this);
+}
+
+class _WorkspaceRoute extends PageRoute<void>
+    with MaterialRouteTransitionMixin<void> {
+  _WorkspaceRoute(_WorkspacePage page) : super(settings: page);
+
+  _WorkspacePage get _page => settings as _WorkspacePage;
+
+  @override
+  Widget buildContent(BuildContext context) => _page.child;
+
+  @override
+  bool get maintainState => _page.maintainState;
+
+  @override
+  bool get fullscreenDialog => _page.fullscreenDialog;
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => WindowSize.of(context) == WindowSize.expanded
+      ? child
+      : super.buildTransitions(context, animation, secondaryAnimation, child);
 }
 
 /// Shown for the moment it takes to open a store and read its System

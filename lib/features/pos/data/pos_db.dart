@@ -643,6 +643,23 @@ extension PosDb on AppDatabase {
           : sale.discountAmount < 0 || sale.discountAmount > t.discountBase) {
         out.add(const RefusedException(Refusal.saleDiscount));
       }
+      // RG-11: totals and payments stay below the number limit, as typing.
+      if ([
+        t.total,
+        t.grandTotal,
+        ...sale.payments.values,
+      ].any((v) => v.abs() >= maxNumber)) {
+        out.add(const RefusedException(Refusal.tooLarge));
+      }
+      // RG-12: as refunds, no payment by a method disabled meanwhile.
+      final modes = {
+        for (final m in await select(modeOfPayment).get()) m.id: m,
+      };
+      for (final MapEntry(:key, :value) in sale.payments.entries) {
+        if (value != 0 && modes[key]?.enabled != 1) {
+          out.add(RefusedException(Refusal.modeDisabled, modes[key]?.name));
+        }
+      }
       if (sale.taxes.any((x) => x.negative) ||
           sale.lines.any((l) => l.itemTax.values.any((x) => x.rate < 0))) {
         out.add(const RefusedException(Refusal.negativeTax));

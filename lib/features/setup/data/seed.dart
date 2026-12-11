@@ -29,6 +29,7 @@ extension SetupSeed on AppDatabase {
     required String storeName,
     required String abbr,
   }) => transaction(() async {
+    final store = StoreProfile.clean(storeName); // RG-16
     await into(currency).insert(country.toCurrency());
 
     final allWarehouses = await into(warehouse).insert(
@@ -87,9 +88,9 @@ extension SetupSeed on AppDatabase {
 
     await into(letterHead).insert(
       LetterHeadCompanion.insert(
-        name: storeName,
+        name: store,
         isDefault: const Value(1),
-        header: Value(storeName),
+        header: Value(store),
       ),
     );
 
@@ -103,7 +104,7 @@ extension SetupSeed on AppDatabase {
       'selling_price_list': 'Standard Prices',
     });
     await writeSingle(StoreProfile.doctype, {
-      'store_name': storeName,
+      'store_name': store,
       'abbr': abbr,
       'country': country.name,
       'default_currency': country.currency,

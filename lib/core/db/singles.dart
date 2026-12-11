@@ -58,6 +58,11 @@ class StoreProfile {
 
   String get storeName => v['store_name'] ?? '';
 
+  /// RG-16: a store name as saved and compared: outer spaces gone, any run
+  /// of spaces one space.
+  static String clean(String name) =>
+      name.trim().replaceAll(RegExp(r'\s+'), ' ');
+
   /// Defaults to the initials of the store name, also when saved blank.
   String get abbr => switch (v['abbr']?.trim()) {
     final a? when a.isNotEmpty => a,

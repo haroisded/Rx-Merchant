@@ -152,6 +152,8 @@ String refusalText(AppLocalizations l, RefusedException e, Formats f) {
     Refusal.negativeAmount => l.refusedNegativeAmount,
     Refusal.negativeTax => l.refusedNegativeTax,
     Refusal.saleDiscount => l.refusedSaleDiscount,
+    Refusal.tooLarge => l.refusedTooLarge,
+    Refusal.closingBeforeOpening => l.refusedClosingBeforeOpening,
   };
 }
 
@@ -186,6 +188,7 @@ String lineProblemText(AppLocalizations l, LineProblem p) => switch (p) {
   LineProblem.rateNegative => l.lineRateNegative,
   LineProblem.discountNegative => l.lineDiscountNegative,
   LineProblem.costNegative => l.lineCostNegative,
+  LineProblem.tooManySerials => l.lineTooManySerials,
 };
 
 /// The error for an amount that must be 0 or more (D2), or null.

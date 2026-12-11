@@ -12,12 +12,16 @@ import 'package:rx_merchant/features/setup/data/seed.dart';
 import 'package:rx_merchant/features/setup/data/setup_queries.dart';
 import 'package:rx_merchant/features/setup/logic/data_import.dart';
 import 'package:rx_merchant/features/setup/logic/tax_template.dart';
+import 'package:rx_merchant/features/pos/data/pos_closing_db.dart';
 import 'package:rx_merchant/features/pos/data/pos_db.dart';
+import 'package:rx_merchant/features/pos/ui/pos_widgets.dart' show padInput;
 import 'package:rx_merchant/features/stock/data/stock_entry_db.dart';
 import 'package:rx_merchant/features/stock/data/stock_masters.dart';
 import 'package:rx_merchant/features/stock/data/stock_reconciliation_db.dart';
 import 'package:rx_merchant/features/stock/logic/serials.dart';
 import 'package:rx_merchant/features/stock/logic/stock_documents.dart';
+import 'package:rx_merchant/features/stock/logic/variants.dart'
+    show numericValues;
 import 'package:rx_merchant/features/stores/data/stores_db.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -560,40 +564,119 @@ void main() {
     'V',
     'STK-R25 (D3), RG-07',
     'the largest range, posted',
-    'SN-1::10000 on one Stock In',
-    '10,000 serial numbers in stock; the time is printed',
+    'SN-1::1000 on one Stock In',
+    '1,000 serial numbers in stock (P-37 cap); the time is printed',
     () async {
-      expect(serialRange('SN-1::10001'), isNull);
+      expect(serialRange('SN-1::1001'), isNull);
       final db = await seeded();
-      final phone = await newItem(db, 'PHONE', serial: true);
-      final uom = await idOf(db, 'uom', 'Nos');
-      final where = await idOf(db, 'warehouse', 'Main Store');
       final clock = Stopwatch()..start();
-      final line = EntryLine(
-        itemId: phone,
-        tWarehouseId: where,
-        qty: 10000,
-        uomId: uom,
-        basicRate: 5,
-        entries: [
-          for (final s in serialRange('SN-1::10000')!) SbEntry(serialNo: s),
-        ],
-      );
-      final id = await db.saveStockEntry(
-        StockEntryCompanion.insert(purpose: receipt.value, postingDatetime: ''),
-        [line],
-        const [],
-      );
+      final phone = await newItem(db, 'PHONE', serial: true);
+      final id = await _serialEntry(db, phone, serialRange('SN-1::1000')!);
       final saved = clock.elapsedMilliseconds;
       await db.submitStockEntry(id);
       // ignore: avoid_print
-      print('10,000 serials: saved $saved ms, posted ${clock.elapsed}');
+      print('1,000 serials: saved $saved ms, posted ${clock.elapsed}');
       final rows = await db
           .customSelect(
             "SELECT COUNT(*) AS n FROM serial_no WHERE status = 'Available'",
           )
           .getSingle();
-      expect(rows.read<int>('n'), 10000);
+      expect(rows.read<int>('n'), 1000);
+    },
+  );
+  nt(
+    'SER-23',
+    bva,
+    'I',
+    'P-37 (owner 2026-12-11)',
+    'one serial past the cap on a line',
+    'SN-1::1000 and SN-X on one Stock In line',
+    'refused: tooManySerials, nothing saved',
+    () async {
+      final db = await seeded();
+      final phone = await newItem(db, 'PHONE', serial: true);
+      final before = await snapshot(db);
+      expect(
+        await outcome(
+          () =>
+              _serialEntry(db, phone, [...serialRange('SN-1::1000')!, 'SN-X']),
+        ),
+        contains('tooManySerials'),
+      );
+      expect(await snapshot(db), before);
+    },
+  );
+  nt(
+    'SER-24',
+    bva,
+    'V/I',
+    'STK-R10, P-37 (owner 2026-12-11)',
+    'numeric option values at the cap',
+    '1 to 1000 step 1; 1 to 1001 step 1',
+    '1,000 values; none (refused)',
+    () async {
+      expect(numericValues(1, 1000, 1).length, 1000);
+      expect(numericValues(1, 1001, 1), isEmpty);
+    },
+  );
+
+  // ---- The later items (D6) -----------------------------------------------
+
+  nt(
+    'SRG-16',
+    eg,
+    'I',
+    'RG-20 (D6)',
+    'register closed before it opened',
+    'opened tomorrow 08:00 (device date wrong), closed now',
+    'refused: closingBeforeOpening, nothing written',
+    () async {
+      final db = await register();
+      await db.customStatement(
+        "UPDATE pos_opening_entry SET period_start_datetime = ? "
+        "WHERE status = 'Open'",
+        ['${day(1)} 08:00:00'],
+      );
+      final cash = await idOf(db, 'mode_of_payment', 'Cash');
+      await expectRefused(
+        db,
+        () => db.submitClosing({cash: 0}),
+        'closingBeforeOpening',
+      );
+    },
+  );
+  nt(
+    'KEY-16',
+    bva,
+    'I',
+    'sys-doc 6.6, RG-11 (D6)',
+    'number pad at the number limit',
+    '99,999,999,999 then 9; 100,000,000,000 then 0',
+    'the key is ignored; one below the limit is kept',
+    () async {
+      expect(padInput('99999999999', '9'), '999999999999');
+      expect(padInput('100000000000', '0'), '100000000000');
+      expect(padInput('999999999999', '.'), '999999999999.');
     },
   );
 }
+
+/// Saves a Stock In of one line of [phone] with [serials]; returns its id.
+Future<int> _serialEntry(
+  AppDatabase db,
+  int phone,
+  List<String> serials,
+) async => db.saveStockEntry(
+  StockEntryCompanion.insert(purpose: receipt.value, postingDatetime: ''),
+  [
+    EntryLine(
+      itemId: phone,
+      tWarehouseId: await idOf(db, 'warehouse', 'Main Store'),
+      qty: serials.length.toDouble(),
+      uomId: await idOf(db, 'uom', 'Nos'),
+      basicRate: 5,
+      entries: [for (final s in serials) SbEntry(serialNo: s)],
+    ),
+  ],
+  const [],
+);

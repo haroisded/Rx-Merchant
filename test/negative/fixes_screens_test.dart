@@ -348,11 +348,90 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         find
-            .textContaining('Type a range such as SN-01::10, of at most 10,000')
+            .textContaining('Type a range such as SN-01::10, of at most 1,000')
             .hitTestable(),
         findsOneWidget,
       );
       expect(entries, isEmpty);
+    },
+  );
+
+  screen(
+    'SER-25',
+    'I',
+    'P-37 (owner 2026-12-11)',
+    'a second range past the cap of a line',
+    'SN-1::1000, then SN-1001::1001',
+    'the second is refused with its message; 1,000 entries stay',
+    (tester) async {
+      final entries = <SbEntry>[];
+      await tester.binding.setSurfaceSize(null);
+      await pumpInApp(
+        tester,
+        Consumer(
+          builder: (context, ref, _) => SingleChildScrollView(
+            child: SerialBatchEditor(
+              entries: entries,
+              hasSerial: true,
+              hasBatch: false,
+              incoming: true,
+              formats: ref.read(formatsProvider),
+              onChanged: () {},
+            ),
+          ),
+        ),
+        wrap: (child) => ProviderScope(child: child),
+      );
+      for (final range in ['SN-1::1000', 'SN-1001::1001']) {
+        await tester.tap(find.text('Create Serial Numbers from Range'));
+        await tester.pumpAndSettle();
+        await tester.enterText(field('Range'), range);
+        await tester.tap(find.text('Create'));
+        await tester.pumpAndSettle();
+      }
+      expect(
+        find.textContaining('More than 1,000 serial numbers').hitTestable(),
+        findsOneWidget,
+      );
+      expect(entries, hasLength(1000));
+    },
+  );
+
+  // ---- RG-17 (D6): a rotation keeps Checkout (TM-PAY) ------------------------------
+
+  screen(
+    'PAY-14',
+    'I',
+    'RG-17 (D6), SCN-16',
+    'the phone turned during Checkout',
+    'cash typed as 100.00 for 25.00, window 400 -> 1000 wide',
+    'Checkout stays, cash 100.00 and change 75.00 kept',
+    (tester) async {
+      await pumpPos(tester);
+      await tester.tap(find.text('Open'));
+      await settle(tester);
+      await tester.enterText(find.byType(SearchBar), '4800');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await settle(tester);
+      await tester.tap(find.text('Total Quantity: 1.000'));
+      await settle(tester);
+      await tester.tap(find.text('Checkout'));
+      await settle(tester);
+      await tester.tap(find.text('Cash'));
+      await settle(tester);
+      for (final k in '100'.split('')) {
+        await tester.tap(find.text(k).hitTestable());
+      }
+      await settle(tester);
+      await tester.tap(find.text('OK'));
+      await settle(tester);
+      expect(find.text('₱ 100.00'), findsWidgets);
+
+      tester.view.physicalSize = const Size(1000, 900);
+      await settle(tester);
+      expect(find.text('Complete Order'), findsOneWidget);
+      expect(find.text('₱ 100.00'), findsWidgets);
+      expect(find.text('₱ 75.00'), findsWidgets);
     },
   );
 

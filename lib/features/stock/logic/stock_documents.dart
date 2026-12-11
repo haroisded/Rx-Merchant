@@ -1,3 +1,4 @@
+import 'serials.dart' show maxRange;
 import 'stock_rules.dart';
 
 // Draft Stock Entry and Stock Reconciliation lines, and the checks a line
@@ -123,6 +124,9 @@ enum LineProblem {
 
   /// STK-R33, R42: a Unit Cost below 0, also where zero is allowed.
   costNegative,
+
+  /// P-37: more than [maxRange] serial numbers on one line.
+  tooManySerials,
 }
 
 /// What the line checks need to know about an item.
@@ -164,7 +168,9 @@ List<(int, LineProblem)> checkEntryLines(
     if (l.entries.any((e) => e.serialNo != null && !serials.add(e.serialNo!))) {
       add(LineProblem.duplicateSerial);
     }
-    if (l.qty <= 0) add(LineProblem.qtyNotPositive);
+    // RG-15: also a quantity that rounds to 0 at Float Precision.
+    final stock = stockQty(l.qty, l.factor, floatPrecision);
+    if (l.qty <= 0 || stock <= 0) add(LineProblem.qtyNotPositive);
     final s = purpose.hasSource ? l.sWarehouseId : null;
     final t = purpose.hasTarget ? l.tWarehouseId : null;
     if (purpose.hasSource && s == null) add(LineProblem.sourceRequired);
@@ -173,7 +179,6 @@ List<(int, LineProblem)> checkEntryLines(
     if ([s, t].any((w) => w != null && !usableWarehouses.contains(w))) {
       add(LineProblem.groupWarehouse);
     }
-    final stock = stockQty(l.qty, l.factor, floatPrecision);
     if ((wholeUoms.contains(l.uomId) && !isWhole(l.qty)) ||
         (item.stockUomWhole && !isWhole(stock))) {
       add(LineProblem.fraction);
@@ -185,6 +190,9 @@ List<(int, LineProblem)> checkEntryLines(
       } else if (l.basicRate < 0) {
         add(LineProblem.costNegative);
       }
+    }
+    if (l.entries.where((e) => e.serialNo != null).length > maxRange) {
+      add(LineProblem.tooManySerials);
     }
     if (item.hasSerial &&
         (!isWhole(stock) ||

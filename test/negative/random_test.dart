@@ -85,14 +85,15 @@ void main() {
     'STK-R25',
     'serial ranges up to 2,000 units',
     'prefix, start, end',
-    'null when the end is below the start, else each number once',
+    'null when the end is below the start or past the cap (P-37), else '
+        'each number once',
     (r) async {
       for (var i = 0; i < runs; i++) {
         final from = r.nextInt(2000);
         final to = r.nextInt(2000);
         final prefix = text(r, 'AB-:. ', 4).trimLeft();
         final out = serialRange('$prefix$from::$to');
-        if (to < from) {
+        if (to < from || to - from >= maxRange) {
           expect(out, isNull, reason: '$prefix$from::$to');
         } else {
           expect(out!.toSet(), hasLength(to - from + 1));

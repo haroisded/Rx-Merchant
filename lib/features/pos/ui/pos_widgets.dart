@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/numbers/format.dart';
 import '../../../core/numbers/formats.dart';
 import '../../../core/widgets/figures.dart';
 import '../../../core/widgets/spacing.dart';
@@ -220,10 +221,12 @@ class NumberPad extends StatelessWidget {
   );
 }
 
-/// [typed] after pad key [key].
+/// [typed] after pad key [key]. A digit that would reach [maxNumber] is
+/// ignored, as typed fields refuse it (RG-11).
 String padInput(String typed, String key) => switch (key) {
   '⌫' => typed.isEmpty ? typed : typed.substring(0, typed.length - 1),
   '.' when typed.contains('.') => typed,
   '.' when typed.isEmpty => '0.',
+  _ when parseNumber(typed + key) == null => typed,
   _ => typed + key,
 };

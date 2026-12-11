@@ -111,6 +111,8 @@
   "refusedNegativeAmount": "A price, cost, tax rate or amount is below 0. It must be 0 or more.",
   "refusedNegativeTax": "A tax on this sale is below 0. Correct it in Tax Profile or Item Tax Rate.",
   "refusedSaleDiscount": "The discount on the whole sale must be 0 to 100%, and no more than the total.",
+  "refusedTooLarge": "The total or a payment is too large. Amounts must stay below 1,000,000,000,000.",
+  "refusedClosingBeforeOpening": "The closing time is before the register was opened. The device's date or time looks wrong: correct it in Android Settings, then close again.",
   "discountPercentRange": "Enter 0 to 100.",
   "discountAmountRange": "Enter 0 to {total}.",
   "@discountAmountRange": {
@@ -633,7 +635,7 @@
   "increment": "Increment",
   "attributeValues": "Option Values",
   "attributeValue": "Option Value",
-  "badNumericRange": "The range must give 1 to 10,000 values: Increment above 0 and To Range at or above From Range.",
+  "badNumericRange": "The range must give 1 to 1,000 values: Increment above 0 and To Range at or above From Range.",
   "attributeNeedsValues": "Add at least one value.",
   "mustBeWholeNumber": "Must be a whole number.",
   "warehouseName": "Location Name",
@@ -665,7 +667,7 @@
   "autoFetch": "Auto Fetch",
   "createSerialsFromRange": "Create Serial Numbers from Range",
   "serialRange": "Range",
-  "badSerialRange": "Type a range such as SN-01::10, of at most 10,000 numbers.",
+  "badSerialRange": "Type a range such as SN-01::10, of at most 1,000 numbers.",
   "serialScannedTwice": "{serial} is already in the list.",
   "@serialScannedTwice": {
     "placeholders": {
@@ -1045,6 +1047,7 @@
   "lineRateNegative": "Rate cannot be negative.",
   "lineDiscountNegative": "Discount cannot be negative. To charge more, change the Rate.",
   "lineCostNegative": "Unit Cost cannot be negative.",
+  "lineTooManySerials": "More than 1,000 serial numbers. Put the rest on another line or entry.",
   "lineBelowValuationRate": "Selling rate is below the item's unit cost.",
   "periodToday": "Today",
   "periodYesterday": "Yesterday",

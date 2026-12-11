@@ -140,6 +140,10 @@ extension PosClosingDb on AppDatabase {
       final fm = await formats();
       final now = DateTime.now();
       final at = toStorage(now);
+      // RG-20: both are `YYYY-MM-DD HH:MM:SS`, so text order is time order.
+      if (at.compareTo(d.session.periodStartDatetime) < 0) {
+        throw const RefusedException(Refusal.closingBeforeOpening);
+      }
       final id = await into(posClosingEntry).insert(
         PosClosingEntryCompanion.insert(
           name: Value(await nextName(await defaultSeries(posClosingType), now)),

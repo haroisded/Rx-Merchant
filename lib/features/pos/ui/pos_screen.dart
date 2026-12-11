@@ -59,6 +59,11 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   /// The order summary of the sale just submitted.
   Submitted? _done;
 
+  /// Checkout keeps its state when a rotation moves it to another layout
+  /// (RG-17): else it starts again and fills the amount due over what was
+  /// typed.
+  final _paymentKey = GlobalKey();
+
   void _paid(Submitted done) {
     // The sale is complete (finding 22, playing-haptics.md).
     HapticFeedback.heavyImpact();
@@ -266,6 +271,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   );
 
   Widget _payment() => PaymentPanel(
+    key: _paymentKey,
     onDone: _paid,
     onBack: () => setState(() => _pane = _Pane.items),
   );

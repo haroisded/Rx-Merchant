@@ -11,6 +11,7 @@ import 'package:rx_merchant/features/pos/ui/pos_providers.dart';
 import 'package:rx_merchant/features/setup/data/refusal.dart';
 import 'package:rx_merchant/features/setup/ui/form_kit.dart';
 import 'package:rx_merchant/features/stock/logic/stock_documents.dart';
+import 'package:rx_merchant/features/stock/logic/serials.dart' show maxRange;
 import 'package:rx_merchant/features/stock/logic/variants.dart';
 import 'package:rx_merchant/l10n/app_localizations_en.dart';
 import 'package:rx_merchant/router.dart';
@@ -410,7 +411,10 @@ void main() {
       '1 to 1,000,000 by 1',
       'refused; the form lists the values at every keystroke',
     ),
-    () => expect(numericValues(1, 1000000, 1).length, lessThanOrEqualTo(10000)),
+    () => expect(
+      numericValues(1, 1000000, 1).length,
+      lessThanOrEqualTo(maxRange),
+    ),
     skip: runKnown ? null : known['FLD-57'],
   );
 

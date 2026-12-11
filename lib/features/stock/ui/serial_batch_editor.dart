@@ -65,6 +65,14 @@ class _SerialBatchEditorState extends State<SerialBatchEditor> {
   // which hides the page's SnackBar (RG-07 retest).
   void _message(String text) => showProblems(context, [text]);
 
+  /// P-37: refuses, with its message, a line of more than [maxRange]
+  /// serial numbers; the entries stay as they were.
+  bool _tooMany(List<SbEntry> entries) {
+    final over = entries.where((e) => e.serialNo != null).length > maxRange;
+    if (over) _message(AppLocalizations.of(context).lineTooManySerials);
+    return over;
+  }
+
   /// Scan: a batch scanned again adds 1; a serial scanned twice is refused.
   void _add(String code) {
     final l = AppLocalizations.of(context);
@@ -117,10 +125,12 @@ class _SerialBatchEditorState extends State<SerialBatchEditor> {
     final serials = serialRange(text);
     if (serials == null) return _message(l.badSerialRange);
     final have = {for (final e in _entries) e.serialNo};
-    _entries.addAll([
+    final added = [
       for (final s in serials)
         if (!have.contains(s)) SbEntry(serialNo: s),
-    ]);
+    ];
+    if (_tooMany([..._entries, ...added])) return;
+    _entries.addAll(added);
     _changed();
   }
 
@@ -151,6 +161,7 @@ class _SerialBatchEditorState extends State<SerialBatchEditor> {
       }
     }
     if (problems.isNotEmpty) return showProblems(context, problems);
+    if (_tooMany(read)) return;
     _entries
       ..clear()
       ..addAll(read);

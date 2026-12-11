@@ -367,6 +367,9 @@ class StoreProfilePage extends ConsumerWidget {
             // its Currency record from the bundled country data. A locked
             // Country is not in [values], so nothing changes.
             beforeSave: (values) async {
+              if (values['store_name'] case final n?) {
+                values['store_name'] = StoreProfile.clean(n);
+              }
               await refuseTakenStoreName(ref, values['store_name']);
               final c = changedTo(values['country']);
               if (c == null) return;

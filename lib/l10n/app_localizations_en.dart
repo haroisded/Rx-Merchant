@@ -163,6 +163,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'The discount on the whole sale must be 0 to 100%, and no more than the total.';
 
   @override
+  String get refusedTooLarge =>
+      'The total or a payment is too large. Amounts must stay below 1,000,000,000,000.';
+
+  @override
+  String get refusedClosingBeforeOpening =>
+      'The closing time is before the register was opened. The device\'s date or time looks wrong: correct it in Android Settings, then close again.';
+
+  @override
   String get discountPercentRange => 'Enter 0 to 100.';
 
   @override
@@ -1205,7 +1213,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get badNumericRange =>
-      'The range must give 1 to 10,000 values: Increment above 0 and To Range at or above From Range.';
+      'The range must give 1 to 1,000 values: Increment above 0 and To Range at or above From Range.';
 
   @override
   String get attributeNeedsValues => 'Add at least one value.';
@@ -1306,7 +1314,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get badSerialRange =>
-      'Type a range such as SN-01::10, of at most 10,000 numbers.';
+      'Type a range such as SN-01::10, of at most 1,000 numbers.';
 
   @override
   String serialScannedTwice(String serial) {
@@ -1869,6 +1877,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lineCostNegative => 'Unit Cost cannot be negative.';
+
+  @override
+  String get lineTooManySerials =>
+      'More than 1,000 serial numbers. Put the rest on another line or entry.';
 
   @override
   String get lineBelowValuationRate =>

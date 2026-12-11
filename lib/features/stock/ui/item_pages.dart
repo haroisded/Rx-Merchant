@@ -1328,7 +1328,7 @@ class _VariantDialogState extends State<_VariantDialog> {
           children: [
             for (final (i, values) in widget.options.indexed) ...[
               SectionHeading(widget.names[i]),
-              // A numeric option can have 10,000 values: a long list builds
+              // A numeric option can have 1,000 values: a long list builds
               // only the rows in view.
               if (values.length > 100)
                 SizedBox(

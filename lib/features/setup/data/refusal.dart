@@ -187,6 +187,15 @@ enum Refusal {
 
   /// POS-R13: the whole-sale discount is 0 to 100%, or 0 to the total.
   saleDiscount,
+
+  // ---- The owner's later rules (D6) ----
+
+  /// RG-11: a total or payment at the number limit (`maxNumber`) or more.
+  tooLarge,
+
+  /// RG-20: the closing time is before the session's opening time, so the
+  /// device's date looks wrong.
+  closingBeforeOpening,
 }
 
 /// Every problem a document has, reported together (POS-R16).

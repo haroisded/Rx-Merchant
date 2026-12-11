@@ -48,4 +48,6 @@ app.*.map.json
 .widget_preview/
 
 # Others 
-.claude\erpnext-planner
+# Claude working files: local only, except the shared skills
+/.claude/*
+!/.claude/skills/

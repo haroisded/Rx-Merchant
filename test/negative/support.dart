@@ -34,13 +34,7 @@ const runKnown = bool.fromEnvironment('RUN_KNOWN');
 
 /// The cases that still fail, by open incident (05-incidents.md). Once one is
 /// fixed, remove its line: its cases must then pass.
-const incidents = {
-  // Requirement gaps the owner left for later (D6), each with its rule.
-  'RG-11': ['PAY-13', 'SUB-18'],
-  'RG-12': ['PAY-12'],
-  'RG-15': ['QTY-13'],
-  'RG-16': ['STO-05'],
-};
+const incidents = <String, List<String>>{};
 
 /// Case -> its incident.
 final known = {

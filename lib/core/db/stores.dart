@@ -194,15 +194,17 @@ void deleteStoreFiles(Directory dir, String id) {
   }
 }
 
-/// The store name in each of [ids]' files, lower-cased, for Q21's
-/// duplicate check.
+/// The store name in each of [ids]' files, cleaned and lower-cased, for
+/// Q21's duplicate check.
 Set<String> storeNames(Directory dir, Iterable<String> ids) => {
   for (final id in ids)
-    ?storeNameIn(storeFile(dir, id).path)?.trim().toLowerCase(),
+    if (storeNameIn(storeFile(dir, id).path) case final n?) _nameKey(n),
 };
 
+String _nameKey(String name) => StoreProfile.clean(name).toLowerCase();
+
 /// Q21: true when a store in [registry] other than [except] is named
-/// [name], case and outer spaces ignored.
+/// [name], case and extra spaces ignored (RG-16).
 bool nameTaken(
   Directory dir,
   Registry registry,
@@ -211,7 +213,7 @@ bool nameTaken(
 }) => storeNames(dir, [
   for (final s in registry.stores)
     if (s.id != except) s.id,
-]).contains(name.trim().toLowerCase());
+]).contains(_nameKey(name));
 
 /// The store name inside the backup or store file at [path].
 String? storeNameIn(String path) =>
