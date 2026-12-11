@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/providers.dart';
 import '../../../core/numbers/formats.dart';
+import '../../../core/widgets/back_menu_anchor.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../../core/widgets/window_size.dart';
@@ -64,7 +65,7 @@ class _Detail extends ConsumerWidget {
             onPressed: () => openPrint(context, inv.id),
           ),
           if (canReturn)
-            MenuAnchor(
+            BackMenuAnchor(
               builder: (context, menu, _) => TextButton.icon(
                 onPressed: () => menu.isOpen ? menu.close() : menu.open(),
                 icon: const Icon(Icons.arrow_drop_down_rounded),
@@ -73,12 +74,14 @@ class _Detail extends ConsumerWidget {
               menuChildren: [
                 MenuItemButton(
                   leadingIcon: const Icon(Icons.assignment_return_rounded),
-                  onPressed: () => context.go(returnPath(inv.id)),
+                  // Pushed, so Back returns to this invoice (D-3); go()
+                  // stacked an id-less "return" list under it.
+                  onPressed: () => context.push(returnPath(inv.id)),
                   child: Text(l.returnCreditNote),
                 ),
               ],
             ),
-          MenuAnchor(
+          BackMenuAnchor(
             builder: (context, menu, _) => IconButton(
               tooltip: MaterialLocalizations.of(context).showMenuTooltip,
               onPressed: () => menu.isOpen ? menu.close() : menu.open(),

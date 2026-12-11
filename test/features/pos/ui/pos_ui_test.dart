@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +9,8 @@ import 'package:rx_merchant/core/db/app_database.dart';
 import 'package:rx_merchant/core/db/singles.dart';
 import 'package:rx_merchant/features/pos/ui/item_detail.dart';
 import 'package:rx_merchant/features/setup/data/seed.dart';
+import 'package:rx_merchant/features/setup/data/setup_queries.dart';
+import 'package:rx_merchant/features/setup/logic/tax_template.dart';
 import 'package:rx_merchant/features/stock/data/stock_masters.dart';
 import 'package:rx_merchant/features/stock/logic/stock_documents.dart';
 
@@ -361,4 +364,104 @@ void main() {
       findsOneWidget,
     );
   });
+
+  // UAT D-9: the empty cart kept the defaults from when the register opened.
+  testWidgets('POS-R2a a Default tax template made while the cart is empty '
+      'applies to the next sale', (tester) async {
+    final db = await pumpPos(tester);
+    await tester.tap(find.text('Open'));
+    await settle(tester);
+    await tester.runAsync(() async {
+      final vat = await db
+          .into(db.tax)
+          .insert(TaxCompanion.insert(name: 'VAT'));
+      await db.saveSalesTaxesTemplate(
+        SalesTaxesTemplateCompanion.insert(
+          title: 'VAT 12%',
+          isDefault: const Value(1),
+        ),
+        [TaxRow(chargeType: ChargeType.onNetTotal, taxId: vat, rate: 12)],
+      );
+    });
+    await tester.enterText(find.byType(SearchBar), '4800');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await settle(tester);
+    expect(find.text('Total: ₱ 28.00'), findsOneWidget);
+  });
+
+  // UAT D-1, D-6: a dialog closed on the root navigator told Android that
+  // Flutter could not handle Back, so Back left the app instead of reaching
+  // the Register's own Back (Recent Orders -> items).
+  testWidgets('Back after deleting a draft from Recent Orders returns to the '
+      'items, not out of the app', (tester) async {
+    final handlesBack = <bool>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'SystemNavigator.setFrameworkHandlesBack') {
+          handlesBack.add(call.arguments as bool);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await pumpPos(tester);
+    await tester.tap(find.text('Open'));
+    await settle(tester);
+    await tester.enterText(find.byType(SearchBar), '4800');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await settle(tester);
+    Future<void> menu(String item) async {
+      await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+      await settle(tester);
+      await tester.tap(find.text(item));
+      await settle(tester);
+    }
+
+    await menu('Save as Draft');
+    await menu('Recent Orders');
+    await tester.tap(find.byTooltip('Delete'));
+    await settle(tester);
+    await tester.tap(find.text('Delete').last);
+    await settle(tester);
+    expect(handlesBack.last, isTrue);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.text('Total Quantity: 0.000'), findsOneWidget);
+  });
+
+  // UAT D-12: Allow Print for Draft had no effect.
+  for (final allow in [true, false]) {
+    testWidgets('Recent Orders offers Print for a held draft only when Allow '
+        'Print for Draft is ${allow ? 'on' : 'off'}', (tester) async {
+      final db = await pumpPos(tester);
+      await tester.runAsync(
+        () => db.writeSingle(PrintSettings.doctype, {
+          'allow_print_for_draft': allow ? '1' : '0',
+        }),
+      );
+      await tester.tap(find.text('Open'));
+      await settle(tester);
+      await tester.enterText(find.byType(SearchBar), '4800');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await settle(tester);
+      for (final item in ['Save as Draft', 'Recent Orders']) {
+        await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+        await settle(tester);
+        await tester.tap(find.text(item));
+        await settle(tester);
+      }
+      expect(find.byTooltip('Delete'), findsOneWidget);
+      expect(
+        find.byTooltip('Print Receipt'),
+        allow ? findsOneWidget : findsNothing,
+      );
+    });
+  }
 }

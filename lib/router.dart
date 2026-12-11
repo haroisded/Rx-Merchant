@@ -102,6 +102,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               invoicesPath,
               (page, id, query) =>
                   InvoicesScreen(page: page, id: id, query: query),
+              recordsOnly: true,
             ),
             _workspaceRoute(
               stockPath,
@@ -135,11 +136,14 @@ final routerProvider = Provider<GoRouter>((ref) {
 /// A workspace destination: `[path]`, `[path]/:page` and `[path]/:page/:id`
 /// (`id` is `new` for a new record; report filters come as query
 /// parameters). On an expanded window the list stays put beside the page,
-/// so moving between them does not animate.
+/// so moving between them does not animate. With [recordsOnly] a page
+/// always has an id (`invoice/:id`, `return/:id`): no id-less `[path]/:page`
+/// level sits under it, so Back from a record reaches the list (D-3).
 GoRoute _workspaceRoute(
   String path,
-  Widget Function(String? page, String? id, Map<String, String> query) build,
-) {
+  Widget Function(String? page, String? id, Map<String, String> query) build, {
+  bool recordsOnly = false,
+}) {
   // go_router hands every page of the stack the whole location's
   // parameters, so each level reads only its own: else the workspace under
   // `[path]/:page` built that page again and lost its list (bug report 4,
@@ -158,11 +162,14 @@ GoRoute _workspaceRoute(
     path: path,
     pageBuilder: level(0),
     routes: [
-      GoRoute(
-        path: ':page',
-        pageBuilder: level(1),
-        routes: [GoRoute(path: ':id', pageBuilder: level(2))],
-      ),
+      if (recordsOnly)
+        GoRoute(path: ':page/:id', pageBuilder: level(2))
+      else
+        GoRoute(
+          path: ':page',
+          pageBuilder: level(1),
+          routes: [GoRoute(path: ':id', pageBuilder: level(2))],
+        ),
     ],
   );
 }

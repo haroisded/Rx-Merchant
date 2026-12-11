@@ -7,6 +7,7 @@ import '../../../core/db/providers.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../invoices/logic/print_layout.dart' show mayPrint;
 import '../../invoices/ui/invoice_providers.dart';
 import '../../invoices/ui/invoices_screen.dart' show openScanned;
 import '../../invoices/ui/print_page.dart';
@@ -44,6 +45,7 @@ class _RecentOrdersState extends ConsumerState<RecentOrders> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final formats = ref.watch(formatsProvider);
+    final printing = ref.watch(printSettingsProvider);
     final rows = [
       for (final s in ref.watch(recentOrdersProvider).value ?? [])
         if (_keep(s)) s,
@@ -102,6 +104,18 @@ class _RecentOrdersState extends ConsumerState<RecentOrders> {
                             ? Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
+                                  // D-12: Allow Print for Draft.
+                                  if (mayPrint(
+                                    s.status,
+                                    allowDraft: printing.allowPrintForDraft,
+                                    allowCancelled:
+                                        printing.allowPrintForCancelled,
+                                  ))
+                                    IconButton(
+                                      tooltip: l.printReceipt,
+                                      onPressed: () => openPrint(context, s.id),
+                                      icon: const Icon(Icons.print_rounded),
+                                    ),
                                   IconButton(
                                     tooltip: l.edit,
                                     onPressed: () => widget.onEdit(s.id),

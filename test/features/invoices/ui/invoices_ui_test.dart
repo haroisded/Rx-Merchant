@@ -120,6 +120,33 @@ void main() {
     expect((ret!.status, ret.grandTotal), ('Return', -50));
   });
 
+  // UAT D-3: Back from the Refund page went to a second Invoices list.
+  testWidgets('Back from a Refund returns to the invoice it came from', (
+    tester,
+  ) async {
+    final db = await pumpPos(tester, height: 1400);
+    await _openInvoices(tester);
+    final name = await _sale(tester, db);
+    await settle(tester);
+    await tester.tap(find.text(name));
+    await settle(tester);
+    await tester.tap(find.text('Create'));
+    await settle(tester);
+    await tester.tap(find.text('Refund'));
+    await settle(tester);
+    expect(find.text('Still refundable: 3.000'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.text('Still refundable: 3.000'), findsNothing);
+    expect(find.text('Subtotal'), findsOneWidget);
+    expect(find.text(name), findsWidgets);
+    // The next Back reaches the list itself, not an id-less copy of it.
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.text('Subtotal'), findsNothing);
+    expect(find.byTooltip('Back'), findsNothing);
+  });
+
   testWidgets('Setup > Printing opens its pages', (tester) async {
     await pumpPos(tester);
     await tester.tap(find.text('Setup').last);

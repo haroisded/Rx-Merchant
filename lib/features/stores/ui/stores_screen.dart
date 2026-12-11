@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/providers.dart';
 import '../../../core/db/stores.dart';
 import '../../../core/numbers/format.dart';
+import '../../../core/widgets/back_menu_anchor.dart';
 import '../../../core/widgets/large_title_scaffold.dart';
 import '../../../core/widgets/spacing.dart';
 import '../../../l10n/app_localizations.dart';
@@ -291,7 +292,7 @@ class _StoreCard extends StatelessWidget {
     final figures = s.damaged
         ? l.storeDamaged
         : l.storeFigures(s.items, s.todaySales);
-    return MenuAnchor(
+    return BackMenuAnchor(
       menuChildren: menu(),
       builder: (context, longPress, _) => Card(
         margin: EdgeInsets.zero,
@@ -344,7 +345,7 @@ class _StoreCard extends StatelessWidget {
             PositionedDirectional(
               end: AppSpacing.xs,
               bottom: AppSpacing.xs,
-              child: MenuAnchor(
+              child: BackMenuAnchor(
                 menuChildren: menu(),
                 builder: (context, more, _) => IconButton(
                   tooltip: MaterialLocalizations.of(context).showMenuTooltip,

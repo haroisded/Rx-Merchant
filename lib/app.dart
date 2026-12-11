@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -379,6 +380,17 @@ class App extends ConsumerWidget {
     final contrast = app?.increaseContrast ?? false;
     return MaterialApp.router(
       routerConfig: ref.watch(routerProvider),
+      // D-1, D-6: Flutter takes every Back. The root navigator's notice
+      // does not see the PopScopes inside go_router's branch navigators, so
+      // after a dialog closed Android was told Back would leave the app
+      // while the Register still had a step to go back to. Where nothing
+      // goes back, MainActivity.popSystemNavigator moves the app behind.
+      // ponytail: costs Android 13+'s predictive back-to-home preview; send
+      // the branch navigators' own canHandlePop instead if that matters.
+      onNavigationNotification: (_) {
+        SystemNavigator.setFrameworkHandlesBack(true);
+        return true;
+      },
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       theme: contrast ? AppTheme.hcLight : AppTheme.light,
       darkTheme: contrast ? AppTheme.hcDark : AppTheme.dark,

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/providers.dart';
+import '../../../core/widgets/back_menu_anchor.dart';
 import '../../../core/widgets/child_table.dart';
 import '../../../core/widgets/figures.dart';
 import '../../../core/widgets/spacing.dart';
@@ -226,7 +227,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     );
   }
 
-  Widget _menu(AppLocalizations l) => MenuAnchor(
+  Widget _menu(AppLocalizations l) => BackMenuAnchor(
     builder: (context, menu, _) => IconButton(
       tooltip: MaterialLocalizations.of(context).showMenuTooltip,
       onPressed: () => menu.isOpen ? menu.close() : menu.open(),

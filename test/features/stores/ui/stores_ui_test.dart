@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -106,6 +107,41 @@ void main() {
     await tester.tap(find.byTooltip('Show menu'));
     await tester.pumpAndSettle();
     expect(find.text('Delete Store'), findsOneWidget);
+  });
+
+  // UAT D-10: Back with a card's menu open left the app.
+  testWidgets("Back closes a store card's menu; the next Back leaves", (
+    tester,
+  ) async {
+    var left = 0;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'SystemNavigator.pop') left++;
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await cafe(tester);
+    await pumpGrid(tester);
+    await settle(tester);
+    await tester.longPress(find.text('Cafe 67'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete Store'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Delete Store'), findsNothing);
+    expect((find.text('Cafe 67').evaluate().length, left), (1, 0));
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(left, 1);
   });
 
   testWidgets('New Store opens the wizard; Cancel goes back to the grid', (

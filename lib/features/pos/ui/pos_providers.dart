@@ -91,6 +91,20 @@ class CartNotifier extends AsyncNotifier<Sale> {
   /// a line with the same item, unit, rate and batch takes it. A stock item
   /// short in the warehouse is refused, unless it may go negative.
   Future<void> add(RegisterItem item, {int? uomId, SbEntry? entry}) async {
+    // POS-R2a, D-9: a new sale takes the defaults in force when its first
+    // line goes in, not those from when the cart was emptied. A second add
+    // racing this one finds the fresh sale already in place.
+    final empty = sale;
+    if (empty.id == null && empty.lines.isEmpty) {
+      final fresh = await _db.newSale();
+      if (identical(sale, empty) && empty.lines.isEmpty) {
+        state = AsyncData(
+          fresh
+            ..additionalDiscountPercentage = empty.additionalDiscountPercentage
+            ..discountAmount = empty.discountAmount,
+        );
+      }
+    }
     final s = sale;
     final line = await _db.newLine(s, item.id, uomId: uomId);
     final floats = ref.read(formatsProvider).system.floatPrecision;
